@@ -6,12 +6,12 @@ import { cn } from "@/lib/utils";
 
 const severityConfig = {
   CRITICAL: {
-    badge: "border-red-500/30 bg-red-500/10 text-red-500 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-400",
+    badge: "border-red-500/40 bg-red-500/15 text-red-600 dark:border-red-500/40 dark:bg-red-500/20 dark:text-red-400",
     dot: "bg-red-500",
   },
   HIGH: {
-    badge: "border-orange-500/30 bg-orange-500/10 text-orange-500 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-400",
-    dot: "bg-orange-500",
+    badge: "border-red-500/30 bg-red-500/10 text-red-500 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-400",
+    dot: "bg-red-500",
   },
   MEDIUM: {
     badge: "border-yellow-500/30 bg-yellow-500/10 text-yellow-600 dark:border-yellow-500/30 dark:bg-yellow-500/15 dark:text-yellow-400",
