@@ -110,4 +110,18 @@ export const cveList: CveItem[] = [
     cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-124465",
     year: "2026",
   },
+  {
+    id: "CVE-2026-134553",
+    vendor: "Wiro AI",
+    product: "Wiro-MCP",
+    severity: "MEDIUM",
+    cvss: "5.3",
+    cwe: "CWE-918",
+    title: "Server-Side Request Forgery in upload_file",
+    description:
+      "The upload_file tool in @wiro-ai/wiro-mcp (v1.3.0) accepts an arbitrary URL parameter and downloads content without validating destination IP address or scheme, enabling Server-Side Request Forgery (SSRF).",
+    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-134553",
+    writeupUrl: "/blog/wiro-ai-mcp-server-side-request-forgery",
+    year: "2026",
+  },
 ];
