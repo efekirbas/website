@@ -25,9 +25,11 @@ function Video({ src, caption, poster, children, ...props }: any) {
 
 function CustomLink({ href = "", children, ...props }: any) {
   const isInternal = href.startsWith("/") || href.startsWith("#");
+  const linkClasses =
+    "text-blue-500 dark:text-sky-400 font-medium underline underline-offset-4 decoration-blue-500/40 hover:decoration-blue-500 dark:hover:text-sky-300 transition-colors";
   if (isInternal) {
     return (
-      <a href={href} className="text-primary underline hover:opacity-80" {...props}>
+      <a href={href} className={linkClasses} {...props}>
         {children}
       </a>
     );
@@ -37,7 +39,7 @@ function CustomLink({ href = "", children, ...props }: any) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-primary underline hover:opacity-80"
+      className={linkClasses}
       {...props}
     >
       {children}
