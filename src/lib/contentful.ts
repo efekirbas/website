@@ -1,4 +1,5 @@
 import { isDevelopment } from "@/lib/utils";
+import { fallbackSocials } from "@/lib/constants";
 
 async function fetchGraphQL(query: string, preview = isDevelopment) {
   if (!process.env.CONTENTFUL_SPACE_ID) {
@@ -135,22 +136,30 @@ export async function getProjects(preview = isDevelopment) {
 }
 
 export async function getSocials(preview = isDevelopment) {
-  const entry = await fetchGraphQL(
-    `query {
-      socialsCollection(preview: ${preview}) {
-        items {
-            name
-            url
-            icon
-            sys {
-              publishedAt
-            }
+  try {
+    const entry = await fetchGraphQL(
+      `query {
+        socialsCollection(preview: ${preview}) {
+          items {
+              name
+              url
+              icon
+              sys {
+                publishedAt
+              }
+          }
         }
-      }
-    }`,
-    preview,
-  );
-  return entry?.data?.socialsCollection?.items ?? [];
+      }`,
+      preview,
+    );
+    const items = entry?.data?.socialsCollection?.items;
+    if (Array.isArray(items) && items.length > 0) {
+      return items;
+    }
+  } catch (error) {
+    // fallback
+  }
+  return fallbackSocials;
 }
 
 export async function getExperiences(preview = isDevelopment) {

@@ -33,3 +33,38 @@ export const fallbackRepositories = [
     archived: false,
   },
 ];
+
+export const fallbackSocials = [
+  {
+    name: "X (Twitter)",
+    url: "https://x.com/efekrbs",
+    icon: "ri:twitter-x-fill",
+    sys: {
+      publishedAt: "2026-01-01T00:00:00Z",
+    },
+  },
+  {
+    name: "Instagram",
+    url: "https://www.instagram.com/efekrbsss",
+    icon: "ri:instagram-line",
+    sys: {
+      publishedAt: "2026-01-02T00:00:00Z",
+    },
+  },
+  {
+    name: "LinkedIn",
+    url: "https://www.linkedin.com/in/efekrbs/",
+    icon: "ri:linkedin-fill",
+    sys: {
+      publishedAt: "2026-01-03T00:00:00Z",
+    },
+  },
+  {
+    name: "GitHub",
+    url: "https://github.com/efekrbas",
+    icon: "ri:github-fill",
+    sys: {
+      publishedAt: "2026-01-04T00:00:00Z",
+    },
+  },
+];
