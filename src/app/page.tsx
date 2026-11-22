@@ -4,7 +4,7 @@ import Experiences from "@/components/sections/Experiences";
 import Head from "@/components/sections/Head";
 import SocialMedia from "@/components/sections/SocialMedia";
 import RecentlyListenedSongs from "@/components/sections/RecentlyListenedSongs";
-import Technologies from "@/components/sections/Technologies";
+import Cves from "@/components/sections/Cves";
 import Repositories from "@/components/sections/Repositories";
 import RecentlyWatchedAnimes from "@/components/sections/RecentlyWatchedAnimes";
 import Lanyard from "@/components/sections/Lanyard";
@@ -36,7 +36,9 @@ export default function Page() {
       <div className="grid w-full grid-cols-1 gap-x-5 gap-y-5 xl:auto-rows-[22rem] xl:grid-cols-4">
         <BlogPosts />
         <Bookmarks />
-        <Technologies />
+      </div>
+      <div className="grid w-full grid-cols-1">
+        <Cves />
       </div>
       <div className="grid w-full grid-cols-1">
         <Contact />
