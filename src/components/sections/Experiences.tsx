@@ -1,16 +1,28 @@
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronRight } from "lucide-react";
-import { getExperiences } from "@/lib/contentful";
-import moment from "moment";
 import Link from "next/link";
 import Experience from "@/components/cards/Experience";
 
+const localExperiences = [
+  {
+    image: {
+      url: "/images/medipol.jpg",
+      width: 100,
+      height: 100,
+    },
+    title: "Medipol Sağlık Grubu",
+    role: "IT Field Support Intern",
+    href: "https://www.medipol.com.tr",
+    present: false,
+    invert: false,
+    startDate: "2024-09-01",
+    endDate: "2025-06-01",
+  },
+];
+
 export default async function Experiences() {
-  async function fetchData() {
-    return await getExperiences();
-  }
-  const experiences = await fetchData();
+  const experiences = localExperiences;
 
   return (
     <div className="flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">

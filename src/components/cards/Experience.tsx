@@ -1,6 +1,5 @@
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -41,12 +40,12 @@ export default function Experience({
       )}
     >
       <div className="flex flex-row items-center gap-3">
-        <Avatar className="size-[3.2rem] rounded-sm border p-1 dark:bg-gradient-to-br dark:from-accent dark:to-primary">
+        <Avatar className="size-[3.2rem] overflow-hidden rounded-md border dark:border-neutral-700">
           <AvatarImage
             draggable={false}
             src={experience.image.url}
             className={cn(
-              "object-cover",
+              "object-cover rounded-md",
               experience.invert && "invert dark:invert-0",
             )}
             alt={experience.title}
@@ -65,7 +64,6 @@ export default function Experience({
           </div>
         </div>
       </div>
-      <ChevronRight className="size-5 text-muted/60" />
     </Link>
   );
 }
