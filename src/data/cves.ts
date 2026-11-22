@@ -70,6 +70,19 @@ export const cveList: CveItem[] = [
     year: "2026",
   },
   {
+    id: "CVE-2026-124465",
+    vendor: "Trendyol",
+    product: "kafka-konsumer",
+    severity: "HIGH",
+    cvss: "7.1",
+    cwe: "CWE-617",
+    title: "Denial of Service via Batch Consumer Panic",
+    description:
+      "Trendyol kafka-konsumer can panic when a Kafka record exceeds MessageGroupByteSizeLimit, allowing an attacker able to write to the topic to crash the consumer and cause persistent crash loops.",
+    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-124465",
+    year: "2026",
+  },
+  {
     id: "CVE-2026-77707",
     vendor: "HAVELSAN",
     product: "Liman Render Engine",
@@ -95,19 +108,6 @@ export const cveList: CveItem[] = [
       "The remote server management handler binds SSH connections using ssh.InsecureIgnoreHostKey(), enabling attackers performing ARP spoofing to capture SSH administrative credentials in transit.",
     cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-77703",
     writeupUrl: "/blog/havelsan-liman-and-sef-vulnerabilities",
-    year: "2026",
-  },
-  {
-    id: "CVE-2026-124465",
-    vendor: "Trendyol",
-    product: "kafka-konsumer",
-    severity: "HIGH",
-    cvss: "7.1",
-    cwe: "CWE-617",
-    title: "Denial of Service via Batch Consumer Panic",
-    description:
-      "Trendyol kafka-konsumer can panic when a Kafka record exceeds MessageGroupByteSizeLimit, allowing an attacker able to write to the topic to crash the consumer and cause persistent crash loops.",
-    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-124465",
     year: "2026",
   },
   {
