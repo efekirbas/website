@@ -3,7 +3,7 @@ User-agent: *
 Allow: /
 
 # Host
-Host: https://tuna.one
+Host: https://efek.me
 
 # Sitemaps
-Sitemap: https://tuna.one/sitemap.xml
+Sitemap: https://efek.me/sitemap.xml

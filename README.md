@@ -5,11 +5,11 @@
 </p>
 
 ![LICENSE](https://img.shields.io/badge/LICENSE-MIT-GREEN)
-![VERCEL](https://vercelbadge.vercel.app/api/barbecue/website)
-![STARS](https://img.shields.io/github/stars/barbecue/website?style=flat)
-![FORKS](https://img.shields.io/github/forks/barbecue/website?style=flat)
+![VERCEL](https://vercelbadge.vercel.app/api/efekrbas/website)
+![STARS](https://img.shields.io/github/stars/efekrbas/website?style=flat)
+![FORKS](https://img.shields.io/github/forks/efekrbas/website?style=flat)
 
-💫 Welcome to the source code of my personal website, [tuna.one](https://tuna.one)! This project showcases my development journey, including my favorite anime, music, and projects.
+💫 Welcome to the source code of my personal website, [efek.me](https://efek.me)! This project showcases my development journey, including my favorite anime, music, and projects.
 
 ## 🛠️ Tech Stack
 
@@ -48,8 +48,8 @@
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/barbecue/website.git
-   cd tuna.one
+   git clone https://github.com/efekrbas/website.git
+   cd website
    ```
 
 2. **Install dependencies:**

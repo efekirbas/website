@@ -10,7 +10,7 @@ export default function NotFound() {
       <Image
         draggable={false}
         src="/assets/images/memoji-3.png"
-        alt="@tuna.one"
+        alt="@efek.me"
         width={250}
         height={250}
         quality={100}

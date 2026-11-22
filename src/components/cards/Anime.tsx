@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Anime({
   anime,
@@ -10,9 +11,10 @@ export default function Anime({
     score: number;
     numWatchedEpisodes: number;
     animeNumEpisodes: number;
+    animeUrl?: string;
   };
 }) {
-  return (
+  const content = (
     <div className="flex h-16 w-full cursor-pointer items-center justify-between rounded-lg border px-5 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70">
       <div className="flex flex-row items-center gap-2">
         <Image
@@ -29,10 +31,28 @@ export default function Anime({
           </span>
           <span className="text-sm text-muted">
             {anime.numWatchedEpisodes}/
-            {anime.animeNumEpisodes ? anime.animeNumEpisodes : "~"} Epsiodes
+            {anime.animeNumEpisodes ? anime.animeNumEpisodes : "~"} Episodes
           </span>
         </div>
       </div>
     </div>
   );
+
+  if (anime.animeUrl) {
+    return (
+      <Link
+        href={
+          anime.animeUrl.startsWith("http")
+            ? anime.animeUrl
+            : `https://myanimelist.net${anime.animeUrl}`
+        }
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return content;
 }

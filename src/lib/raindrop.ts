@@ -7,6 +7,13 @@ const options = {
 };
 
 export async function getRaindrops(pageIndex = 0) {
+  if (
+    !process.env.RAINDROP_ACCESS_TOKEN ||
+    !process.env.NEXT_PUBLIC_RAINDROP_COLLECTION_ID
+  ) {
+    return null;
+  }
+
   try {
     const queryParams = new URLSearchParams({
       page: pageIndex.toString(),

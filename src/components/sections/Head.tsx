@@ -10,10 +10,9 @@ export default function Head() {
     <div className="relative flex flex-col-reverse items-center justify-between gap-4 xl:flex-row xl:gap-0">
       <div className="flex flex-col items-center gap-5 text-center xl:w-1/2 xl:items-start xl:text-start">
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold">I&apos;m Tuna</h1>
+          <h1 className="text-3xl font-semibold">I&apos;m Efe</h1>
           <span className="text-muted xl:text-xl">
-            Self taught full-stack developer from Turkey. Making projects with
-            💓
+            Vuln Researcher from Türkiye. Finding flaws with 💓
           </span>
         </div>
         <div className="flex flex-row gap-2">
@@ -30,7 +29,7 @@ export default function Head() {
       <Image
         draggable={false}
         src="/assets/images/memoji-2.png"
-        alt="@tuna.one"
+        alt="@efek.me"
         width={250}
         height={250}
         priority={true}

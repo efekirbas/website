@@ -18,15 +18,21 @@ export default async function Experiences() {
         <span className="text-muted">Experiences</span>
       </div>
       <div className="flex flex-col gap-3">
-        {experiences
-          .sort((a: { startDate: string }, b: { startDate: string }) => {
-            return (
-              (new Date(b.startDate) as any) - (new Date(a.startDate) as any)
-            );
-          })
-          .map((experience: any, index: number) => (
-            <Experience experience={experience} key={index} />
-          ))}
+        {experiences.length > 0 ? (
+          experiences
+            .sort((a: { startDate: string }, b: { startDate: string }) => {
+              return (
+                (new Date(b.startDate) as any) - (new Date(a.startDate) as any)
+              );
+            })
+            .map((experience: any, index: number) => (
+              <Experience experience={experience} key={index} />
+            ))
+        ) : (
+          <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
+            There is nothing to see.
+          </span>
+        )}
       </div>
     </div>
   );

@@ -43,7 +43,7 @@ export default function OgImage({
           borderRadius: 9999,
         }}
       >
-        {`tuna.one${url ? `/${url}` : ""}`}
+        {`efek.me${url ? `/${url}` : ""}`}
       </div>
       <span
         style={{

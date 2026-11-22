@@ -7,9 +7,13 @@ export default async function Technologies() {
     return await getTechnologies();
   }
   const Technologies = await fetchData();
-  const technologies = Technologies.find(
-    (x: any) => x.category === "Development",
-  );
+  const technologies = Array.isArray(Technologies)
+    ? Technologies.find((x: any) => x.category === "Development")
+    : null;
+  const techList: any[] = Array.isArray(technologies?.data)
+    ? technologies.data
+    : [];
+
   return (
     <div className="col-span-2 flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl xl:col-span-4">
       <div className="flex w-full flex-row items-center justify-between">
@@ -18,9 +22,15 @@ export default async function Technologies() {
         </span>
       </div>
       <div className="grid grid-cols-2 gap-x-2 gap-y-2 xl:grid-cols-4">
-        {technologies.data.map((tech: any, index: number) => (
-          <Tech key={index} tech={tech} />
-        ))}
+        {techList.length > 0 ? (
+          techList.map((tech: any, index: number) => (
+            <Tech key={index} tech={tech} />
+          ))
+        ) : (
+          <span className="col-span-2 flex h-20 items-center justify-center text-sm text-muted-foreground xl:col-span-4">
+            There is nothing to see.
+          </span>
+        )}
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ export default function Blog({
 }) {
   return (
     <Link
-      href={`/articles/${article.slug}`}
+      href={`/blog/${article.slug}`}
       className="flex h-20 w-full cursor-pointer flex-col items-start justify-center gap-1 rounded-lg border px-5 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 xl:h-16 xl:gap-0"
     >
       <div className="flex w-full items-center justify-between">

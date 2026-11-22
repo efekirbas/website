@@ -14,15 +14,21 @@ export default async function PersonalProjects() {
         <span className="text-muted">Personal Projects</span>
       </div>
       <div className="flex flex-col gap-3">
-        {projects
-          .sort((a: { startDate: string }, b: { startDate: string }) => {
-            return (
-              (new Date(b.startDate) as any) - (new Date(a.startDate) as any)
-            );
-          })
-          .map((project: any, index: number) => (
-            <Project project={project} key={index} />
-          ))}
+        {projects.length > 0 ? (
+          projects
+            .sort((a: { startDate: string }, b: { startDate: string }) => {
+              return (
+                (new Date(b.startDate) as any) - (new Date(a.startDate) as any)
+              );
+            })
+            .map((project: any, index: number) => (
+              <Project project={project} key={index} />
+            ))
+        ) : (
+          <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
+            There is nothing to see.
+          </span>
+        )}
       </div>
     </div>
   );

@@ -49,7 +49,7 @@ export default function Navbar({ socials }: { socials: Social[] }) {
           className={cn(pathname !== "/" ? "text-muted" : "dark:text-white")}
           href="/"
         >
-          tuna.one
+          efek.me
         </Link>
         <span
           className={cn(

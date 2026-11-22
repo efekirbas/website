@@ -20,40 +20,49 @@ export default async function RecentlyListenedSongs() {
 
   let recentlyPlayed: Song[] = [];
 
-  try {
-    await spotifyApi.setCredentials({
-      clientId: SPOTIFY_CLIENT_ID,
-      clientSecret: SPOTIFY_CLIENT_SECRET,
-    });
+  const hasSpotifyCredentials =
+    Boolean(
+      SPOTIFY_CLIENT_ID.trim() &&
+        SPOTIFY_CLIENT_SECRET.trim() &&
+        SPOTIFY_REFRESH_TOKEN.trim(),
+    );
 
-    await spotifyApi.setRefreshToken(SPOTIFY_REFRESH_TOKEN);
+  if (hasSpotifyCredentials) {
+    try {
+      await spotifyApi.setCredentials({
+        clientId: SPOTIFY_CLIENT_ID,
+        clientSecret: SPOTIFY_CLIENT_SECRET,
+      });
 
-    const data = await spotifyApi.refreshAccessToken();
-    spotifyApi.setAccessToken(data.body.access_token);
+      await spotifyApi.setRefreshToken(SPOTIFY_REFRESH_TOKEN);
 
-    const List = await spotifyApi.getMyRecentlyPlayedTracks({ limit: 20 });
+      const data = await spotifyApi.refreshAccessToken();
+      spotifyApi.setAccessToken(data.body.access_token);
 
-    recentlyPlayed = List.body.items
-      .map(({ track }) => ({ ...track }))
-      .map(({ album, name, id }) => ({ ...album, name, id }))
-      .map(({ images, external_urls, artists, name, id }) => ({
-        images,
-        external_urls,
-        artists,
-        name,
-        id,
-      }))
-      .map(({ images, external_urls, artists, name, id }) => ({
-        image: images[1]?.url || null,
-        external_urls,
-        artists,
-        name,
-        id,
-      }))
-      .filter((v, i, a) => a.findIndex((v2) => v2.id === v.id) === i)
-      .slice(0, 8);
-  } catch (error) {
-    console.error("Error fetching recently played songs:", error);
+      const List = await spotifyApi.getMyRecentlyPlayedTracks({ limit: 20 });
+
+      recentlyPlayed = List.body.items
+        .map(({ track }) => ({ ...track }))
+        .map(({ album, name, id }) => ({ ...album, name, id }))
+        .map(({ images, external_urls, artists, name, id }) => ({
+          images,
+          external_urls,
+          artists,
+          name,
+          id,
+        }))
+        .map(({ images, external_urls, artists, name, id }) => ({
+          image: images[1]?.url || null,
+          external_urls,
+          artists,
+          name,
+          id,
+        }))
+        .filter((v, i, a) => a.findIndex((v2) => v2.id === v.id) === i)
+        .slice(0, 8);
+    } catch (error) {
+      console.error("Error fetching recently played songs:", error);
+    }
   }
 
   return (

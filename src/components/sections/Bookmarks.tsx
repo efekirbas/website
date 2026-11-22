@@ -16,7 +16,8 @@ export default async function Bookmarks({
   fullPage?: boolean;
 }) {
   const bookmarks = await fetchData();
-  const sortedBookmarks = bookmarks.items.sort(
+  const items: any[] = Array.isArray(bookmarks?.items) ? bookmarks.items : [];
+  const sortedBookmarks = [...items].sort(
     (a: any, b: any) =>
       new Date(b.created).getTime() - new Date(a.created).getTime(),
   );
@@ -60,11 +61,17 @@ export default async function Bookmarks({
       )}
 
       <div className="flex flex-col gap-2">
-        {fullPage
-          ? renderBookmarks
-          : displayedBookmarks.map((bookmark: any, index: number) => (
-              <Bookmark fullPage={fullPage} bookmark={bookmark} key={index} />
-            ))}
+        {sortedBookmarks.length === 0 ? (
+          <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
+            There is nothing to see.
+          </span>
+        ) : fullPage ? (
+          renderBookmarks
+        ) : (
+          displayedBookmarks.map((bookmark: any, index: number) => (
+            <Bookmark fullPage={fullPage} bookmark={bookmark} key={index} />
+          ))
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
-export const sharedTitle = "tuna.one";
+export const sharedTitle = "efek.me";
 export const sharedDescription =
-  "Self taught full-stack developer from Turkey. Making projects with 💓";
+  "Vuln Researcher from Türkiye. Finding flaws with 💓";
 export const sharedImage = {
   width: 1200,
   height: 630,

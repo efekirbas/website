@@ -26,7 +26,7 @@ export default function Repository({
         <div className="flex flex-col">
           <div className="flex w-full flex-row items-center gap-1 font-semibold">
             <div className="flex flex-row items-center text-sm text-muted">
-              barbecue
+              {repo.html_url ? repo.html_url.split("/")[3] : "efekrbas"}
               <span className="text-black dark:text-white">/{repo.name}</span>
             </div>
             <div className="flex flex-row items-center gap-1 rounded-full border border-zinc-600/40 bg-accent px-2 text-[12px] text-muted">

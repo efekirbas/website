@@ -15,7 +15,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import LenisScrollProvider from "@/components/LenisProvider";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tuna.one"),
+  metadataBase: new URL("https://efek.me"),
   robots: {
     index: true,
     follow: true,
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: `@b2rbecue`,
-    creator: `@b2rbecue`,
+    site: `@efekrbas`,
+    creator: `@efekrbas`,
   },
   other: {
     pinterest: "nopin",

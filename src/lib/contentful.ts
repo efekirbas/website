@@ -1,23 +1,33 @@
 import { isDevelopment } from "@/lib/utils";
 
 async function fetchGraphQL(query: string, preview = isDevelopment) {
-  const res = await fetch(
-    `https://graphql.contentful.com/content/v1/spaces/${process.env.CONTENTFUL_SPACE_ID}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${
-          preview
-            ? process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN
-            : process.env.CONTENTFUL_ACCESS_TOKEN
-        }`,
+  if (!process.env.CONTENTFUL_SPACE_ID) {
+    return undefined;
+  }
+  const token = preview
+    ? process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN
+    : process.env.CONTENTFUL_ACCESS_TOKEN;
+  if (!token) {
+    return undefined;
+  }
+
+  try {
+    const res = await fetch(
+      `https://graphql.contentful.com/content/v1/spaces/${process.env.CONTENTFUL_SPACE_ID}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ query }),
       },
-      body: JSON.stringify({ query }),
-    },
-  );
-  if (!res.ok) return undefined;
-  return res.json();
+    );
+    if (!res.ok) return undefined;
+    return await res.json();
+  } catch (error) {
+    return undefined;
+  }
 }
 
 export async function getAllPostSlugs(preview = isDevelopment) {

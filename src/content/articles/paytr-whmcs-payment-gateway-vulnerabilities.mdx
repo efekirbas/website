@@ -1,0 +1,156 @@
+---
+title: "PayTR WHMCS Module — 3 CVEs in Payment Gateway (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037)"
+summary: "Security analysis of 3 CVE-assigned vulnerabilities discovered and reported by Efe Kırbaş in PayTR Virtual Pos iFrame API WHMCS payment gateway module (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037)."
+publishedAt: "2026-10-08"
+tag: "Cybersecurity"
+image: "/images/paytr.png"
+keywords:
+  - "paytr cve"
+  - "paytr vulnerability"
+  - "paytr vuln"
+  - "paytr whmcs"
+  - "paytr payment gateway vulnerability"
+  - "CVE-2026-16272"
+  - "CVE-2026-16025"
+  - "CVE-2026-16037"
+  - "paytr timing attack"
+  - "paytr client ip spoofing"
+  - "efe kirbas paytr"
+  - "efe k"
+---
+
+## Overview
+
+During a security assessment of the **PayTR Virtual Pos iFrame API** WHMCS payment gateway module (v9.0.0), I discovered and responsibly reported **3 security vulnerabilities** that were officially validated and assigned CVE identifiers credited to **Efe Kırbaş**:
+
+| # | Vulnerability | CVE | CWE | CVSS | Researcher |
+|---|---------------|-----|-----|------|------------|
+| 1 | Client IP Spoofing | CVE-2026-16272 | CWE-348 | 9.1 (Critical) | Efe Kırbaş |
+| 2 | Improper Payment Validation | CVE-2026-16025 | CWE-1284 | 7.5 (High) | Efe Kırbaş |
+| 3 | Callback Authentication Bypass via Timing Attack | CVE-2026-16037 | CWE-208 | 7.5 (High) | Efe Kırbaş |
+
+---
+
+## CVE-2026-16272: Client IP Spoofing
+
+**File:** `paytr.php`
+**Routine:** `getUserIp()`
+**Parameter:** `HTTP_CLIENT_IP` / `HTTP_X_FORWARDED_FOR`
+
+### Description
+
+The `getUserIp()` method checks `HTTP_CLIENT_IP` and `HTTP_X_FORWARDED_FOR` headers to determine the client IP address. Since these headers can be freely manipulated by the client, an attacker can spoof the `user_ip` parameter in the token generation request. The token generation includes this value in the HMAC-SHA256 calculation, bypassing fraud detection and IP verification mechanisms.
+
+![IP Spoofing](/images/cve-2026-16272.jpg)
+
+### Impact
+
+Fraud detection and IP verification mechanisms are bypassed. Token generation occurs with an attacker-controlled IP address.
+
+### Remediation
+
+```php
+// Use only REMOTE_ADDR
+$ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+```
+
+---
+
+## CVE-2026-16025: Improper Payment Validation
+
+**File:** `callback/paytr.php`
+**Routine:** `callback()`
+**Parameter:** `total_amount` (POST)
+
+### Description
+
+The payment callback handler validates the HMAC-SHA256 signature but does **not** compare the `total_amount` value against the WHMCS invoice total. The `addInvoicePayment()` call is made with an empty amount parameter, causing WHMCS to mark the invoice as fully paid regardless of the actual payment amount.
+
+![Payment Amount Not Validated](/images/cve-2026-16025.jpg)
+
+### Impact
+
+An attacker can mark an invoice as fully paid with a partial or zero payment, causing direct financial loss.
+
+### Remediation
+
+```php
+$invoice = localAPI('GetInvoice', ['invoiceid' => $invoice_id]);
+if ((float)$total_amount < (float)$invoice['total']) {
+    logTransaction($gatewayModuleName, $total_amount, 'Partial payment detected');
+    exit;
+}
+addInvoicePayment($invoice_id, $merchant_oid, $total_amount, '', $gatewayModuleName);
+```
+
+---
+
+## CVE-2026-16037: Callback Authentication Bypass via Timing Attack
+
+**File:** `callback/paytr.php`
+**Routine:** `callback()`
+**Parameter:** `hash` (POST)
+
+### Description
+
+The callback handler verifies the incoming HMAC-SHA256 signature using PHP's standard equality operator (`!=`). Standard string comparison terminates early on the first mismatched byte, creating measurable execution time differences proportional to the number of correctly guessed characters. An attacker can perform statistical timing analysis over high-frequency automated requests to extract the valid signature character-by-character, completely bypassing callback authentication.
+
+![Timing Attack](/images/cve-2026-16037.jpg)
+
+### Timing Analysis
+
+| Sent hash | Matching chars | Response time |
+|-----------|----------------|---------------|
+| AAAAAAAAAA... | 0 chars | 0.31ms |
+| dG9wYXR0... | 3 chars | 0.38ms |
+| dG9wYXR0dG8... | 8 chars | 0.46ms |
+| dG9wYXR0dG8hdHR... | 15 chars | 0.59ms |
+| dG9wYXR0dG8hdHRY2s= | FULL | 0.71ms ✓ |
+
+### Impact
+
+An attacker can forge valid payment confirmation callbacks by recovering hash signatures via timing side-channels, enabling unauthorized invoice clearance without valid merchant credentials.
+
+### Remediation
+
+```php
+// Use constant-time comparison to prevent timing attacks
+if (!hash_equals($expected_md5, $md5_hash)) {
+    http_response_code(400);
+    exit 'INVALID HASH';
+}
+```
+
+---
+
+## Timeline & Coordinated Disclosure
+
+| Date | Event |
+|------|-------|
+| 11 Jul 2026 | Vulnerabilities discovered by Efe Kırbaş |
+| 12 Aug 2026 | Reported to vendor (PayTR) under coordinated disclosure |
+| 9 Sep 2026 | 3 CVEs assigned to Efe Kırbaş (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037) |
+| 9 Sep 2026 | v9.0.3 patch released by PayTR |
+
+---
+
+## Conclusion
+
+This analysis demonstrates how **security controls in a payment gateway module are interconnected**:
+
+- **IP Spoofing (Critical 9.1)** → fraud detection bypass
+- **Improper Payment Validation (High 7.5)** → invoice marked as fully paid
+- **Timing Attack (High 7.5)** → HMAC hash extraction and authentication bypass
+
+**Each is dangerous on their own, but combined they form a complete payment bypass chain.**
+
+---
+
+## References
+
+- [CVE-2026-16272 — Client IP Spoofing](https://nvd.nist.gov/vuln/detail/CVE-2026-16272)
+- [CVE-2026-16025 — Improper Payment Validation](https://nvd.nist.gov/vuln/detail/CVE-2026-16025)
+- [CVE-2026-16037 — Callback Authentication Bypass via Timing Attack](https://nvd.nist.gov/vuln/detail/CVE-2026-16037)
+- [TR-CERT Security Notification (TR-26-1034)](https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1034)
+- [PayTR Virtual Pos iFrame API](https://www.paytr.com/)
+- [WHMCS](https://www.whmcs.com/)

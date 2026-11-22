@@ -16,21 +16,27 @@ export default async function SocialMedia() {
         </span>
       </div>
       <div className="flex flex-col gap-2">
-        {socials
-          .sort(
-            (
-              a: { sys: { publishedAt: string } },
-              b: { sys: { publishedAt: string } },
-            ) => {
-              return (
-                (new Date(a.sys.publishedAt) as any) -
-                (new Date(b.sys.publishedAt) as any)
-              );
-            },
-          )
-          .map((social: any, index: number) => (
-            <Social social={social} key={index} />
-          ))}
+        {socials.length > 0 ? (
+          socials
+            .sort(
+              (
+                a: { sys: { publishedAt: string } },
+                b: { sys: { publishedAt: string } },
+              ) => {
+                return (
+                  (new Date(a.sys.publishedAt) as any) -
+                  (new Date(b.sys.publishedAt) as any)
+                );
+              },
+            )
+            .map((social: any, index: number) => (
+              <Social social={social} key={index} />
+            ))
+        ) : (
+          <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
+            There is nothing to see.
+          </span>
+        )}
       </div>
     </div>
   );

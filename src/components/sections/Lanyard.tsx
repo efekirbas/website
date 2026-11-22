@@ -5,9 +5,14 @@ import { cn } from "@/lib/utils";
 import { useLanyardWS, Snowflake } from "use-lanyard";
 import Listening from "@/components/sections/Listening";
 
-const userId: Snowflake = `${BigInt(process.env.NEXT_PUBLIC_DISCORD!)}`;
-const Lanyard = () => {
-  const data = useLanyardWS(userId);
+const rawDiscord = process.env.NEXT_PUBLIC_DISCORD;
+const isValidDiscordId = !!rawDiscord && /^\d+$/.test(rawDiscord);
+const userId: Snowflake | null = isValidDiscordId
+  ? (`${BigInt(rawDiscord)}` as Snowflake)
+  : null;
+
+const LanyardContent = ({ id }: { id: Snowflake }) => {
+  const data = useLanyardWS(id);
   return (
     <div className="absolute left-1/2 top-4 flex -translate-x-1/2 flex-row gap-2 xl:left-auto xl:transform-none">
       <Link
@@ -38,6 +43,11 @@ const Lanyard = () => {
       <Listening data={data} />
     </div>
   );
+};
+
+const Lanyard = () => {
+  if (!userId) return null;
+  return <LanyardContent id={userId} />;
 };
 
 export default Lanyard;

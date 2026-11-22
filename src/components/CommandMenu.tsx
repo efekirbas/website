@@ -69,8 +69,8 @@ export function CommandMenu({
     },
     {
       icon: <GrArticle className="mr-2 h-4 w-4" />,
-      label: "Articles",
-      url: "/articles",
+      label: "Blog",
+      url: "/blog",
     },
     {
       icon: <Bookmark className="mr-2 h-4 w-4" />,
@@ -119,7 +119,7 @@ export function CommandMenu({
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Social">
-            {socials
+            {(socials || [])
               .sort(
                 (
                   a: { sys: { publishedAt: string } },

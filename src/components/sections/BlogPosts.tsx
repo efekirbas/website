@@ -2,19 +2,15 @@ import React from "react";
 import Link from "next/link";
 import Blog from "@/components/cards/Blog";
 import { Button } from "@/components/ui/button";
-import { getAllPosts } from "@/lib/contentful";
+import { getAllArticles } from "@/lib/articles";
 import { cn } from "@/lib/utils";
 
-async function fetchData() {
-  return await getAllPosts();
-}
-
-export default async function BlogPosts({
+export default function BlogPosts({
   fullPage = false,
 }: {
   fullPage?: boolean;
 }) {
-  const articles = await fetchData();
+  const articles = getAllArticles();
   const displayedArticles = fullPage ? articles : articles.slice(0, 4);
 
   return (
@@ -29,7 +25,7 @@ export default async function BlogPosts({
           <span className="text-muted">Recently Posted Articles</span>
           <Button asChild size="sm" variant="outline" className="h-5 px-2 py-3">
             <Link
-              href="/articles"
+              href="/blog"
               className="flex flex-row items-center gap-1 text-muted"
             >
               View More
@@ -39,9 +35,15 @@ export default async function BlogPosts({
       )}
 
       <div className="flex flex-col gap-2">
-        {displayedArticles.map((article: any, index: number) => (
-          <Blog fullPage={fullPage} article={article} key={index} />
-        ))}
+        {displayedArticles.length > 0 ? (
+          displayedArticles.map((article: any, index: number) => (
+            <Blog fullPage={fullPage} article={article} key={index} />
+          ))
+        ) : (
+          <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
+            There is nothing to see.
+          </span>
+        )}
       </div>
     </div>
   );

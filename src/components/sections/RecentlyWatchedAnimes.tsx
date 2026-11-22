@@ -3,16 +3,26 @@ import Anime from "@/components/cards/Anime";
 import malScraper from "mal-scraper";
 
 export default async function RecentlyWatchedAnimes() {
-  const List = await malScraper.getWatchListFromUser(
-    process.env.NEXT_PUBLIC_MYANIMELIST || "",
-    0,
-    "anime",
-  );
-  const animeList = List.sort(
-    (anime1: any, anime2: any) => anime2.updatedAt - anime1.updatedAt,
-  )
-    .filter((x) => x.numWatchedEpisodes !== 0)
-    .slice(0, 4);
+  const username =
+    process.env.NEXT_PUBLIC_MYANIMELIST &&
+    process.env.NEXT_PUBLIC_MYANIMELIST.trim() !== "" &&
+    process.env.NEXT_PUBLIC_MYANIMELIST !== "MYANIMELIST_USERNAME"
+      ? process.env.NEXT_PUBLIC_MYANIMELIST
+      : "efekrbs";
+  let animeList: any[] = [];
+
+  try {
+    const List = await malScraper.getWatchListFromUser(username, 0, "anime");
+    if (Array.isArray(List)) {
+      animeList = List.sort(
+        (anime1: any, anime2: any) => anime2.updatedAt - anime1.updatedAt,
+      )
+        .filter((x) => x.numWatchedEpisodes !== 0)
+        .slice(0, 4);
+    }
+  } catch (error) {
+    console.error("Error fetching anime list:", error);
+  }
 
   return (
     <div className="col-span-1 flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
@@ -22,9 +32,15 @@ export default async function RecentlyWatchedAnimes() {
         </span>
       </div>
       <div className="flex flex-col gap-2">
-        {animeList.map((anime: any, index) => (
-          <Anime anime={anime} key={index} />
-        ))}
+        {animeList.length > 0 ? (
+          animeList.map((anime: any, index) => (
+            <Anime anime={anime} key={index} />
+          ))
+        ) : (
+          <span className="flex h-32 items-center justify-center text-sm text-muted-foreground">
+            There is nothing to see.
+          </span>
+        )}
       </div>
     </div>
   );

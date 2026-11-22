@@ -1,5 +1,4 @@
 import React from "react";
-import axios from "axios";
 import Repository from "@/components/cards/Repository";
 import { fallbackRepositories } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -7,35 +6,91 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { kv } from "@vercel/kv";
 
+const FEATURED_REPO_NAMES = [
+  "guns.lol-username-checker",
+  "discord-badge-manager",
+  "discord-voice-joiner",
+  "discord-dm-cleaner",
+];
+
 export default async function Repositories({
   fullPage = false,
 }: {
   fullPage?: boolean;
 }) {
   let repositories: any[] = [];
-  const CACHE_KEY = "github_repositories";
+  const CACHE_KEY = "github_repositories_v2";
   const CACHE_DURATION = 3600;
+  const hasKv = Boolean(
+    process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN,
+  );
 
   try {
-    const cachedRepos = await kv.get<any[]>(CACHE_KEY);
+    const cachedRepos = hasKv ? await kv.get<any[]>(CACHE_KEY) : null;
 
-    if (cachedRepos) {
+    if (cachedRepos && Array.isArray(cachedRepos) && cachedRepos.length > 0) {
       repositories = cachedRepos;
     } else {
+      const githubUser =
+        process.env.NEXT_PUBLIC_GITHUB &&
+        process.env.NEXT_PUBLIC_GITHUB !== "GITHUB_USERNAME"
+          ? process.env.NEXT_PUBLIC_GITHUB
+          : "efekrbas";
       const response = await fetch(
-        "https://api.github.com/users/barbecue/repos",
+        `https://api.github.com/users/${githubUser}/repos?per_page=100`,
         { cache: "force-cache" },
       );
 
-      repositories = await response.json();
-
-      await kv.set(CACHE_KEY, repositories, {
-        ex: CACHE_DURATION,
-      });
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data)) {
+          repositories = data;
+          if (hasKv) {
+            await kv.set(CACHE_KEY, repositories, {
+              ex: CACHE_DURATION,
+            });
+          }
+        } else {
+          repositories = fallbackRepositories;
+        }
+      } else {
+        repositories = fallbackRepositories;
+      }
     }
   } catch (error) {
     console.error("Error fetching repositories:", error);
     repositories = fallbackRepositories;
+  }
+
+  // Ensure our 4 featured repos are always prioritized with live data or fallback
+  const fallbackMap = new Map(
+    fallbackRepositories.map((repo) => [repo.name.toLowerCase(), repo]),
+  );
+
+  for (const repo of repositories) {
+    const key = repo.name?.toLowerCase();
+    if (fallbackMap.has(key)) {
+      fallbackMap.set(key, repo);
+    }
+  }
+
+  const featuredRepos = FEATURED_REPO_NAMES.map((name) =>
+    fallbackMap.get(name.toLowerCase()),
+  ).filter(Boolean);
+
+  let displayedRepositories: any[];
+
+  if (fullPage) {
+    const featuredNamesSet = new Set(
+      FEATURED_REPO_NAMES.map((n) => n.toLowerCase()),
+    );
+    const otherRepos = repositories
+      .filter((repo) => !featuredNamesSet.has(repo.name?.toLowerCase()))
+      .sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
+
+    displayedRepositories = [...featuredRepos, ...otherRepos];
+  } else {
+    displayedRepositories = featuredRepos;
   }
 
   return (
@@ -61,12 +116,9 @@ export default async function Repositories({
         </div>
       )}
 
-      {repositories
-        .sort((a, b) => b.stargazers_count - a.stargazers_count)
-        .slice(0, fullPage ? repositories.length : 4)
-        .map((repo: any, index: number) => (
-          <Repository key={index} repo={repo} />
-        ))}
+      {displayedRepositories.map((repo: any, index: number) => (
+        <Repository key={index} repo={repo} />
+      ))}
     </div>
   );
 }
