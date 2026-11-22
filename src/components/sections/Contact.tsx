@@ -89,9 +89,9 @@ export default function Contact() {
           </span>
         </div>
         <p className="text-base text-muted xl:text-lg">
-          I&apos;m always open to discussing new projects, creative ideas, or
-          opportunities to be part of your vision. Let&apos;s connect and
-          explore how we can collaborate to create something amazing.
+          I&apos;m always open to discussing security research, penetration
+          testing, vulnerability assessments, or collaborative projects. Feel
+          free to reach out and let&apos;s connect.
         </p>
       </div>
 
