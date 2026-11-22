@@ -11,9 +11,10 @@ export default function Head() {
       <div className="flex flex-col items-center gap-5 text-center xl:w-1/2 xl:items-start xl:text-start">
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold">I&apos;m Efe</h1>
-          <span className="text-muted xl:text-xl">
-            Vuln Researcher from Türkiye. Finding flaws with 💓
-          </span>
+          <div className="flex flex-col gap-0.5 text-muted xl:text-xl">
+            <span>Vuln Researcher from Türkiye.</span>
+            <span>Finding flaws with 💓</span>
+          </div>
         </div>
         <div className="flex flex-row gap-2">
           <RainbowButton>
