@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import { FaCodeFork, FaStar } from "react-icons/fa6";
-import { ChevronRight } from "lucide-react";
 import { FaFileArchive } from "react-icons/fa";
 
 export default function Repository({
@@ -16,42 +15,49 @@ export default function Repository({
     archived: boolean;
   };
 }) {
+  const owner = repo.html_url ? repo.html_url.split("/")[3] : "efekrbas";
+
   return (
     <Link
       href={repo.html_url}
       target="_blank"
-      className="flex h-16 w-full cursor-pointer items-center justify-between rounded-lg border px-5 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70"
+      className="flex min-h-[4.25rem] w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-3 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5"
     >
-      <div className="flex flex-row items-center gap-2">
-        <div className="flex flex-col">
-          <div className="flex w-full flex-row items-center gap-1 font-semibold">
-            <div className="flex flex-row items-center text-sm text-muted">
-              {repo.html_url ? repo.html_url.split("/")[3] : "efekrbas"}
-              <span className="text-black dark:text-white">/{repo.name}</span>
-            </div>
-            <div className="flex flex-row items-center gap-1 rounded-full border border-zinc-600/40 bg-accent px-2 text-[12px] text-muted">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <div className="flex min-w-0 items-center text-sm font-semibold">
+            <span className="text-muted font-normal shrink-0">
+              {owner}/
+            </span>
+            <span className="truncate text-black dark:text-white">
+              {repo.name}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex items-center gap-1 rounded-full border border-zinc-600/40 bg-accent px-2 py-0.5 text-[11px] text-muted sm:text-[12px]">
               <FaStar className="-mt-0.5 size-3" />
               <span>{repo.stargazers_count}</span>
             </div>
             {repo.forks > 0 && (
-              <div className="flex flex-row items-center gap-1 rounded-full border border-zinc-600/40 bg-accent px-2 text-[12px] text-muted">
+              <div className="flex items-center gap-1 rounded-full border border-zinc-600/40 bg-accent px-2 py-0.5 text-[11px] text-muted sm:text-[12px]">
                 <FaCodeFork className="size-3" />
                 <span>{repo.forks}</span>
               </div>
             )}
             {repo.archived && (
-              <span className="hidden flex-row items-center gap-1 rounded-full border border-zinc-600/40 bg-accent px-5 text-[12px] text-muted xl:flex">
+              <span className="hidden items-center gap-1 rounded-full border border-zinc-600/40 bg-accent px-2 py-0.5 text-[11px] text-muted sm:flex">
                 <FaFileArchive className="size-3" />
                 ARCHIVED
               </span>
             )}
           </div>
+        </div>
+        {repo.description && (
           <span className="line-clamp-1 text-xs text-muted">
             {repo.description}
           </span>
-        </div>
+        )}
       </div>
-      <ChevronRight className="size-5 text-muted/60" />
     </Link>
   );
 }
