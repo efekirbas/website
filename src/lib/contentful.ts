@@ -72,10 +72,14 @@ export async function getAllPosts(preview = isDevelopment) {
   return entries?.data?.blogCollection?.items ?? [];
 }
 
+function sanitizeGraphQLString(str: string): string {
+  return JSON.stringify(str || "");
+}
+
 export async function getPostSeo(slug: string, preview = isDevelopment) {
   const entry = await fetchGraphQL(
     `query {
-      blogCollection(where: { slug: "${slug}" }, preview: ${preview}, limit: 1) {
+      blogCollection(where: { slug: ${sanitizeGraphQLString(slug)} }, preview: ${preview}, limit: 1) {
         items {
             seo
             sys {
@@ -94,7 +98,7 @@ export async function getPostSeo(slug: string, preview = isDevelopment) {
 export async function getPageSeo(page: string, preview = isDevelopment) {
   const entry = await fetchGraphQL(
     `query {
-      seoCollection(where: { page: "${page}" }, preview: ${preview}, limit: 1) {
+      seoCollection(where: { page: ${sanitizeGraphQLString(page)} }, preview: ${preview}, limit: 1) {
         items {
             title
             description,
@@ -212,7 +216,7 @@ export async function getTechnologies(preview = isDevelopment) {
 export async function getPost(slug: string, preview = isDevelopment) {
   const entry = await fetchGraphQL(
     `query {
-      blogCollection(where: { slug: "${slug}" }, preview: ${preview}, limit: 1) {
+      blogCollection(where: { slug: ${sanitizeGraphQLString(slug)} }, preview: ${preview}, limit: 1) {
         items {
             cover {
                 url

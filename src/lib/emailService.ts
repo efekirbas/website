@@ -17,8 +17,22 @@ interface EmailData {
   message: string;
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 export async function sendEmail(data: EmailData) {
   const { name, email, subject, message } = data;
+  const sanitizedSubject = subject.replace(/[\r\n]+/g, " ").trim();
+  const safeName = escapeHtml(name);
+  const safeEmail = escapeHtml(email);
+  const safeSubject = escapeHtml(sanitizedSubject);
+  const safeMessage = escapeHtml(message).replace(/\n/g, "<br>");
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -87,7 +101,7 @@ export async function sendEmail(data: EmailData) {
                 border-radius: 6px;
                 color: hsl(0, 0%, 100%);
                 font-size: 15px;
-              ">${name} (${email})</div>
+              ">${safeName} (${safeEmail})</div>
             </div>
 
             <!-- Subject Field -->
@@ -104,7 +118,7 @@ export async function sendEmail(data: EmailData) {
                 border-radius: 6px;
                 color: hsl(0, 0%, 100%);
                 font-size: 15px;
-              ">${subject}</div>
+              ">${safeSubject}</div>
             </div>
 
             <!-- Message Field -->
@@ -122,7 +136,7 @@ export async function sendEmail(data: EmailData) {
                 color: hsl(0, 0%, 100%);
                 font-size: 15px;
                 white-space: pre-wrap;
-              ">${message.replace(/\n/g, "<br>")}</div>
+              ">${safeMessage}</div>
             </div>
           </div>
 
@@ -146,7 +160,7 @@ export async function sendEmail(data: EmailData) {
 New Message from Contact Form
 
 From: ${name} (${email})
-Subject: ${subject}
+Subject: ${sanitizedSubject}
 
 Message:
 ${message}
@@ -159,7 +173,7 @@ To reply, simply reply to this email.
     from: process.env.ICLOUD_EMAIL,
     to: process.env.ICLOUD_EMAIL,
     replyTo: email,
-    subject: `New Message: ${subject}`,
+    subject: `New Message: ${sanitizedSubject}`,
     text: textContent,
     html: htmlContent,
   };
