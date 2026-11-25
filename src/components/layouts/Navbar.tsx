@@ -11,6 +11,7 @@ export interface Social {
   name: string;
   url: string;
   icon: string;
+  handle?: string;
   sys: {
     publishedAt: string;
   };

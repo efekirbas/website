@@ -51,7 +51,7 @@ export function getAllArticles(): Article[] {
       const { data, content } = matter(fileContents);
 
       const publishedAt = data.publishedAt || "2026-01-01";
-      const image = data.image || "/assets/images/memoji-2.png";
+      const image = data.image || "/images/efekmac.png";
 
       return {
         slug,
@@ -99,7 +99,7 @@ export function getArticle(slug: string): Article | null {
     const { data, content } = matter(fileContents);
 
     const publishedAt = data.publishedAt || "2026-01-01";
-    const image = data.image || "/assets/images/memoji-2.png";
+    const image = data.image || "/images/efekmac.png";
 
     return {
       slug,

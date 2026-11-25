@@ -1,6 +1,6 @@
 export const fallbackRepositories = [
   {
-    html_url: "https://github.com/efekrbas/guns.lol-username-checker",
+    html_url: "https://github.com/efekgpt/guns.lol-username-checker",
     name: "guns.lol-username-checker",
     description: "Find unclaimed guns.lol usernames",
     stargazers_count: 143,
@@ -8,7 +8,7 @@ export const fallbackRepositories = [
     archived: false,
   },
   {
-    html_url: "https://github.com/efekrbas/discord-badge-manager",
+    html_url: "https://github.com/efekgpt/discord-badge-manager",
     name: "discord-badge-manager",
     description: "Easily manage your Discord badges",
     stargazers_count: 46,
@@ -16,7 +16,7 @@ export const fallbackRepositories = [
     archived: false,
   },
   {
-    html_url: "https://github.com/efekrbas/discord-voice-joiner",
+    html_url: "https://github.com/efekgpt/discord-voice-joiner",
     name: "discord-voice-joiner",
     description: "Keep your Discord accounts active in voice channels 24/7",
     stargazers_count: 22,
@@ -24,7 +24,7 @@ export const fallbackRepositories = [
     archived: false,
   },
   {
-    html_url: "https://github.com/efekrbas/discord-dm-cleaner",
+    html_url: "https://github.com/efekgpt/discord-dm-cleaner",
     name: "discord-dm-cleaner",
     description:
       "A modern, user-friendly Discord DM (Direct Message) cleaning tool with a beautiful GUI interface",
@@ -37,7 +37,7 @@ export const fallbackRepositories = [
 export const fallbackSocials = [
   {
     name: "X (Twitter)",
-    url: "https://x.com/efekrbs",
+    url: "https://x.com/efekgpt",
     icon: "ri:twitter-x-fill",
     sys: {
       publishedAt: "2026-01-01T00:00:00Z",
@@ -45,7 +45,7 @@ export const fallbackSocials = [
   },
   {
     name: "Instagram",
-    url: "https://www.instagram.com/efekrbsss",
+    url: "https://www.instagram.com/efekgpt",
     icon: "ri:instagram-line",
     sys: {
       publishedAt: "2026-01-02T00:00:00Z",
@@ -53,7 +53,7 @@ export const fallbackSocials = [
   },
   {
     name: "LinkedIn",
-    url: "https://www.linkedin.com/in/efekrbs/",
+    url: "https://www.linkedin.com/in/efekgpt/",
     icon: "ri:linkedin-fill",
     sys: {
       publishedAt: "2026-01-03T00:00:00Z",
@@ -61,7 +61,7 @@ export const fallbackSocials = [
   },
   {
     name: "GitHub",
-    url: "https://github.com/efekrbas",
+    url: "https://github.com/efekgpt",
     icon: "ri:github-fill",
     sys: {
       publishedAt: "2026-01-04T00:00:00Z",

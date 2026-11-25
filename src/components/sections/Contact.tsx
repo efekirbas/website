@@ -76,13 +76,13 @@ export default function Contact() {
       <div className="flex flex-col gap-2">
         <div className="flex flex-row items-center gap-2">
           <Image
-            src="/assets/images/memoji-4.png"
-            width={40}
-            height={40}
+            src="/images/efekkonfeti.png"
+            width={64}
+            height={64}
             draggable={false}
             quality={100}
             alt="contact"
-            className="aspect-square size-8 xl:size-10"
+            className="aspect-square size-11 select-none xl:size-14"
           />
           <span className="text-xl font-medium xl:text-3xl">
             Want to work together?

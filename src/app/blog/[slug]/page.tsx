@@ -64,9 +64,28 @@ export default function Page({ params }: { params: { slug: string } }) {
   });
 
   return (
-    <div className="flex w-full flex-col items-center justify-center gap-5 rounded-lg border bg-card px-5 py-6 drop-shadow-2xl">
+    <div className="flex w-full flex-col items-center justify-center gap-6 rounded-lg border bg-card px-5 py-6 drop-shadow-2xl">
+      <div className="flex w-full flex-col gap-3 px-2 pt-1 md:px-4">
+        <h1 className="text-2xl font-semibold leading-tight md:text-4xl">
+          {article.title}
+        </h1>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <span>{moment(article.publishedAt).format("LL")}</span>
+          <span>•</span>
+          <span>{readingTime}</span>
+          {article.tag && (
+            <>
+              <span>•</span>
+              <span className="rounded-full border border-border bg-secondary/60 px-2.5 py-0.5 text-xs font-medium text-foreground/80">
+                {article.tag}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
       {article.cover?.url && (
-        <div className="relative aspect-video max-h-[460px] w-full overflow-hidden rounded-lg border border-border">
+        <div className="relative aspect-video max-h-[440px] w-full overflow-hidden rounded-lg border border-border">
           <Image
             src={article.cover.url}
             width={article.cover.width}
@@ -77,22 +96,6 @@ export default function Page({ params }: { params: { slug: string } }) {
           />
         </div>
       )}
-      <div className="flex w-full flex-col gap-2 px-2 md:px-4">
-        <h1 className="text-2xl font-semibold md:text-4xl">{article.title}</h1>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span>{moment(article.publishedAt).format("LL")}</span>
-          <span>•</span>
-          <span>{readingTime}</span>
-          {article.tag && (
-            <>
-              <span>•</span>
-              <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
-                {article.tag}
-              </span>
-            </>
-          )}
-        </div>
-      </div>
 
       <div className="prose prose-invert w-full max-w-full px-2 md:px-4">
         <MdxContent source={article.content} />

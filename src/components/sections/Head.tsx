@@ -13,7 +13,7 @@ export default function Head() {
           <h1 className="text-3xl font-semibold">I&apos;m Efe</h1>
           <span className="text-muted xl:text-xl">
             Vuln Researcher from Türkiye. <br className="sm:hidden" />
-            Finding flaws with 💓
+            Finding flaws with AI
           </span>
         </div>
         <div className="flex flex-row gap-2">
@@ -27,16 +27,18 @@ export default function Head() {
           </RainbowButton>
         </div>
       </div>
-      <Image
-        draggable={false}
-        src="/assets/images/memoji-2.png"
-        alt="@efek.me"
-        width={250}
-        height={250}
-        priority={true}
-        quality={100}
-        className="size-40 select-none rounded-full border bg-gradient-to-br to-primary drop-shadow-2xl dark:from-accent/40"
-      />
+      <div className="flex size-40 select-none items-center justify-center rounded-full bg-gradient-to-br to-primary drop-shadow-2xl dark:from-accent/40">
+        <Image
+          draggable={false}
+          src="/images/efekmac.png"
+          alt="@efek.me"
+          width={250}
+          height={250}
+          priority={true}
+          quality={100}
+          className="size-36 select-none object-contain drop-shadow-lg"
+        />
+      </div>
     </div>
   );
 }

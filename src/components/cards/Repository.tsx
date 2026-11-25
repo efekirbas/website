@@ -15,7 +15,7 @@ export default function Repository({
     archived: boolean;
   };
 }) {
-  const owner = repo.html_url ? repo.html_url.split("/")[3] : "efekrbas";
+  const owner = repo.html_url ? repo.html_url.split("/")[3] : "efekgpt";
 
   return (
     <Link

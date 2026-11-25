@@ -2,6 +2,16 @@ import React from "react";
 import Icon from "@/components/Icon";
 import Link from "next/link";
 
+function extractHandle(url: string): string | null {
+  try {
+    const pathname = new URL(url).pathname.replace(/\/+$/, "");
+    const segment = pathname.split("/").filter(Boolean).pop();
+    return segment ? `@${segment}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Social({
   social,
 }: {
@@ -9,21 +19,29 @@ export default function Social({
     name: string;
     url: string;
     icon: string;
+    handle?: string;
     sys: {
       publishedAt: string;
     };
   };
 }) {
+  const handle = social.handle ?? extractHandle(social.url);
+
   return (
     <Link
       href={social.url}
       target="_blank"
-      className="group flex h-12 w-full cursor-pointer items-center justify-between rounded-lg border px-5 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70"
+      className="group flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-5 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70"
     >
       <div className="flex flex-row items-center gap-2.5">
-        <Icon icon={social.icon} className="size-5" />
-        <span className="font-medium text-sm">{social.name}</span>
+        <Icon icon={social.icon} className="size-5 shrink-0" />
+        <span className="text-sm font-medium">{social.name}</span>
       </div>
+      {handle && (
+        <span className="truncate text-xs text-muted transition-colors duration-300 group-hover:text-foreground sm:text-sm">
+          {handle}
+        </span>
+      )}
     </Link>
   );
 }
