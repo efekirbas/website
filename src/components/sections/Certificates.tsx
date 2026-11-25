@@ -4,6 +4,17 @@ import Certificate from "@/components/cards/Certificate";
 const localCertificates = [
   {
     image: {
+      url: "/images/sibervatan.png",
+      width: 100,
+      height: 100,
+    },
+    title: "Türkiye Siber Vatan Programı 2026 Dönemi",
+    issuer: "Siber Vatan",
+    href: "https://drdogrulama.sanayi.gov.tr/tr/verify/68846706145802/",
+    invert: false,
+  },
+  {
+    image: {
       url: "/images/hackviser.jpg",
       width: 100,
       height: 100,
