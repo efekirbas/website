@@ -13,7 +13,7 @@ export default function Head() {
           <h1 className="text-3xl font-semibold">I&apos;m Efe</h1>
           <span className="text-muted xl:text-xl">
             Vuln Researcher from Türkiye. <br className="sm:hidden" />
-            Finding flaws with AI
+            Finding flaws with ❤️
           </span>
         </div>
         <div className="flex flex-row gap-2">
