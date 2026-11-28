@@ -75,4 +75,20 @@ export const fallbackSocials = [
       publishedAt: "2026-01-05T00:00:00Z",
     },
   },
+  {
+    name: "Medium",
+    url: "https://medium.com/@efekk",
+    icon: "ri:medium-fill",
+    sys: {
+      publishedAt: "2026-01-06T00:00:00Z",
+    },
+  },
+  {
+    name: "TryHackMe",
+    url: "https://tryhackme.com/p/efek",
+    icon: "simple-icons:tryhackme",
+    sys: {
+      publishedAt: "2026-01-07T00:00:00Z",
+    },
+  },
 ];

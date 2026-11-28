@@ -6,7 +6,8 @@ function extractHandle(url: string): string | null {
   try {
     const pathname = new URL(url).pathname.replace(/\/+$/, "");
     const segment = pathname.split("/").filter(Boolean).pop();
-    return segment ? `@${segment}` : null;
+    if (!segment) return null;
+    return segment.startsWith("@") ? segment : `@${segment}`;
   } catch {
     return null;
   }
