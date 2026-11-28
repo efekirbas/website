@@ -85,7 +85,10 @@ export default async function Repositories({
       FEATURED_REPO_NAMES.map((n) => n.toLowerCase()),
     );
     const otherRepos = repositories
-      .filter((repo) => !featuredNamesSet.has(repo.name?.toLowerCase()))
+      .filter(
+        (repo) =>
+          !repo.fork && !featuredNamesSet.has(repo.name?.toLowerCase()),
+      )
       .sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
 
     displayedRepositories = [...featuredRepos, ...otherRepos];
