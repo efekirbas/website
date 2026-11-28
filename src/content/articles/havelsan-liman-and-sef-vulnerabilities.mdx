@@ -34,7 +34,7 @@ During a security assessment of HAVELSAN's **Liman Render Engine** (2 vulnerabil
 
 ## CVE-2026-77707: TLS Certificate Validation Disabled for Keycloak Connections
 
-**Product:** Liman Render Engine ([github.com/limanmys/render-engine](https://github.com/limanmys/render-engine))  
+**Product:** Liman Render Engine ([github.com/limanmys/fiber-render-engine](https://github.com/limanmys/fiber-render-engine))  
 **File:** `internal/auth/keycloak.go` (Lines 41–50, L44-46)  
 **Parameter:** `client.SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true})`  
 **Vulnerability Type:** CWE-295 (Improper Certificate Validation) / CWE-297 (Improper Validation of Certificate with Host Mismatch)  
@@ -198,7 +198,7 @@ keycloak.Client.SetRestyClient(client)
 
 ## CVE-2026-77703: SSH Host Key Verification Bypass
 
-**Product:** Liman Render Engine ([github.com/limanmys/render-engine](https://github.com/limanmys/render-engine))  
+**Product:** Liman Render Engine ([github.com/limanmys/fiber-render-engine](https://github.com/limanmys/fiber-render-engine))  
 **Files & Lines:**  
 - `internal/bridge/ssh.go` (Lines 20, 64, 99, 140)  
 - `internal/bridge/ssh_tunnel.go` (Line 386)  
