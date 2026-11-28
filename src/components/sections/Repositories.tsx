@@ -78,23 +78,18 @@ export default async function Repositories({
     fallbackMap.get(name.toLowerCase()),
   ).filter(Boolean);
 
-  let displayedRepositories: any[];
+  const featuredNamesSet = new Set(
+    FEATURED_REPO_NAMES.map((n) => n.toLowerCase()),
+  );
+  const otherRepos = repositories
+    .filter(
+      (repo) => !repo.fork && !featuredNamesSet.has(repo.name?.toLowerCase()),
+    )
+    .sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
 
-  if (fullPage) {
-    const featuredNamesSet = new Set(
-      FEATURED_REPO_NAMES.map((n) => n.toLowerCase()),
-    );
-    const otherRepos = repositories
-      .filter(
-        (repo) =>
-          !repo.fork && !featuredNamesSet.has(repo.name?.toLowerCase()),
-      )
-      .sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
-
-    displayedRepositories = [...featuredRepos, ...otherRepos];
-  } else {
-    displayedRepositories = featuredRepos;
-  }
+  const displayedRepositories = fullPage
+    ? [...featuredRepos, ...otherRepos]
+    : [...featuredRepos, ...otherRepos].slice(0, 5);
 
   return (
     <div
