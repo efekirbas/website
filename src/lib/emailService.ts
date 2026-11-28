@@ -28,9 +28,11 @@ function escapeHtml(str: string): string {
 
 export async function sendEmail(data: EmailData) {
   const { name, email, subject, message } = data;
+  const sanitizedName = name.replace(/[\r\n]+/g, " ").trim();
+  const sanitizedEmail = email.replace(/[\r\n]+/g, "").trim();
   const sanitizedSubject = subject.replace(/[\r\n]+/g, " ").trim();
-  const safeName = escapeHtml(name);
-  const safeEmail = escapeHtml(email);
+  const safeName = escapeHtml(sanitizedName);
+  const safeEmail = escapeHtml(sanitizedEmail);
   const safeSubject = escapeHtml(sanitizedSubject);
   const safeMessage = escapeHtml(message).replace(/\n/g, "<br>");
 
@@ -159,7 +161,7 @@ export async function sendEmail(data: EmailData) {
   const textContent = `
 New Message from Contact Form
 
-From: ${name} (${email})
+From: ${sanitizedName} (${sanitizedEmail})
 Subject: ${sanitizedSubject}
 
 Message:
@@ -172,7 +174,7 @@ To reply, simply reply to this email.
   const mailOptions = {
     from: process.env.ICLOUD_EMAIL,
     to: process.env.ICLOUD_EMAIL,
-    replyTo: email,
+    replyTo: sanitizedEmail,
     subject: `New Message: ${sanitizedSubject}`,
     text: textContent,
     html: htmlContent,

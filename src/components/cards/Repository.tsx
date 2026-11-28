@@ -15,12 +15,13 @@ export default function Repository({
     archived: boolean;
   };
 }) {
-  const owner = repo.html_url ? repo.html_url.split("/")[3] : "efekgpt";
+  const owner = repo.html_url ? repo.html_url.split("/")[3] : "efeksec";
 
   return (
     <Link
       href={repo.html_url}
       target="_blank"
+      rel="noopener noreferrer"
       className="flex min-h-[4rem] w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-2.5 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5 sm:py-3"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1">

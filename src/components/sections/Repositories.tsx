@@ -35,7 +35,7 @@ export default async function Repositories({
         process.env.NEXT_PUBLIC_GITHUB &&
         process.env.NEXT_PUBLIC_GITHUB !== "GITHUB_USERNAME"
           ? process.env.NEXT_PUBLIC_GITHUB
-          : "efekgpt";
+          : "efeksec";
       const response = await fetch(
         `https://api.github.com/users/${githubUser}/repos?per_page=100`,
         { cache: "force-cache" },

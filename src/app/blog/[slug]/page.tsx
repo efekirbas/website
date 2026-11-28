@@ -36,13 +36,17 @@ export async function generateMetadata({
       title: `${article.title} - efek.me`,
       description: article.description,
       url: `/blog/${article.slug}`,
-      images: [
-        {
-          url: article.cover.url,
-          width: article.cover.width,
-          height: article.cover.height,
-        },
-      ],
+      ...(article.cover?.url
+        ? {
+            images: [
+              {
+                url: article.cover.url,
+                width: article.cover.width,
+                height: article.cover.height,
+              },
+            ],
+          }
+        : {}),
     },
     alternates: {
       canonical: `/blog/${article.slug}`,

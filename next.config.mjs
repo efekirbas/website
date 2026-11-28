@@ -24,9 +24,14 @@ const securityHeaders = [
         key: 'Permissions-Policy',
         value: 'camera=(), microphone=(), geolocation=()',
     },
+    {
+        key: 'X-XSS-Protection',
+        value: '1; mode=block',
+    },
 ];
 
 const nextConfig = {
+    poweredByHeader: false,
     async headers() {
         return [
             {

@@ -51,7 +51,7 @@ export function getAllArticles(): Article[] {
       const { data, content } = matter(fileContents);
 
       const publishedAt = data.publishedAt || "2026-01-01";
-      const image = data.image || "/images/efekmac.png";
+      const image = data.image || "";
 
       return {
         slug,
@@ -82,16 +82,22 @@ export function getAllArticles(): Article[] {
 }
 
 export function getArticle(slug: string): Article | null {
+  if (!slug || typeof slug !== "string" || !/^[a-zA-Z0-9_\-]+$/.test(slug)) {
+    return null;
+  }
+
   try {
     const fullPathMdx = path.join(articlesDirectory, `${slug}.mdx`);
     const fullPathMd = path.join(articlesDirectory, `${slug}.md`);
+
+    const resolvedArticlesDir = path.resolve(articlesDirectory);
     const fullPath = fs.existsSync(fullPathMdx)
       ? fullPathMdx
       : fs.existsSync(fullPathMd)
         ? fullPathMd
         : null;
 
-    if (!fullPath) {
+    if (!fullPath || !path.resolve(fullPath).startsWith(resolvedArticlesDir)) {
       return null;
     }
 
@@ -99,7 +105,7 @@ export function getArticle(slug: string): Article | null {
     const { data, content } = matter(fileContents);
 
     const publishedAt = data.publishedAt || "2026-01-01";
-    const image = data.image || "/images/efekmac.png";
+    const image = data.image || "";
 
     return {
       slug,

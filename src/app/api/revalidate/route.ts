@@ -4,14 +4,19 @@ import { revalidatePath } from "next/cache";
 export const runtime = "edge";
 
 function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) {
+  if (typeof a !== "string" || typeof b !== "string") {
     return false;
   }
-  let result = 0;
-  for (let i = 0; i < a.length; i++) {
-    result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  const aLen = a.length;
+  const bLen = b.length;
+  const maxLen = Math.max(aLen, bLen);
+  let mismatch = aLen ^ bLen;
+  for (let i = 0; i < maxLen; i++) {
+    const charA = i < aLen ? a.charCodeAt(i) : 0;
+    const charB = i < bLen ? b.charCodeAt(i) : 0;
+    mismatch |= charA ^ charB;
   }
-  return result === 0;
+  return mismatch === 0;
 }
 
 export async function GET(request: NextRequest) {
@@ -24,6 +29,15 @@ export async function GET(request: NextRequest) {
   }
 
   const rawPath = searchParams.get("path") || "/";
+  if (
+    rawPath.startsWith("//") ||
+    rawPath.includes("\\") ||
+    rawPath.includes("..") ||
+    !/^\/[a-zA-Z0-9_\-\/]*$/.test(rawPath.startsWith("/") ? rawPath : `/${rawPath}`)
+  ) {
+    return NextResponse.json({ error: "Invalid path" }, { status: 400 });
+  }
+
   const path = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
 
   try {

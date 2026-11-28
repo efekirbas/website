@@ -18,10 +18,10 @@ import {
 } from "@/components/ui/form";
 
 const formSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email address"),
-  subject: z.string().min(3, "Subject must be at least 3 characters"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
+  name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name must be at most 100 characters"),
+  email: z.string().email("Invalid email address").max(100, "Email must be at most 100 characters"),
+  subject: z.string().min(3, "Subject must be at least 3 characters").max(200, "Subject must be at most 200 characters"),
+  message: z.string().min(10, "Message must be at least 10 characters").max(5000, "Message must be at most 5000 characters"),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -75,15 +75,6 @@ export default function Contact() {
     >
       <div className="flex flex-col gap-2">
         <div className="flex flex-row items-center gap-2">
-          <Image
-            src="/images/efekkonfeti.png"
-            width={64}
-            height={64}
-            draggable={false}
-            quality={100}
-            alt="contact"
-            className="aspect-square size-11 select-none xl:size-14"
-          />
           <span className="text-xl font-medium xl:text-3xl">
             Want to work together?
           </span>

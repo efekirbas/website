@@ -38,8 +38,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: `@efekgpt`,
-    creator: `@efekgpt`,
+    site: `@efeksec`,
+    creator: `@efeksec`,
   },
   other: {
     pinterest: "nopin",
