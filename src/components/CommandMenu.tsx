@@ -34,11 +34,13 @@ export function CommandMenu({
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState<boolean>(false);
+  const openedViaKeyboardRef = React.useRef<boolean>(false);
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
+        openedViaKeyboardRef.current = true;
         setOpen((open) => !open);
       }
     };
@@ -85,6 +87,7 @@ export function CommandMenu({
         <HoverCardTrigger>
           <Button
             onClick={() => {
+              openedViaKeyboardRef.current = false;
               setOpen(true);
             }}
             className={cn(
@@ -102,7 +105,19 @@ export function CommandMenu({
           </kbd>
         </HoverCardContent>
       </HoverCard>
-      <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        onOpenAutoFocus={(e) => {
+          const isMobileOrTouch =
+            typeof window !== "undefined" &&
+            (window.matchMedia("(pointer: coarse)").matches ||
+              window.innerWidth < 768);
+          if (isMobileOrTouch && !openedViaKeyboardRef.current) {
+            e.preventDefault();
+          }
+        }}
+      >
         <CommandInput placeholder="Type a command or search..." />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
