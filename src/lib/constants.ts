@@ -67,4 +67,12 @@ export const fallbackSocials = [
       publishedAt: "2026-01-04T00:00:00Z",
     },
   },
+  {
+    name: "WhatsApp",
+    url: "https://wa.me/efeksec",
+    icon: "ri:whatsapp-fill",
+    sys: {
+      publishedAt: "2026-01-05T00:00:00Z",
+    },
+  },
 ];
