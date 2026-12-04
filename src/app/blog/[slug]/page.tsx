@@ -68,12 +68,12 @@ export default function Page({ params }: { params: { slug: string } }) {
   });
 
   return (
-    <div className="flex w-full flex-col items-center justify-center gap-6 rounded-lg border bg-card px-5 py-6 drop-shadow-2xl">
-      <div className="flex w-full flex-col gap-3 px-2 pt-1 md:px-4">
-        <h1 className="text-2xl font-semibold leading-tight md:text-4xl">
+    <div className="flex w-full min-w-0 flex-col items-center justify-center gap-5 rounded-lg border bg-card px-4 py-5 drop-shadow-2xl sm:gap-6 sm:px-5 sm:py-6">
+      <div className="flex w-full min-w-0 flex-col gap-3 px-0 pt-1 sm:px-2 md:px-4">
+        <h1 className="break-words text-2xl font-semibold leading-tight md:text-4xl">
           {article.title}
         </h1>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted sm:text-sm">
           <span>{moment(article.publishedAt).format("LL")}</span>
           <span>•</span>
           <span>{readingTime}</span>
@@ -101,12 +101,12 @@ export default function Page({ params }: { params: { slug: string } }) {
         </div>
       )}
 
-      <div className="prose prose-invert w-full max-w-full px-2 md:px-4">
+      <div className="prose prose-sm w-full min-w-0 max-w-full overflow-hidden break-words px-0 dark:prose-invert sm:prose-base sm:px-2 md:px-4 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_code]:break-words [&_pre_code]:break-normal">
         <MdxContent source={article.content} />
       </div>
 
       {article.link && (
-        <div className="mt-4 flex w-full justify-start px-2 md:px-4">
+        <div className="mt-4 flex w-full justify-start px-0 sm:px-2 md:px-4">
           <Button asChild variant="outline">
             <Link
               href={article.link}

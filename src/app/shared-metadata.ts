@@ -1,6 +1,6 @@
 export const sharedTitle = "efek.me";
 export const sharedDescription =
-  "Security Researcher from Türkiye. Finding flaws with ❤️";
+  "Vulnerability Researcher from Türkiye. Finding flaws with ❤️";
 export const sharedImage = {
   width: 1200,
   height: 630,

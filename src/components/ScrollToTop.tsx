@@ -3,8 +3,10 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ChevronUp } from "lucide-react";
+import { useLenis } from "lenis/react";
 
 const ScrollToTop = () => {
+  const lenis = useLenis();
   const [isVisible, setIsVisible] = useState(false);
 
   const toggleVisibility = () => {
@@ -23,10 +25,14 @@ const ScrollToTop = () => {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    if (lenis) {
+      lenis.scrollTo(0);
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    }
   };
 
   return (

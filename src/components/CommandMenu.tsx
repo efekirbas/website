@@ -22,8 +22,9 @@ import Icon from "@/components/Icon";
 import { cn } from "@/lib/utils";
 import { GoRepo } from "react-icons/go";
 import { GrArticle } from "react-icons/gr";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Social } from "@/components/layouts/Navbar";
+import { useLenis } from "lenis/react";
 
 export function CommandMenu({
   full,
@@ -33,8 +34,25 @@ export function CommandMenu({
   socials: Social[];
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const lenis = useLenis();
   const [open, setOpen] = React.useState<boolean>(false);
   const openedViaKeyboardRef = React.useRef<boolean>(false);
+  const pendingScrollTopRef = React.useRef<boolean>(false);
+
+  React.useEffect(() => {
+    if (!open && pendingScrollTopRef.current) {
+      pendingScrollTopRef.current = false;
+      const timer = setTimeout(() => {
+        if (lenis) {
+          lenis.scrollTo(0);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }, 220);
+      return () => clearTimeout(timer);
+    }
+  }, [open, lenis]);
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -51,8 +69,12 @@ export function CommandMenu({
 
   function handleRedirect(href: string, external?: boolean) {
     setOpen(false);
-    if (!external) router.push(href);
-    else {
+    if (!external) {
+      pendingScrollTopRef.current = true;
+      if (pathname !== href) {
+        router.push(href);
+      }
+    } else {
       const newWindow = window.open(href, "_blank", "noopener,noreferrer");
       if (newWindow) newWindow.opener = null;
     }
@@ -114,6 +136,11 @@ export function CommandMenu({
             (window.matchMedia("(pointer: coarse)").matches ||
               window.innerWidth < 768);
           if (isMobileOrTouch && !openedViaKeyboardRef.current) {
+            e.preventDefault();
+          }
+        }}
+        onCloseAutoFocus={(e) => {
+          if (pendingScrollTopRef.current) {
             e.preventDefault();
           }
         }}

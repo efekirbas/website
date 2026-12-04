@@ -6,6 +6,7 @@ import ThemeSwitcher from "@/components/ThemeSwitcher";
 import { cn } from "@/lib/utils";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { CommandMenu } from "@/components/CommandMenu";
+import { useLenis } from "lenis/react";
 
 export interface Social {
   name: string;
@@ -19,6 +20,7 @@ export interface Social {
 
 export default function Navbar({ socials }: { socials: Social[] }) {
   const pathname = usePathname();
+  const lenis = useLenis();
   const { scrollY } = useScroll();
   const [full, setFullWidth] = useState<boolean>(true);
 
@@ -45,10 +47,19 @@ export default function Navbar({ socials }: { socials: Social[] }) {
         "sticky z-50 mx-auto mt-5 flex w-full items-center justify-between border px-5 py-2.5 drop-shadow-2xl transition-all duration-500 ease-in-out",
       )}
     >
-      <div className="transition duration-300">
+      <div className="min-w-0 truncate transition duration-300">
         <Link
           className={cn(pathname !== "/" ? "text-muted" : "dark:text-white")}
           href="/"
+          onClick={() => {
+            if (pathname === "/") {
+              if (lenis) {
+                lenis.scrollTo(0);
+              } else {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }
+          }}
         >
           efek.me
         </Link>
