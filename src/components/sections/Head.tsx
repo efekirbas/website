@@ -8,12 +8,12 @@ import { RainbowButton } from "@/components/ui/rainbow-button";
 export default function Head() {
   return (
     <div className="relative flex flex-col-reverse items-center justify-between gap-4 xl:flex-row xl:gap-0">
-      <div className="flex flex-col items-center gap-5 text-center xl:w-1/2 xl:items-start xl:text-start">
+      <div className="flex flex-col items-center gap-5 text-center xl:flex-1 xl:items-start xl:pr-6 xl:text-start">
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold">I&apos;m Efe</h1>
           <span className="text-muted xl:text-xl">
             Vulnerability Researcher from Türkiye. <br className="sm:hidden" />
-            Finding flaws with ❤️
+            <span className="whitespace-nowrap">Finding flaws with ❤️</span>
           </span>
         </div>
         <div className="flex flex-row gap-2">
