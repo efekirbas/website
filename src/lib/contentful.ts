@@ -22,6 +22,7 @@ async function fetchGraphQL(query: string, preview = isDevelopment) {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ query }),
+        signal: AbortSignal.timeout(4000),
       },
     );
     if (!res.ok) return undefined;

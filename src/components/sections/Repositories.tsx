@@ -19,7 +19,7 @@ export default async function Repositories({
   fullPage?: boolean;
 }) {
   let repositories: any[] = [];
-  const CACHE_KEY = "github_repositories_v2";
+  const CACHE_KEY = "github_repositories_v3";
   const CACHE_DURATION = 3600;
   const hasKv = Boolean(
     process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN,
@@ -35,10 +35,13 @@ export default async function Repositories({
         process.env.NEXT_PUBLIC_GITHUB &&
         process.env.NEXT_PUBLIC_GITHUB !== "GITHUB_USERNAME"
           ? process.env.NEXT_PUBLIC_GITHUB
-          : "efeksec";
+          : "efekirbas";
       const response = await fetch(
         `https://api.github.com/users/${githubUser}/repos?per_page=100`,
-        { cache: "force-cache" },
+        {
+          cache: "force-cache",
+          signal: AbortSignal.timeout(4000),
+        },
       );
 
       if (response.ok) {
@@ -89,7 +92,7 @@ export default async function Repositories({
 
   const displayedRepositories = fullPage
     ? [...featuredRepos, ...otherRepos]
-    : [...featuredRepos, ...otherRepos].slice(0, 5);
+    : featuredRepos;
 
   return (
     <div

@@ -20,6 +20,7 @@ export async function getRaindrops(pageIndex = 0) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${process.env.RAINDROP_ACCESS_TOKEN}`,
         },
+        signal: AbortSignal.timeout(4000),
       },
     );
 

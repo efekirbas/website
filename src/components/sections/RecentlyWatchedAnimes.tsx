@@ -12,7 +12,16 @@ export default async function RecentlyWatchedAnimes() {
   let animeList: any[] = [];
 
   try {
-    const List = await malScraper.getWatchListFromUser(username, 0, "anime");
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => reject(new Error("MAL request timeout")), 4000);
+    });
+    const List = await Promise.race([
+      malScraper.getWatchListFromUser(username, 0, "anime"),
+      timeoutPromise,
+    ]).finally(() => {
+      if (timeoutId) clearTimeout(timeoutId);
+    });
     if (Array.isArray(List)) {
       animeList = List.sort(
         (anime1: any, anime2: any) => anime2.updatedAt - anime1.updatedAt,
