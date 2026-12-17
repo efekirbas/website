@@ -5,6 +5,7 @@ import Link from "next/link";
 import moment from "moment";
 import readingDuration from "reading-duration";
 import { getAllArticleSlugs, getArticle } from "@/lib/articles";
+import { sanitizeUrl } from "@/lib/utils";
 import MdxContent from "@/components/MdxContent";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
@@ -18,9 +19,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = params;
+  const { slug } = await params;
   const article = getArticle(slug);
 
   if (!article) {
@@ -54,8 +55,12 @@ export async function generateMetadata({
   };
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
-  const { slug } = params;
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   const article = getArticle(slug);
 
   if (!article) {
@@ -110,7 +115,7 @@ export default function Page({ params }: { params: { slug: string } }) {
           <div className="flex w-full justify-start pt-2">
             <Button asChild variant="outline">
               <Link
-                href={article.link}
+                href={sanitizeUrl(article.link)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2"

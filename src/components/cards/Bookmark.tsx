@@ -1,7 +1,7 @@
 import React from "react";
 import moment from "moment/moment";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeUrl } from "@/lib/utils";
 
 export default function Bookmark({
   bookmark,
@@ -15,10 +15,13 @@ export default function Bookmark({
   };
   fullPage?: boolean;
 }) {
+  const safeHref = sanitizeUrl(bookmark.link);
+
   return (
     <Link
       target="_blank"
-      href={bookmark.link}
+      rel="noopener noreferrer"
+      href={safeHref}
       className="flex h-20 w-full cursor-pointer flex-col items-start justify-center gap-1 rounded-lg border px-5 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 xl:h-16 xl:gap-0"
     >
       <div className="flex w-full items-center justify-between">

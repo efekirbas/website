@@ -1,7 +1,7 @@
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeUrl } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
 export default function Experience({
@@ -22,10 +22,13 @@ export default function Experience({
     endDate: string;
   };
 }) {
+  const safeHref = sanitizeUrl(experience.href);
+
   return (
     <Link
-      href={experience.href}
+      href={safeHref}
       target="_blank"
+      rel="noopener noreferrer"
       className={cn(
         "relative flex h-20 w-full animate-rainbow cursor-pointer items-center justify-between rounded-lg border px-5 transition-colors duration-300 [background-clip:padding-box,border-box,border-box] [background-origin:border-box] [border:calc(0.08*1rem)_solid_transparent] hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70",
         !experience.present

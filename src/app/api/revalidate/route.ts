@@ -19,13 +19,25 @@ function constantTimeEqual(a: string, b: string): boolean {
   return mismatch === 0;
 }
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
+
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
-  const secret = searchParams.get("secret");
+  const authHeader = request.headers.get("authorization");
+  const bearerSecret = authHeader?.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : null;
+  const secret =
+    request.headers.get("x-revalidate-secret") ||
+    bearerSecret ||
+    searchParams.get("secret");
   const expectedSecret = process.env.NEXT_REVALIDATE_SECRET;
 
   if (!expectedSecret || !secret || !constantTimeEqual(secret, expectedSecret)) {
-    return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Invalid token" },
+      { status: 401, headers: NO_STORE_HEADERS },
+    );
   }
 
   const rawPath = searchParams.get("path") || "/";
@@ -35,7 +47,10 @@ export async function GET(request: NextRequest) {
     rawPath.includes("..") ||
     !/^\/[a-zA-Z0-9_\-\/]*$/.test(rawPath.startsWith("/") ? rawPath : `/${rawPath}`)
   ) {
-    return NextResponse.json({ error: "Invalid path" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid path" },
+      { status: 400, headers: NO_STORE_HEADERS },
+    );
   }
 
   const path = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
@@ -48,12 +63,12 @@ export async function GET(request: NextRequest) {
         message: `Revalidation request for path: ${path} is successful`,
         now: Date.now(),
       },
-      { status: 200 },
+      { status: 200, headers: NO_STORE_HEADERS },
     );
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to revalidate path" },
-      { status: 400 },
+      { status: 400, headers: NO_STORE_HEADERS },
     );
   }
 }

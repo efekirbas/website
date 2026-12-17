@@ -19,7 +19,7 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import Icon from "@/components/Icon";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeUrl } from "@/lib/utils";
 import { GoRepo } from "react-icons/go";
 import { GrArticle } from "react-icons/gr";
 import { usePathname, useRouter } from "next/navigation";
@@ -75,7 +75,9 @@ export function CommandMenu({
         router.push(href);
       }
     } else {
-      const newWindow = window.open(href, "_blank", "noopener,noreferrer");
+      const safeUrl = sanitizeUrl(href);
+      if (safeUrl === "#") return;
+      const newWindow = window.open(safeUrl, "_blank", "noopener,noreferrer");
       if (newWindow) newWindow.opener = null;
     }
   }
@@ -161,7 +163,7 @@ export function CommandMenu({
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Social">
-            {(socials || [])
+            {[...(socials || [])]
               .sort(
                 (
                   a: { sys: { publishedAt: string } },

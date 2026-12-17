@@ -1,6 +1,7 @@
 import React from "react";
 import Icon from "@/components/Icon";
 import Link from "next/link";
+import { sanitizeUrl } from "@/lib/utils";
 
 function extractHandle(url: string): string | null {
   try {
@@ -27,10 +28,11 @@ export default function Social({
   };
 }) {
   const handle = social.handle ?? extractHandle(social.url);
+  const safeHref = sanitizeUrl(social.url);
 
   return (
     <Link
-      href={social.url}
+      href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
       className="group flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-5 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70"

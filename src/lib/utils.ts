@@ -13,3 +13,34 @@ export const getFont = async () => {
   const font = await response.arrayBuffer();
   return font;
 };
+
+/**
+ * Validates that a URL uses an allowed web scheme (http/https, or relative path).
+ * Returns "#" when a dangerous or unparseable scheme (e.g. javascript:, data:) is given.
+ */
+export function sanitizeUrl(
+  url: string | undefined | null,
+  { allowRelative = false, allowMailto = false } = {},
+): string {
+  if (!url || typeof url !== "string") return "#";
+  const trimmed = url.trim();
+  if (!trimmed) return "#";
+
+  if (allowRelative && ((trimmed.startsWith("/") && !trimmed.startsWith("//")) || trimmed.startsWith("#"))) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return trimmed;
+    }
+    if (allowMailto && parsed.protocol === "mailto:") {
+      return trimmed;
+    }
+  } catch {
+    return "#";
+  }
+
+  return "#";
+}

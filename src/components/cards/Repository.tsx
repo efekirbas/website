@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { FaCodeFork, FaStar } from "react-icons/fa6";
 import { FaFileArchive } from "react-icons/fa";
+import { sanitizeUrl } from "@/lib/utils";
 
 export default function Repository({
   repo,
@@ -16,10 +17,11 @@ export default function Repository({
   };
 }) {
   const owner = repo.html_url ? repo.html_url.split("/")[3] : "efekirbas";
+  const safeHref = sanitizeUrl(repo.html_url);
 
   return (
     <Link
-      href={repo.html_url}
+      href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
       className="flex min-h-[4rem] w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-2.5 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5 sm:py-3"

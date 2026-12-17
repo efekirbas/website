@@ -1,7 +1,7 @@
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeUrl } from "@/lib/utils";
 
 export default function Certificate({
   certificate,
@@ -18,10 +18,13 @@ export default function Certificate({
     invert?: boolean;
   };
 }) {
+  const safeHref = sanitizeUrl(certificate.href);
+
   return (
     <Link
-      href={certificate.href}
+      href={safeHref}
       target="_blank"
+      rel="noopener noreferrer"
       className="flex min-h-20 w-full cursor-pointer items-center justify-between rounded-lg border px-5 py-3 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70"
     >
       <div className="flex flex-row items-center gap-3">

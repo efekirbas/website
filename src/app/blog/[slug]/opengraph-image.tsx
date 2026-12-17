@@ -12,8 +12,13 @@ export const size = {
 };
 export const contentType = sharedImage.type;
 
-export default async function Image({ params }: { params: { slug: string } }) {
-  const seoData = (await getPostSeo(params.slug)) ?? {};
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const seoData = (await getPostSeo(slug)) ?? {};
   const { title, description, imageTitle, imageDescription } =
     seoData?.seo ?? {};
 

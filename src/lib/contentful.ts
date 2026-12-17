@@ -2,7 +2,8 @@ import { isDevelopment } from "@/lib/utils";
 import { fallbackSocials } from "@/lib/constants";
 
 async function fetchGraphQL(query: string, preview = isDevelopment) {
-  if (!process.env.CONTENTFUL_SPACE_ID) {
+  const spaceId = process.env.CONTENTFUL_SPACE_ID;
+  if (!spaceId || !/^[a-zA-Z0-9_-]+$/.test(spaceId)) {
     return undefined;
   }
   const token = preview
@@ -14,7 +15,7 @@ async function fetchGraphQL(query: string, preview = isDevelopment) {
 
   try {
     const res = await fetch(
-      `https://graphql.contentful.com/content/v1/spaces/${process.env.CONTENTFUL_SPACE_ID}`,
+      `https://graphql.contentful.com/content/v1/spaces/${spaceId}`,
       {
         method: "POST",
         headers: {

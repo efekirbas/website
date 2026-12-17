@@ -14,6 +14,8 @@ const contactSchema = z.object({
 
 const ipRateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
+
 async function checkRateLimit(ip: string): Promise<boolean> {
   const hasKv = Boolean(
     process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN,
@@ -32,6 +34,15 @@ async function checkRateLimit(ip: string): Promise<boolean> {
   }
 
   const now = Date.now();
+  // Evict expired entries if map grows large to prevent unbounded memory growth
+  if (ipRateLimitMap.size > 1000) {
+    ipRateLimitMap.forEach((value, key) => {
+      if (now > value.resetAt) {
+        ipRateLimitMap.delete(key);
+      }
+    });
+  }
+
   const windowMs = 10 * 60 * 1000;
   const record = ipRateLimitMap.get(ip);
   if (!record || now > record.resetAt) {
@@ -51,23 +62,39 @@ export async function POST(request: Request) {
     if (contentLength && parseInt(contentLength, 10) > 32768) {
       return NextResponse.json(
         { error: "Payload too large" },
-        { status: 413 },
+        { status: 413, headers: NO_STORE_HEADERS },
       );
     }
 
     const clientIp =
+      request.headers.get("x-real-ip")?.trim() ||
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
       "unknown";
 
-    if (clientIp !== "unknown" && (await checkRateLimit(clientIp))) {
+    if (await checkRateLimit(clientIp)) {
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },
-        { status: 429 },
+        { status: 429, headers: NO_STORE_HEADERS },
       );
     }
 
-    const body = await request.json();
+    const rawBody = await request.text();
+    if (rawBody.length > 32768) {
+      return NextResponse.json(
+        { error: "Payload too large" },
+        { status: 413, headers: NO_STORE_HEADERS },
+      );
+    }
+
+    let body: unknown;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON payload" },
+        { status: 400, headers: NO_STORE_HEADERS },
+      );
+    }
 
     const validationResult = contactSchema.safeParse(body);
 
@@ -77,7 +104,7 @@ export async function POST(request: Request) {
           error: "Validation failed",
           details: validationResult.error.flatten().fieldErrors,
         },
-        { status: 400 },
+        { status: 400, headers: NO_STORE_HEADERS },
       );
     }
 
@@ -88,7 +115,7 @@ export async function POST(request: Request) {
     if (!verification.success || verification.score < 0.5) {
       return NextResponse.json(
         { error: "reCAPTCHA verification failed" },
-        { status: 400 },
+        { status: 400, headers: NO_STORE_HEADERS },
       );
     }
 
@@ -97,16 +124,19 @@ export async function POST(request: Request) {
     if (!emailResult.success) {
       return NextResponse.json(
         { error: "Failed to send email" },
-        { status: 500 },
+        { status: 500, headers: NO_STORE_HEADERS },
       );
     }
 
-    return NextResponse.json({ message: "Message sent successfully" });
+    return NextResponse.json(
+      { message: "Message sent successfully" },
+      { headers: NO_STORE_HEADERS },
+    );
   } catch (error) {
     console.error("Error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 },
+      { status: 500, headers: NO_STORE_HEADERS },
     );
   }
 }

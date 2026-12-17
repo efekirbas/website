@@ -30,6 +30,22 @@ const securityHeaders = [
         key: 'X-XSS-Protection',
         value: '1; mode=block',
     },
+    {
+        key: 'X-Permitted-Cross-Domain-Policies',
+        value: 'none',
+    },
+    {
+        key: 'Cross-Origin-Opener-Policy',
+        value: 'same-origin-allow-popups',
+    },
+    {
+        key: 'Origin-Agent-Cluster',
+        value: '?1',
+    },
+    {
+        key: 'Content-Security-Policy',
+        value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none';",
+    },
 ];
 
 const nextConfig = (phase) => ({

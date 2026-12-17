@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { sanitizeUrl } from "@/lib/utils";
 
 export default function Anime({
   anime,
@@ -39,13 +40,14 @@ export default function Anime({
   );
 
   if (anime.animeUrl) {
+    const rawUrl = anime.animeUrl.startsWith("/") && !anime.animeUrl.startsWith("//")
+      ? `https://myanimelist.net${anime.animeUrl}`
+      : anime.animeUrl;
+    const safeHref = sanitizeUrl(rawUrl);
+
     return (
       <Link
-        href={
-          anime.animeUrl.startsWith("http")
-            ? anime.animeUrl
-            : `https://myanimelist.net${anime.animeUrl}`
-        }
+        href={safeHref}
         target="_blank"
         rel="noopener noreferrer"
       >

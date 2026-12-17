@@ -2,6 +2,22 @@ import React from "react";
 import Anime from "@/components/cards/Anime";
 import malScraper from "mal-scraper";
 
+async function fetchWatchListWithTimeout(username: string, timeoutMs = 4000) {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => reject(new Error("MAL request timeout")), timeoutMs);
+  });
+
+  try {
+    return await Promise.race([
+      malScraper.getWatchListFromUser(username, 0, "anime"),
+      timeoutPromise,
+    ]);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+}
+
 export default async function RecentlyWatchedAnimes() {
   const username =
     process.env.NEXT_PUBLIC_MYANIMELIST &&
@@ -12,16 +28,7 @@ export default async function RecentlyWatchedAnimes() {
   let animeList: any[] = [];
 
   try {
-    let timeoutId: ReturnType<typeof setTimeout> | undefined;
-    const timeoutPromise = new Promise<never>((_, reject) => {
-      timeoutId = setTimeout(() => reject(new Error("MAL request timeout")), 4000);
-    });
-    const List = await Promise.race([
-      malScraper.getWatchListFromUser(username, 0, "anime"),
-      timeoutPromise,
-    ]).finally(() => {
-      if (timeoutId) clearTimeout(timeoutId);
-    });
+    const List = await fetchWatchListWithTimeout(username);
     if (Array.isArray(List)) {
       animeList = List.sort(
         (anime1: any, anime2: any) => anime2.updatedAt - anime1.updatedAt,

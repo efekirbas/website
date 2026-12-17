@@ -8,8 +8,9 @@ export async function getRaindrops(pageIndex = 0) {
   }
 
   try {
+    const safePage = Math.max(0, Math.floor(Number(pageIndex) || 0));
     const queryParams = new URLSearchParams({
-      page: pageIndex.toString(),
+      page: safePage.toString(),
       perpage: "50",
     });
     const response = await fetch(
@@ -24,6 +25,7 @@ export async function getRaindrops(pageIndex = 0) {
       },
     );
 
+    if (!response.ok) return null;
     return await response.json();
   } catch (error) {
     return null;

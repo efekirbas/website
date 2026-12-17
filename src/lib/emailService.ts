@@ -27,10 +27,14 @@ function escapeHtml(str: string): string {
 }
 
 export async function sendEmail(data: EmailData) {
+  if (!process.env.ICLOUD_EMAIL || !process.env.ICLOUD_APP_SPECIFIC_PASSWORD) {
+    return { success: false, error: new Error("Email configuration missing") };
+  }
+
   const { name, email, subject, message } = data;
-  const sanitizedName = name.replace(/[\r\n]+/g, " ").trim();
-  const sanitizedEmail = email.replace(/[\r\n]+/g, "").trim();
-  const sanitizedSubject = subject.replace(/[\r\n]+/g, " ").trim();
+  const sanitizedName = name.replace(/[\x00-\x1F\x7F]+/g, " ").trim();
+  const sanitizedEmail = email.replace(/[\x00-\x1F\x7F]+/g, "").trim();
+  const sanitizedSubject = subject.replace(/[\x00-\x1F\x7F]+/g, " ").trim();
   const safeName = escapeHtml(sanitizedName);
   const safeEmail = escapeHtml(sanitizedEmail);
   const safeSubject = escapeHtml(sanitizedSubject);

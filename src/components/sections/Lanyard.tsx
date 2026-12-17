@@ -16,8 +16,9 @@ const LanyardContent = ({ id }: { id: Snowflake }) => {
   return (
     <div className="absolute left-1/2 top-4 flex -translate-x-1/2 flex-row gap-2 xl:left-auto xl:transform-none">
       <Link
-        href={`https://discord.com/users/${process.env.NEXT_PUBLIC_DISCORD}`}
+        href={`https://discord.com/users/${id}`}
         target="_blank"
+        rel="noopener noreferrer"
         className={cn(
           "flex flex-row items-center gap-2 rounded-full border px-2 drop-shadow",
           data?.discord_status != "offline"
