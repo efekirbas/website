@@ -141,6 +141,20 @@ export async function getProjects(preview = isDevelopment) {
   return entry?.data?.projectsCollection?.items ?? [];
 }
 
+const REMOVED_SOCIALS = ["x", "x (twitter)", "twitter", "linkedin"];
+
+function isActiveSocial(item: { name?: string; url?: string } | null | undefined) {
+  if (!item) return false;
+  const name = item.name?.trim().toLowerCase() ?? "";
+  const url = item.url?.trim().toLowerCase() ?? "";
+  return (
+    !REMOVED_SOCIALS.includes(name) &&
+    !url.includes("x.com/") &&
+    !url.includes("twitter.com/") &&
+    !url.includes("linkedin.com/")
+  );
+}
+
 export async function getSocials(preview = isDevelopment) {
   try {
     const entry = await fetchGraphQL(
@@ -160,12 +174,12 @@ export async function getSocials(preview = isDevelopment) {
     );
     const items = entry?.data?.socialsCollection?.items;
     if (Array.isArray(items) && items.length > 0) {
-      return items;
+      return items.filter(isActiveSocial);
     }
   } catch (error) {
     // fallback
   }
-  return fallbackSocials;
+  return fallbackSocials.filter(isActiveSocial);
 }
 
 export async function getExperiences(preview = isDevelopment) {

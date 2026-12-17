@@ -17,7 +17,7 @@ export default async function SocialMedia() {
       </div>
       <div className="flex flex-col gap-2">
         {socials.length > 0 ? (
-          socials
+          [...socials]
             .sort(
               (
                 a: { sys: { publishedAt: string } },
