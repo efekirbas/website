@@ -6,6 +6,7 @@ import moment from "moment";
 import readingDuration from "reading-duration";
 import { getAllArticleSlugs, getArticle } from "@/lib/articles";
 import { sanitizeUrl } from "@/lib/utils";
+import { getArticleJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import MdxContent from "@/components/MdxContent";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
@@ -30,12 +31,28 @@ export async function generateMetadata({
     };
   }
 
+  const mergedKeywords = Array.from(
+    new Set([
+      ...(article.keywords ?? []),
+      "Efe Kırbaş",
+      "Efe Kirbas",
+      "efek",
+      ...(article.tag ? [article.tag] : []),
+    ]),
+  );
+
   return {
-    title: `${article.title} - efek.me`,
+    title: article.title,
     description: article.description,
+    authors: [{ name: "Efe Kırbaş", url: "https://efek.me" }],
+    keywords: mergedKeywords,
     openGraph: {
-      title: `${article.title} - efek.me`,
+      title: article.title,
       description: article.description,
+      type: "article",
+      publishedTime: article.publishedAt,
+      authors: ["Efe Kırbaş"],
+      tags: mergedKeywords,
       url: `/blog/${article.slug}`,
       ...(article.cover?.url
         ? {
@@ -71,9 +88,14 @@ export default async function Page({
     wordsPerMinute: 100,
     emoji: false,
   });
+  const articleJsonLd = getArticleJsonLd(article);
 
   return (
     <div className="flex w-full min-w-0 flex-col items-center justify-center rounded-lg border bg-card px-4 py-5 drop-shadow-2xl sm:px-6 sm:py-7">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
+      />
       <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-5 sm:gap-6">
         <div className="flex w-full min-w-0 flex-col gap-2.5">
           <h1 className="break-words text-2xl font-semibold leading-tight tracking-tight md:text-3xl lg:text-4xl">

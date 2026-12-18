@@ -12,12 +12,10 @@ export default function Page() {
 
 export async function generateMetadata() {
   const seoData = await getPageSeo("bookmarks");
-  if (!seoData) {
-    // @ts-ignore
-    return null;
-  }
-
-  const { title, description } = seoData;
+  const title = seoData?.title || "Bookmarks";
+  const description =
+    seoData?.description ||
+    "Curated cybersecurity research, penetration testing resources, and technical bookmarks by Efe Kırbaş.";
   const siteUrl = "/bookmarks";
 
   return {

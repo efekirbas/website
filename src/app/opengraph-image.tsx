@@ -3,7 +3,7 @@ import OpenGraphImage from "@/components/og-image";
 import {
   sharedDescription,
   sharedImage,
-  sharedTitle,
+  sharedPersonName,
 } from "@/app/shared-metadata";
 import { getFont } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ export default async function Image() {
   return new ImageResponse(
     (
       <OpenGraphImage
-        title={sharedTitle}
+        title={sharedPersonName}
         description={sharedDescription}
         url=""
       />

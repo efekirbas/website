@@ -30,7 +30,7 @@ export default function Head() {
       <Image
         draggable={false}
         src="/images/efek.jpg"
-        alt="@efek.me"
+        alt="Efe Kırbaş (@efek.me) — Vulnerability Researcher"
         width={250}
         height={250}
         priority={true}

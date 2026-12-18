@@ -5,6 +5,7 @@ import { GeistMono } from "geist/font/mono";
 import Navbar from "@/components/layouts/Navbar";
 import React from "react";
 import { sharedTitle, sharedDescription } from "@/app/shared-metadata";
+import { getRootGraphJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Analytics } from "@vercel/analytics/react";
 import { getSocials } from "@/lib/contentful";
@@ -16,30 +17,65 @@ import LenisScrollProvider from "@/components/LenisProvider";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://efek.me"),
+  applicationName: sharedTitle,
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
-  title: sharedTitle,
+  title: {
+    default: "Efe Kırbaş (efek.me) — Vulnerability Researcher",
+    template: "%s | Efe Kırbaş",
+  },
   description: sharedDescription,
+  keywords: [
+    "Efe Kırbaş",
+    "Efe Kirbas",
+    "efek",
+    "efek.me",
+    "efekirbas",
+    "efekrbsss",
+    "Vulnerability Researcher",
+    "Security Researcher",
+    "Penetration Tester",
+    "Cybersecurity",
+    "CVE",
+    "Siber Güvenlik",
+    "Zafiyet Araştırmacısı",
+  ],
+  authors: [{ name: "Efe Kırbaş", url: "https://efek.me" }],
+  creator: "Efe Kırbaş",
+  publisher: "Efe Kırbaş",
   openGraph: {
     title: {
-      template: `%s`,
-      default: sharedTitle,
+      template: "%s | Efe Kırbaş",
+      default: "Efe Kırbaş (efek.me) — Vulnerability Researcher",
     },
     description: sharedDescription,
     type: "website",
     url: "/",
     siteName: sharedTitle,
     locale: "en_US",
+    alternateLocale: ["tr_TR"],
   },
   alternates: {
     canonical: "/",
+    languages: {
+      en: "https://efek.me",
+      tr: "https://efek.me",
+      "x-default": "https://efek.me",
+    },
   },
   twitter: {
     card: "summary_large_image",
-    site: `@efekrbs`,
-    creator: `@efekrbs`,
+    title: "Efe Kırbaş (efek.me) — Vulnerability Researcher",
+    description: sharedDescription,
   },
   other: {
     pinterest: "nopin",
@@ -55,6 +91,7 @@ export default async function RootLayout({
     return await getSocials();
   }
   const socials = await fetchData();
+  const rootJsonLd = getRootGraphJsonLd(socials);
   return (
     <ReCaptchaProvider
       reCaptchaKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
@@ -62,6 +99,10 @@ export default async function RootLayout({
     >
       <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
         <body>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(rootJsonLd) }}
+          />
           <LenisScrollProvider>
             <ThemeProvider
               attribute="class"

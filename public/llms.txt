@@ -1,0 +1,54 @@
+# Efe Kırbaş (efek.me)
+
+> Official portfolio, CVE disclosures, security research writeups, and open-source tools of **Efe Kırbaş** (also spelled **Efe Kirbas**, known online as **efek** / **efekirbas**), a Vulnerability Researcher from Türkiye.
+
+## Identity & Quick Facts
+
+- **Name:** Efe Kırbaş (Efe Kirbas)
+- **Handle / Alias:** efek, efekirbas, efekrbsss
+- **Role:** Vulnerability Researcher / Security Researcher
+- **Location:** Türkiye
+- **Primary Website:** https://efek.me
+- **Certification:** Certified Associate Penetration Tester (CAPT) — Hackviser (ID: `HV-CAPT-5HQG3C24`, [Verify](https://hackviser.com/verify?id=HV-CAPT-5HQG3C24))
+- **Experience:** IT Field Support Intern at Medipol Sağlık Grubu (Sep 2024 – Jun 2025)
+
+## Key Pages
+
+- [Home & Portfolio](https://efek.me/): Overview of CVEs, experience, certifications, repositories, recent articles, and contact form.
+- [Security Research Blog](https://efek.me/blog): Technical writeups, CVE analyses, and penetration testing notes.
+- [GitHub Repositories](https://efek.me/repositories): Open-source security and developer tools.
+- [Bookmarks](https://efek.me/bookmarks): Curated cybersecurity and technical resources.
+- [Full Machine-Readable Context](https://efek.me/llms-full.txt): Detailed summaries of CVEs, articles, and tools.
+
+## Published CVE Disclosures
+
+- **CVE-2026-16272** (Critical, CVSS 9.1, CWE-348) — PayTR WHMCS iFrame API: Client IP Spoofing via Untrusted HTTP Headers ([Writeup](https://efek.me/blog/paytr-whmcs-payment-gateway-vulnerabilities))
+- **CVE-2026-16037** (High, CVSS 7.5, CWE-208) — PayTR WHMCS iFrame API: Callback Authentication Bypass via Timing Attack ([Writeup](https://efek.me/blog/paytr-whmcs-payment-gateway-vulnerabilities))
+- **CVE-2026-16025** (High, CVSS 7.5, CWE-1284) — PayTR WHMCS iFrame API: Improper Payment Callback Validation ([Writeup](https://efek.me/blog/paytr-whmcs-payment-gateway-vulnerabilities))
+- **CVE-2026-80443** (High, CVSS 7.4, CWE-295) — HAVELSAN Sef AI Platform: Insecure TLS Certificate Validation in API Tool Runner ([Writeup](https://efek.me/blog/havelsan-liman-and-sef-vulnerabilities))
+- **CVE-2026-124465** (High, CVSS 7.1, CWE-617) — Trendyol kafka-konsumer: Denial of Service via Batch Consumer Panic ([CVE Record](https://www.cve.org/CVERecord?id=CVE-2026-124465))
+- **CVE-2026-77707** (Medium, CVSS 5.9, CWE-295) — HAVELSAN Liman Render Engine: TLS Certificate Verification Bypass in Keycloak Flow ([Writeup](https://efek.me/blog/havelsan-liman-and-sef-vulnerabilities))
+- **CVE-2026-77703** (Medium, CVSS 5.9, CWE-322) — HAVELSAN Liman Render Engine: Strict SSH Host Key Verification Bypass ([Writeup](https://efek.me/blog/havelsan-liman-and-sef-vulnerabilities))
+- **CVE-2026-134553** (Medium, CVSS 5.3, CWE-918) — Wiro AI Wiro-MCP (`@wiro-ai/wiro-mcp` v1.3.0): Server-Side Request Forgery in `upload_file` ([Writeup](https://efek.me/blog/wiro-ai-mcp-server-side-request-forgery))
+
+## Technical Blog Articles
+
+- [Unrestricted URL Fetch in the upload_file Tool of @wiro-ai/wiro-mcp](https://efek.me/blog/wiro-ai-mcp-server-side-request-forgery)
+- [Grok Web UI — Frontend HTML & CSS Injection Vulnerability](https://efek.me/blog/grok-web-ui-html-injection-vulnerability)
+- [HAVELSAN — 3 CVEs: Liman Render Engine & Sef AI Platform](https://efek.me/blog/havelsan-liman-and-sef-vulnerabilities)
+- [PayTR WHMCS Module — 3 CVEs in Payment Gateway](https://efek.me/blog/paytr-whmcs-payment-gateway-vulnerabilities)
+- [CVE-2023-44487 - HTTP/2 Rapid Reset Attack](https://efek.me/blog/cve-2023-44487-http2-rapid-reset)
+- [AWS IAM Cloud Security Misconfigurations](https://efek.me/blog/aws-iam-cloud-security-misconfigurations)
+- [Poisoned Pipeline Execution (PPE)](https://efek.me/blog/poisoned-pipeline-execution-ppe)
+- [Siber Vatan White Hat Hacker Training Notes](https://efek.me/blog/siber-vatan-white-hat-hacker-training-notes)
+- [Metasploitable2 Vulnerability Analysis](https://efek.me/blog/metasploitable2-vulnerability-analysis)
+- [Windows XP Vulnerability Analysis](https://efek.me/blog/windows-xp-vulnerability-analysis)
+
+## Verified Profiles
+
+- Website: https://efek.me
+- GitHub: https://github.com/efekirbas
+- Dev.to: https://dev.to/efek
+- Medium: https://medium.com/@efekk
+- TryHackMe: https://tryhackme.com/p/efek
+- Instagram: https://www.instagram.com/efekrbsss

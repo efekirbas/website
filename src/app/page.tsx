@@ -11,12 +11,19 @@ import Lanyard from "@/components/sections/Lanyard";
 import Bookmarks from "@/components/sections/Bookmarks";
 import BlogPosts from "@/components/sections/BlogPosts";
 import Contact from "@/components/sections/Contact";
+import { getHomePageJsonLd, serializeJsonLd } from "@/lib/structured-data";
 
 export const revalidate = 900;
 
 export default function Page() {
+  const homeJsonLd = getHomePageJsonLd();
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
+      />
       <div className="relative w-full rounded-lg border bg-card px-5 py-14 drop-shadow-2xl">
         <Lanyard />
         <Head />

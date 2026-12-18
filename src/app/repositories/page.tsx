@@ -1,7 +1,28 @@
 import React from "react";
 import Repositories from "@/components/sections/Repositories";
+import type { Metadata } from "next";
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "Repositories",
+  description:
+    "Open-source security research utilities and developer tools by Efe Kırbaş (efekirbas) on GitHub.",
+  keywords: [
+    "Efe Kırbaş GitHub",
+    "efekirbas repositories",
+    "open source security tools",
+  ],
+  openGraph: {
+    title: "Repositories",
+    description:
+      "Open-source security research utilities and developer tools by Efe Kırbaş (efekirbas) on GitHub.",
+    url: "/repositories",
+  },
+  alternates: {
+    canonical: "/repositories",
+  },
+};
 
 export default function Page() {
   return (

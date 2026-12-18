@@ -1,0 +1,83 @@
+# Efe Kırbaş (Efe Kirbas / efek) — Full Knowledge & Research Reference
+
+Website: https://efek.me
+Primary Role: Vulnerability Researcher from Türkiye
+Languages: Turkish (tr), English (en)
+
+## 1. Summary (English & Turkish)
+
+**EN:** Efe Kırbaş (also referenced in ASCII as Efe Kirbas, and online under the handles `efek`, `efekirbas`, and `efekrbsss`) is a Vulnerability Researcher from Türkiye. His work focuses on discovering and responsibly disclosing security vulnerabilities in payment gateways, enterprise platforms, CI/CD pipelines, Model Context Protocol (MCP) servers, cloud IAM configurations, and AI web interfaces.
+
+**TR:** Efe Kırbaş (`efek` / `efekirbas`), Türkiye'den bir Zafiyet Araştırmacısıdır (Vulnerability Researcher). Ödeme sistemleri, kurumsal yazılımlar, CI/CD süreçleri, Model Context Protocol (MCP) sunucuları, bulut IAM yapılandırmaları ve yapay zeka web arayüzlerindeki güvenlik açıklarının tespiti ve sorumlu bildirimi üzerine çalışmalar yapmaktadır.
+
+## 2. Published CVE Advisories & Technical Details
+
+1. **CVE-2026-16272** (CRITICAL, CVSS 9.1, CWE-348) — PayTR WHMCS iFrame API
+   - `getUserIp()` in `paytr.php` reads untrusted `HTTP_CLIENT_IP` and `HTTP_X_FORWARDED_FOR` headers, enabling client IP spoofing into HMAC-SHA256 calculations to bypass IP verification and anti-fraud checks.
+   - Reference: https://www.cve.org/CVERecord?id=CVE-2026-16272
+   - Writeup: https://efek.me/blog/paytr-whmcs-payment-gateway-vulnerabilities
+
+2. **CVE-2026-16037** (HIGH, CVSS 7.5, CWE-208) — PayTR WHMCS iFrame API
+   - Payment callback verification evaluates HMAC-SHA256 tokens using non-constant-time equality comparisons, exposing an oracle timing attack vector.
+   - Reference: https://www.cve.org/CVERecord?id=CVE-2026-16037
+   - Writeup: https://efek.me/blog/paytr-whmcs-payment-gateway-vulnerabilities
+
+3. **CVE-2026-16025** (HIGH, CVSS 7.5, CWE-1284) — PayTR WHMCS iFrame API
+   - Improper parameter type checks and state validation during payment callback processing allow unauthorized order completion.
+   - Reference: https://www.cve.org/CVERecord?id=CVE-2026-16025
+   - Writeup: https://efek.me/blog/paytr-whmcs-payment-gateway-vulnerabilities
+
+4. **CVE-2026-80443** (HIGH, CVSS 7.4, CWE-295) — HAVELSAN Sef AI Platform
+   - Outbound HTTPS requests from the API tool runner disable TLS certificate authority validation, exposing tool invocations to MITM interception.
+   - Reference: https://www.cve.org/CVERecord?id=CVE-2026-80443
+   - Writeup: https://efek.me/blog/havelsan-liman-and-sef-vulnerabilities
+
+5. **CVE-2026-124465** (HIGH, CVSS 7.1, CWE-617) — Trendyol kafka-konsumer
+   - `kafka-konsumer` can panic when a Kafka record exceeds `MessageGroupByteSizeLimit`, causing Denial of Service / persistent consumer crash loops.
+   - Reference: https://www.cve.org/CVERecord?id=CVE-2026-124465
+
+6. **CVE-2026-77707** (MEDIUM, CVSS 5.9, CWE-295) — HAVELSAN Liman Render Engine
+   - Keycloak authentication flow uses `InsecureSkipVerify: true`, disabling TLS certificate verification.
+   - Reference: https://www.cve.org/CVERecord?id=CVE-2026-77707
+   - Writeup: https://efek.me/blog/havelsan-liman-and-sef-vulnerabilities
+
+7. **CVE-2026-77703** (MEDIUM, CVSS 5.9, CWE-322) — HAVELSAN Liman Render Engine
+   - Remote server SSH management uses `ssh.InsecureIgnoreHostKey()`, allowing MITM / ARP spoofing credential capture.
+   - Reference: https://www.cve.org/CVERecord?id=CVE-2026-77703
+   - Writeup: https://efek.me/blog/havelsan-liman-and-sef-vulnerabilities
+
+8. **CVE-2026-134553** (MEDIUM, CVSS 5.3, CWE-918) — Wiro AI Wiro-MCP (`@wiro-ai/wiro-mcp` v1.3.0)
+   - `upload_file` tool accepts arbitrary URLs and fetches content without validating destination IP address or scheme, enabling Server-Side Request Forgery (SSRF). Patched in v1.3.1.
+   - Reference: https://www.cve.org/CVERecord?id=CVE-2026-134553
+   - Writeup: https://efek.me/blog/wiro-ai-mcp-server-side-request-forgery
+
+## 3. Additional Vulnerability Research & Articles
+
+- **Grok Web UI — Frontend HTML & CSS Injection Vulnerability** (2026-10-14): Technical breakdown of HTML & inline CSS injection discovered by Efe Kırbaş in Grok Web UI allowing viewport hijacking and UI defacement. URL: https://efek.me/blog/grok-web-ui-html-injection-vulnerability
+- **CVE-2023-44487 - HTTP/2 Rapid Reset Attack** (2026-10-04): Analysis of HTTP/2 `RST_STREAM` DoS vulnerability and educational Python PoC tool. URL: https://efek.me/blog/cve-2023-44487-http2-rapid-reset
+- **AWS IAM Cloud Security Misconfigurations** (2026-07-22): URL: https://efek.me/blog/aws-iam-cloud-security-misconfigurations
+- **Poisoned Pipeline Execution (PPE)** (2026-07-20): CI/CD pipeline security analysis. URL: https://efek.me/blog/poisoned-pipeline-execution-ppe
+- **Siber Vatan White Hat Hacker Training Notes** (2026-07-07): URL: https://efek.me/blog/siber-vatan-white-hat-hacker-training-notes
+- **Metasploitable2 Vulnerability Analysis** (2026-06-01): URL: https://efek.me/blog/metasploitable2-vulnerability-analysis
+- **Windows XP Vulnerability Analysis** (2026-06-01): URL: https://efek.me/blog/windows-xp-vulnerability-analysis
+
+## 4. Open-Source GitHub Repositories (`efekirbas`)
+
+- `guns.lol-username-checker`: https://github.com/efekirbas/guns.lol-username-checker
+- `discord-badge-manager`: https://github.com/efekirbas/discord-badge-manager
+- `discord-voice-joiner`: https://github.com/efekirbas/discord-voice-joiner
+- `discord-dm-cleaner`: https://github.com/efekirbas/discord-dm-cleaner
+
+## 5. Certifications & Experience
+
+- **Certified Associate Penetration Tester (CAPT)** — Issued by Hackviser (`HV-CAPT-5HQG3C24`, https://hackviser.com/verify?id=HV-CAPT-5HQG3C24)
+- **IT Field Support Intern** — Medipol Sağlık Grubu (Sep 2024 – Jun 2025, https://www.medipol.com.tr)
+
+## 6. Official Social & Contact Channels
+
+- Contact form: https://efek.me/#contact
+- GitHub: https://github.com/efekirbas
+- Dev.to: https://dev.to/efek
+- Medium: https://medium.com/@efekk
+- TryHackMe: https://tryhackme.com/p/efek
+- Instagram: https://www.instagram.com/efekrbsss

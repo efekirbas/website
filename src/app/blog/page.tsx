@@ -5,11 +5,18 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Security research writeups, CVE analyses, and penetration testing articles by Efe.",
+    "Security research writeups, CVE analyses, and penetration testing articles by Efe Kırbaş (Efe Kirbas / efek).",
+  keywords: [
+    "Efe Kırbaş blog",
+    "Efe Kirbas security research",
+    "CVE analyses",
+    "vulnerability writeups",
+    "cybersecurity blog",
+  ],
   openGraph: {
-    title: "Blog - efek.me",
+    title: "Blog",
     description:
-      "Security research writeups, CVE analyses, and penetration testing articles by Efe.",
+      "Security research writeups, CVE analyses, and penetration testing articles by Efe Kırbaş.",
     url: "/blog",
   },
   alternates: {
