@@ -20,6 +20,8 @@ export interface Social {
 
 export default function Navbar({ socials }: { socials: Social[] }) {
   const pathname = usePathname();
+  const segment = pathname?.split("/")[1] ?? "";
+  const isHome = !segment || segment === "index";
   const lenis = useLenis();
   const { scrollY } = useScroll();
   const [full, setFullWidth] = useState<boolean>(true);
@@ -49,10 +51,10 @@ export default function Navbar({ socials }: { socials: Social[] }) {
     >
       <div className="min-w-0 truncate transition duration-300">
         <Link
-          className={cn(pathname !== "/" ? "text-muted" : "dark:text-white")}
+          className={cn(!isHome ? "text-muted" : "dark:text-white")}
           href="/"
           onClick={() => {
-            if (pathname === "/") {
+            if (isHome) {
               if (lenis) {
                 lenis.scrollTo(0);
               } else {
@@ -63,14 +65,7 @@ export default function Navbar({ socials }: { socials: Social[] }) {
         >
           efek.me
         </Link>
-        <span
-          className={cn(
-            "transition-opacity duration-300",
-            pathname === "/" && "opacity-0",
-          )}
-        >
-          /{pathname.split("/")[1]}
-        </span>
+        {!isHome && <span>/{segment}</span>}
       </div>
       <div className="flex flex-row gap-2">
         <ThemeSwitcher full={full} />
