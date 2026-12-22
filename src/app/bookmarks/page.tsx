@@ -26,6 +26,11 @@ export async function generateMetadata() {
       description,
       url: siteUrl,
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Efe Kırbaş`,
+      description,
+    },
     alternates: {
       canonical: siteUrl,
     },

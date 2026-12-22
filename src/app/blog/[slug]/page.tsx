@@ -66,6 +66,12 @@ export async function generateMetadata({
           }
         : {}),
     },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.description,
+      ...(article.cover?.url ? { images: [article.cover.url] } : {}),
+    },
     alternates: {
       canonical: `/blog/${article.slug}`,
     },
@@ -91,18 +97,31 @@ export default async function Page({
   const articleJsonLd = getArticleJsonLd(article);
 
   return (
-    <div className="flex w-full min-w-0 flex-col items-center justify-center rounded-lg border bg-card px-4 py-5 drop-shadow-2xl sm:px-6 sm:py-7">
+    <article className="flex w-full min-w-0 flex-col items-center justify-center rounded-lg border bg-card px-4 py-5 drop-shadow-2xl sm:px-6 sm:py-7">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
       />
       <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-5 sm:gap-6">
-        <div className="flex w-full min-w-0 flex-col gap-2.5">
+        <header className="flex w-full min-w-0 flex-col gap-2.5">
           <h1 className="break-words text-2xl font-semibold leading-tight tracking-tight md:text-3xl lg:text-4xl">
             {article.title}
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted sm:text-sm">
-            <span>{moment(article.publishedAt).format("LL")}</span>
+            <span>
+              By{" "}
+              <Link
+                href="/"
+                rel="author"
+                className="font-medium text-foreground/90 underline-offset-4 hover:underline"
+              >
+                Efe Kırbaş
+              </Link>
+            </span>
+            <span>•</span>
+            <time dateTime={article.publishedAt}>
+              {moment(article.publishedAt).format("LL")}
+            </time>
             <span>•</span>
             <span>{readingTime}</span>
             {article.tag && (
@@ -114,7 +133,7 @@ export default async function Page({
               </>
             )}
           </div>
-        </div>
+        </header>
 
         {article.cover?.url && (
           <div className="relative aspect-video max-h-[200px] w-full overflow-hidden rounded-lg border border-border sm:max-h-[260px] md:max-h-[300px]">
@@ -149,6 +168,6 @@ export default async function Page({
           </div>
         )}
       </div>
-    </div>
+    </article>
   );
 }

@@ -1,20 +1,27 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useAnimationKey } from "@/lib/animation-key";
-import Navbar from "@/components/layouts/Navbar";
+
+let hasHydratedOnce = false;
 
 export default function Template({ children }: { children: React.ReactNode }) {
   const animationKey = useAnimationKey();
+  const shouldAnimateInitial = hasHydratedOnce;
+
+  useEffect(() => {
+    hasHydratedOnce = true;
+  }, []);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
+    <motion.main
+      initial={shouldAnimateInitial ? { opacity: 0, y: 8 } : false}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
       key={animationKey}
       className="relative mx-auto flex max-w-6xl flex-col items-center justify-center gap-5 py-5"
     >
       {children}
-    </motion.div>
+    </motion.main>
   );
 }

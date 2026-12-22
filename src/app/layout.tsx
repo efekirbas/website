@@ -66,10 +66,13 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: "/",
-    languages: {
-      en: "https://efek.me",
-      tr: "https://efek.me",
-      "x-default": "https://efek.me",
+    types: {
+      "application/rss+xml": [
+        {
+          url: "/rss.xml",
+          title: "Efe Kırbaş — Security Research Blog",
+        },
+      ],
     },
   },
   twitter: {

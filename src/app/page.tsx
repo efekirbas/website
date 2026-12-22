@@ -5,6 +5,7 @@ import Head from "@/components/sections/Head";
 import SocialMedia from "@/components/sections/SocialMedia";
 import RecentlyListenedSongs from "@/components/sections/RecentlyListenedSongs";
 import Cves from "@/components/sections/Cves";
+import Faq from "@/components/sections/Faq";
 import Repositories from "@/components/sections/Repositories";
 import RecentlyWatchedAnimes from "@/components/sections/RecentlyWatchedAnimes";
 import Lanyard from "@/components/sections/Lanyard";
@@ -46,6 +47,9 @@ export default function Page() {
       </div>
       <div className="grid w-full grid-cols-1">
         <Cves />
+      </div>
+      <div className="grid w-full grid-cols-1">
+        <Faq />
       </div>
       <div className="grid w-full grid-cols-1">
         <Contact />

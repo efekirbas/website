@@ -19,6 +19,12 @@ export const metadata: Metadata = {
       "Open-source security research utilities and developer tools by Efe Kırbaş (efekirbas) on GitHub.",
     url: "/repositories",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Repositories | Efe Kırbaş",
+    description:
+      "Open-source security research utilities and developer tools by Efe Kırbaş (efekirbas) on GitHub.",
+  },
   alternates: {
     canonical: "/repositories",
   },

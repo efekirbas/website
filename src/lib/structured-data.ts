@@ -95,8 +95,39 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
   };
 }
 
-export function getHomePageJsonLd() {
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export function getHomeFaqItems(): FaqItem[] {
   const cveIds = cveList.map((cve) => cve.id).join(", ");
+
+  return [
+    {
+      question: "Who is Efe Kırbaş?",
+      answer:
+        "Efe Kırbaş (known online as @efek or efekirbas) is a Vulnerability Researcher from Türkiye. He publishes CVE advisories, penetration testing writeups, and open-source tools on efek.me.",
+    },
+    {
+      question: "Efe Kırbaş kimdir?",
+      answer:
+        "Efe Kırbaş (@efek / efekirbas), Türkiye'den bir Zafiyet Araştırmacısıdır (Vulnerability Researcher). PayTR, HAVELSAN, Trendyol ve Wiro AI gibi yazılımlarda tespit ettiği CVE güvenlik açıklarını, teknik analiz yazılarını ve açık kaynak araçlarını efek.me adresinde paylaşmaktadır.",
+    },
+    {
+      question: "Which CVE vulnerabilities has Efe Kırbaş disclosed?",
+      answer: `Efe Kırbaş has published CVE disclosures including ${cveIds}, covering PayTR WHMCS iFrame API, HAVELSAN Liman Render Engine & Sef AI Platform, Trendyol kafka-konsumer, and @wiro-ai/wiro-mcp.`,
+    },
+    {
+      question: "Where can I read Efe Kırbaş's security writeups and projects?",
+      answer:
+        "All technical articles and CVE analyses are published at https://efek.me/blog, and open-source tools are available at https://github.com/efekirbas as well as https://dev.to/efek and https://medium.com/@efekk.",
+    },
+  ];
+}
+
+export function getHomePageJsonLd() {
+  const faqItems = getHomeFaqItems();
 
   return {
     "@context": "https://schema.org",
@@ -105,7 +136,7 @@ export function getHomePageJsonLd() {
         "@type": "ProfilePage",
         "@id": `${SITE_URL}/#profile`,
         url: SITE_URL,
-        name: "Efe Kırbaş — Vulnerability Researcher",
+        name: "Efe Kırbaş @efek — Vulnerability Researcher",
         isPartOf: { "@id": WEBSITE_ID },
         mainEntity: { "@id": PERSON_ID },
         about: { "@id": PERSON_ID },
@@ -113,40 +144,14 @@ export function getHomePageJsonLd() {
       {
         "@type": "FAQPage",
         "@id": `${SITE_URL}/#faq`,
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "Who is Efe Kırbaş?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Efe Kırbaş (also spelled Efe Kirbas, known online as efek or efekirbas) is a Vulnerability Researcher from Türkiye. He publishes CVE advisories, penetration testing writeups, and open-source tools on efek.me.",
-            },
+        mainEntity: faqItems.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
           },
-          {
-            "@type": "Question",
-            name: "Efe Kırbaş kimdir?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Efe Kırbaş (efek / efekirbas), Türkiye'den bir Zafiyet Araştırmacısıdır (Vulnerability Researcher). PayTR, HAVELSAN, Trendyol ve Wiro AI gibi yazılımlarda tespit ettiği CVE güvenlik açıklarını, teknik analiz yazılarını ve açık kaynak araçlarını efek.me adresinde paylaşmaktadır.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "Which CVE vulnerabilities has Efe Kırbaş disclosed?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: `Efe Kırbaş has published CVE disclosures including ${cveIds}, covering PayTR WHMCS iFrame API, HAVELSAN Liman Render Engine & Sef AI Platform, Trendyol kafka-konsumer, and @wiro-ai/wiro-mcp.`,
-            },
-          },
-          {
-            "@type": "Question",
-            name: "Where can I read Efe Kırbaş's security writeups and projects?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "All technical articles and CVE analyses are published at https://efek.me/blog, and open-source tools are available at https://github.com/efekirbas as well as https://dev.to/efek and https://medium.com/@efekk.",
-            },
-          },
-        ],
+        })),
       },
       {
         "@type": "ItemList",

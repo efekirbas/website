@@ -19,6 +19,12 @@ export const metadata: Metadata = {
       "Security research writeups, CVE analyses, and penetration testing articles by Efe Kırbaş.",
     url: "/blog",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blog | Efe Kırbaş",
+    description:
+      "Security research writeups, CVE analyses, and penetration testing articles by Efe Kırbaş.",
+  },
   alternates: {
     canonical: "/blog",
   },
