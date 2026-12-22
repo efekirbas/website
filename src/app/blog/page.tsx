@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Security research writeups, CVE analyses, and penetration testing articles by Efe Kırbaş (Efe Kirbas / efek).",
+    "Security research writeups, CVE analyses, and penetration testing articles by Efe Kırbaş.",
   keywords: [
     "Efe Kırbaş blog",
     "Efe Kirbas security research",

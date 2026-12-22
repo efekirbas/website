@@ -43,7 +43,7 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
         image: `${SITE_URL}/images/efek.jpg`,
         jobTitle: "Vulnerability Researcher",
         description:
-          "Efe Kırbaş (Efe Kirbas) is a Vulnerability Researcher from Türkiye specializing in vulnerability discovery, CVE research, penetration testing, web and cloud security, and AI/MCP security.",
+          "Efe Kırbaş is a Vulnerability Researcher from Türkiye specializing in vulnerability discovery, CVE research, penetration testing, web and cloud security, and AI/MCP security.",
         nationality: {
           "@type": "Country",
           name: "Türkiye",
