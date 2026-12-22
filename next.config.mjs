@@ -71,10 +71,6 @@ const nextConfig = (phase) => ({
                 protocol: 'https',
                 hostname: 'images.ctfassets.net',
             },
-            {
-                protocol: 'https',
-                hostname: 'i.scdn.co',
-            },
         ],
     },
 });

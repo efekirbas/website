@@ -33,12 +33,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.7,
     },
-    {
-      url: `${SITE_URL}/bookmarks`,
-      lastModified: latestArticleDate,
-      changeFrequency: "weekly",
-      priority: 0.6,
-    },
   ];
 
   const articleRoutes: MetadataRoute.Sitemap = articles.map((article) => ({

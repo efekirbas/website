@@ -17,7 +17,7 @@ export default function BlogPosts({
     <div
       className={cn(
         "flex w-full flex-col gap-3 drop-shadow-2xl",
-        !fullPage && "col-span-2 rounded-lg border bg-card p-5",
+        !fullPage && "rounded-lg border bg-card p-5",
       )}
     >
       {!fullPage && (

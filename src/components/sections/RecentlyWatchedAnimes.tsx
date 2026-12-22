@@ -41,19 +41,19 @@ export default async function RecentlyWatchedAnimes() {
   }
 
   return (
-    <div className="col-span-1 flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
+    <div className="flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
       <div className="flex w-full flex-row items-center justify-between">
         <span className="flex flex-row items-center gap-2 text-muted">
           Recently Watched Animes
         </span>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {animeList.length > 0 ? (
           animeList.map((anime: any, index) => (
             <Anime anime={anime} key={index} />
           ))
         ) : (
-          <span className="flex h-32 items-center justify-center text-sm text-muted-foreground">
+          <span className="col-span-full flex h-32 items-center justify-center text-sm text-muted-foreground">
             There is nothing to see.
           </span>
         )}

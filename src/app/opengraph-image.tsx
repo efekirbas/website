@@ -8,7 +8,7 @@ import {
 import { getFont } from "@/lib/utils";
 
 export const runtime = "edge";
-export const alt = "Bookmarks";
+export const alt = "Efe Kırbaş @efek — Vulnerability Researcher";
 export const size = {
   width: sharedImage.width,
   height: sharedImage.height,

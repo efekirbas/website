@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Bookmark, Home, Menu } from "lucide-react";
+import { Home, Menu } from "lucide-react";
 
 import {
   CommandDialog,
@@ -97,11 +97,6 @@ export function CommandMenu({
       icon: <GrArticle className="mr-2 h-4 w-4" />,
       label: "Blog",
       url: "/blog",
-    },
-    {
-      icon: <Bookmark className="mr-2 h-4 w-4" />,
-      label: "Bookmarks",
-      url: "/bookmarks",
     },
   ];
 

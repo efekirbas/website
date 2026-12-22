@@ -17,7 +17,6 @@
 - [Home & Portfolio](https://efek.me/): Overview of CVEs, experience, certifications, repositories, recent articles, and contact form.
 - [Security Research Blog](https://efek.me/blog): Technical writeups, CVE analyses, and penetration testing notes.
 - [GitHub Repositories](https://efek.me/repositories): Open-source security and developer tools.
-- [Bookmarks](https://efek.me/bookmarks): Curated cybersecurity and technical resources.
 - [RSS Feed](https://efek.me/rss.xml): Syndicated XML feed of security research writeups and CVE disclosures.
 - [Full Machine-Readable Context](https://efek.me/llms-full.txt): Detailed summaries of CVEs, articles, and tools.
 
