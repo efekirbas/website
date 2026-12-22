@@ -82,8 +82,8 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
         url: SITE_URL,
-        name: "Efe Kırbaş (efek.me)",
-        alternateName: ["Efe Kırbaş", "Efe Kirbas", "efek.me"],
+        name: "Efe Kırbaş (efek)",
+        alternateName: ["Efe Kırbaş", "Efe Kirbas", "efek", "efek.me"],
         description:
           "Official portfolio, vulnerability research writeups, CVE disclosures, and open-source tools by Efe Kırbaş.",
         inLanguage: ["en", "tr"],
