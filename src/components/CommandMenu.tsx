@@ -100,6 +100,12 @@ export function CommandMenu({
     },
   ];
 
+  const activePage = React.useMemo(() => {
+    if (pathname?.startsWith("/blog")) return "Blog";
+    if (pathname?.startsWith("/repositories")) return "Repositories";
+    return "Home";
+  }, [pathname]);
+
   return (
     <>
       <HoverCard openDelay={250} closeDelay={250}>
@@ -127,6 +133,7 @@ export function CommandMenu({
       <CommandDialog
         open={open}
         onOpenChange={setOpen}
+        defaultValue={activePage}
         onOpenAutoFocus={(e) => {
           const isMobileOrTouch =
             typeof window !== "undefined" &&
@@ -146,10 +153,11 @@ export function CommandMenu({
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup>
-            {pages.map((item, index) => (
+            {pages.map((item) => (
               <CommandItem
+                value={item.label}
                 onSelect={() => handleRedirect(item.url)}
-                key={index}
+                key={item.url}
               >
                 {item.icon}
                 <span>{item.label}</span>
@@ -172,6 +180,7 @@ export function CommandMenu({
               )
               .map((social: Social) => (
                 <CommandItem
+                  value={social.name}
                   onSelect={() => handleRedirect(social.url, true)}
                   key={social.name}
                 >
