@@ -15,26 +15,84 @@ const contactSchema = z.object({
 const ipRateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
+const IP_PATTERN = /^[a-fA-F0-9:.]{3,45}$/;
 
-async function checkRateLimit(ip: string): Promise<boolean> {
+function extractTrustedClientIp(request: Request): string {
+  const candidates = [
+    request.headers.get("x-vercel-forwarded-for"),
+    request.headers.get("x-real-ip"),
+    // Use the rightmost entry in X-Forwarded-For appended by the trusted edge proxy
+    request.headers.get("x-forwarded-for")?.split(",").at(-1),
+  ];
+
+  for (const candidate of candidates) {
+    const trimmed = candidate?.trim();
+    if (trimmed && IP_PATTERN.test(trimmed)) {
+      return trimmed;
+    }
+  }
+
+  return "unknown";
+}
+
+function isAllowedOrigin(request: Request): boolean {
+  const secFetchSite = request.headers.get("sec-fetch-site");
+  if (secFetchSite && secFetchSite !== "same-origin" && secFetchSite !== "none") {
+    return false;
+  }
+
+  const origin = request.headers.get("origin");
+  if (!origin) {
+    return process.env.NODE_ENV !== "production";
+  }
+
+  try {
+    const parsed = new URL(origin);
+    const host = parsed.hostname.toLowerCase();
+    const allowedHosts = new Set<string>(["efek.me", "www.efek.me"]);
+
+    if (process.env.VERCEL_URL) {
+      allowedHosts.add(process.env.VERCEL_URL.trim().toLowerCase());
+    }
+    if (process.env.VERCEL_BRANCH_URL) {
+      allowedHosts.add(process.env.VERCEL_BRANCH_URL.trim().toLowerCase());
+    }
+    if (process.env.NODE_ENV !== "production") {
+      allowedHosts.add("localhost");
+      allowedHosts.add("127.0.0.1");
+    }
+
+    return (
+      (parsed.protocol === "https:" ||
+        (process.env.NODE_ENV !== "production" && parsed.protocol === "http:")) &&
+      allowedHosts.has(host)
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function isRateLimitedBucket(
+  bucketKey: string,
+  limit: number,
+  windowSeconds: number,
+): Promise<boolean> {
   const hasKv = Boolean(
     process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN,
   );
   if (hasKv) {
     try {
-      const key = `ratelimit:contact:${ip}`;
-      const count = await kv.incr(key);
+      const count = await kv.incr(bucketKey);
       if (count === 1) {
-        await kv.expire(key, 600); // 10 minutes
+        await kv.expire(bucketKey, windowSeconds);
       }
-      return count > 5;
+      return count > limit;
     } catch {
       // Fallback to in-memory
     }
   }
 
   const now = Date.now();
-  // Evict expired entries if map grows large to prevent unbounded memory growth
   if (ipRateLimitMap.size > 1000) {
     ipRateLimitMap.forEach((value, key) => {
       if (now > value.resetAt) {
@@ -43,21 +101,44 @@ async function checkRateLimit(ip: string): Promise<boolean> {
     });
   }
 
-  const windowMs = 10 * 60 * 1000;
-  const record = ipRateLimitMap.get(ip);
+  const windowMs = windowSeconds * 1000;
+  const record = ipRateLimitMap.get(bucketKey);
   if (!record || now > record.resetAt) {
-    ipRateLimitMap.set(ip, { count: 1, resetAt: now + windowMs });
+    ipRateLimitMap.set(bucketKey, { count: 1, resetAt: now + windowMs });
     return false;
   }
-  if (record.count >= 5) {
+  if (record.count >= limit) {
     return true;
   }
   record.count += 1;
   return false;
 }
 
+async function checkRateLimit(ip: string): Promise<boolean> {
+  const [ipLimited, globalLimited] = await Promise.all([
+    isRateLimitedBucket(`ratelimit:contact:ip:${ip}`, 5, 600),
+    isRateLimitedBucket("ratelimit:contact:global", 25, 3600),
+  ]);
+  return ipLimited || globalLimited;
+}
+
 export async function POST(request: Request) {
   try {
+    if (!isAllowedOrigin(request)) {
+      return NextResponse.json(
+        { error: "Forbidden" },
+        { status: 403, headers: NO_STORE_HEADERS },
+      );
+    }
+
+    const contentType = request.headers.get("content-type") || "";
+    if (!contentType.toLowerCase().includes("application/json")) {
+      return NextResponse.json(
+        { error: "Unsupported Media Type" },
+        { status: 415, headers: NO_STORE_HEADERS },
+      );
+    }
+
     const contentLength = request.headers.get("content-length");
     if (contentLength && parseInt(contentLength, 10) > 32768) {
       return NextResponse.json(
@@ -66,10 +147,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const clientIp =
-      request.headers.get("x-real-ip")?.trim() ||
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const clientIp = extractTrustedClientIp(request);
 
     if (await checkRateLimit(clientIp)) {
       return NextResponse.json(
@@ -110,7 +188,7 @@ export async function POST(request: Request) {
 
     const { recaptchaToken, ...formData } = validationResult.data;
 
-    const verification = await verifyRecaptchaToken(recaptchaToken);
+    const verification = await verifyRecaptchaToken(recaptchaToken, clientIp);
 
     if (!verification.success || verification.score < 0.5) {
       return NextResponse.json(
@@ -133,7 +211,10 @@ export async function POST(request: Request) {
       { headers: NO_STORE_HEADERS },
     );
   } catch (error) {
-    console.error("Error:", error);
+    console.error(
+      "Contact route error:",
+      error instanceof Error ? error.message : "Unknown error",
+    );
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500, headers: NO_STORE_HEADERS },

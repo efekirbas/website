@@ -1,4 +1,25 @@
-export async function verifyRecaptchaToken(token: string) {
+function isAllowedRecaptchaHostname(hostname: unknown): boolean {
+  if (typeof hostname !== "string" || !hostname) {
+    return false;
+  }
+  const normalized = hostname.trim().toLowerCase();
+  const allowedHosts = new Set<string>(["efek.me", "www.efek.me"]);
+
+  if (process.env.VERCEL_URL) {
+    allowedHosts.add(process.env.VERCEL_URL.trim().toLowerCase());
+  }
+  if (process.env.VERCEL_BRANCH_URL) {
+    allowedHosts.add(process.env.VERCEL_BRANCH_URL.trim().toLowerCase());
+  }
+  if (process.env.NODE_ENV !== "production") {
+    allowedHosts.add("localhost");
+    allowedHosts.add("127.0.0.1");
+  }
+
+  return allowedHosts.has(normalized);
+}
+
+export async function verifyRecaptchaToken(token: string, remoteIp?: string) {
   const secret = process.env.RECAPTCHA_SECRET_KEY;
   if (!secret) {
     return {
@@ -11,6 +32,10 @@ export async function verifyRecaptchaToken(token: string) {
     secret,
     response: token,
   });
+
+  if (remoteIp && remoteIp !== "unknown") {
+    params.set("remoteip", remoteIp);
+  }
 
   try {
     const response = await fetch(
@@ -33,11 +58,12 @@ export async function verifyRecaptchaToken(token: string) {
     }
 
     const data = await response.json();
-    const validAction = !data.action || data.action === "contact_form";
+    const validAction = data.action === "contact_form";
+    const validHostname = isAllowedRecaptchaHostname(data.hostname);
     const score = typeof data.score === "number" ? data.score : 0;
 
     return {
-      success: Boolean(data.success) && validAction,
+      success: Boolean(data.success) && validAction && validHostname,
       score,
       action: data.action,
       challengeTimestamp: data.challenge_ts,

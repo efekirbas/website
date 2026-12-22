@@ -4,6 +4,14 @@ const transporter = nodemailer.createTransport({
   host: "smtp.mail.me.com",
   port: 587,
   secure: false,
+  requireTLS: true,
+  tls: {
+    minVersion: "TLSv1.2",
+    rejectUnauthorized: true,
+  },
+  connectionTimeout: 5000,
+  greetingTimeout: 5000,
+  socketTimeout: 10000,
   auth: {
     user: process.env.ICLOUD_EMAIL,
     pass: process.env.ICLOUD_APP_SPECIFIC_PASSWORD,
@@ -188,7 +196,10 @@ To reply, simply reply to this email.
     await transporter.sendMail(mailOptions);
     return { success: true };
   } catch (error) {
-    console.error("Email sending error:", error);
+    console.error(
+      "Email sending error:",
+      error instanceof Error ? error.message : "Unknown email error",
+    );
     return { success: false, error };
   }
 }

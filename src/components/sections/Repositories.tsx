@@ -31,13 +31,15 @@ export default async function Repositories({
     if (cachedRepos && Array.isArray(cachedRepos) && cachedRepos.length > 0) {
       repositories = cachedRepos;
     } else {
+      const rawGithubUser = process.env.NEXT_PUBLIC_GITHUB?.trim();
       const githubUser =
-        process.env.NEXT_PUBLIC_GITHUB &&
-        process.env.NEXT_PUBLIC_GITHUB !== "GITHUB_USERNAME"
-          ? process.env.NEXT_PUBLIC_GITHUB
+        rawGithubUser &&
+        rawGithubUser !== "GITHUB_USERNAME" &&
+        /^[a-zA-Z0-9-]{1,39}$/.test(rawGithubUser)
+          ? rawGithubUser
           : "efekirbas";
       const response = await fetch(
-        `https://api.github.com/users/${githubUser}/repos?per_page=100`,
+        `https://api.github.com/users/${encodeURIComponent(githubUser)}/repos?per_page=100`,
         {
           cache: "force-cache",
           signal: AbortSignal.timeout(4000),

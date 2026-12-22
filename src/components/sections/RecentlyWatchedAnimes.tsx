@@ -1,43 +1,94 @@
 import React from "react";
 import Anime from "@/components/cards/Anime";
-import malScraper from "mal-scraper";
 
-async function fetchWatchListWithTimeout(username: string, timeoutMs = 4000) {
-  let timeoutId: ReturnType<typeof setTimeout> | undefined;
-  const timeoutPromise = new Promise<never>((_, reject) => {
-    timeoutId = setTimeout(() => reject(new Error("MAL request timeout")), timeoutMs);
-  });
+interface MalWatchlistRawItem {
+  anime_title?: string;
+  anime_image_path?: string;
+  score?: number;
+  num_watched_episodes?: number;
+  anime_num_episodes?: number;
+  anime_url?: string;
+  updated_at?: number;
+}
 
-  try {
-    return await Promise.race([
-      malScraper.getWatchListFromUser(username, 0, "anime"),
-      timeoutPromise,
-    ]);
-  } finally {
-    if (timeoutId) clearTimeout(timeoutId);
+interface WatchlistAnime {
+  animeTitle: string;
+  animeImagePath: string;
+  score: number;
+  numWatchedEpisodes: number;
+  animeNumEpisodes: number;
+  animeUrl?: string;
+  updatedAt: number;
+}
+
+const MAL_USERNAME_PATTERN = /^[a-zA-Z0-9_-]{1,32}$/;
+
+async function fetchWatchList(username: string): Promise<WatchlistAnime[]> {
+  if (!MAL_USERNAME_PATTERN.test(username)) {
+    return [];
   }
+
+  const response = await fetch(
+    `https://myanimelist.net/animelist/${encodeURIComponent(username)}/load.json?offset=0&status=7`,
+    {
+      headers: { Accept: "application/json" },
+      next: { revalidate: 900 },
+      signal: AbortSignal.timeout(4000),
+    },
+  );
+
+  if (!response.ok) {
+    return [];
+  }
+
+  const data: unknown = await response.json();
+  if (!Array.isArray(data)) {
+    return [];
+  }
+
+  return data
+    .filter(
+      (item): item is MalWatchlistRawItem =>
+        Boolean(item) && typeof item === "object",
+    )
+    .map((item) => ({
+      animeTitle: typeof item.anime_title === "string" ? item.anime_title : "",
+      animeImagePath:
+        typeof item.anime_image_path === "string" ? item.anime_image_path : "",
+      score: typeof item.score === "number" ? item.score : 0,
+      numWatchedEpisodes:
+        typeof item.num_watched_episodes === "number"
+          ? item.num_watched_episodes
+          : 0,
+      animeNumEpisodes:
+        typeof item.anime_num_episodes === "number"
+          ? item.anime_num_episodes
+          : 0,
+      animeUrl: typeof item.anime_url === "string" ? item.anime_url : undefined,
+      updatedAt: typeof item.updated_at === "number" ? item.updated_at : 0,
+    }))
+    .filter((item) => item.animeTitle && item.numWatchedEpisodes > 0)
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, 4);
 }
 
 export default async function RecentlyWatchedAnimes() {
+  const rawUsername = process.env.NEXT_PUBLIC_MYANIMELIST?.trim();
   const username =
-    process.env.NEXT_PUBLIC_MYANIMELIST &&
-    process.env.NEXT_PUBLIC_MYANIMELIST.trim() !== "" &&
-    process.env.NEXT_PUBLIC_MYANIMELIST !== "MYANIMELIST_USERNAME"
-      ? process.env.NEXT_PUBLIC_MYANIMELIST
+    rawUsername &&
+    rawUsername !== "MYANIMELIST_USERNAME" &&
+    MAL_USERNAME_PATTERN.test(rawUsername)
+      ? rawUsername
       : "efekrbs";
-  let animeList: any[] = [];
+  let animeList: WatchlistAnime[] = [];
 
   try {
-    const List = await fetchWatchListWithTimeout(username);
-    if (Array.isArray(List)) {
-      animeList = List.sort(
-        (anime1: any, anime2: any) => anime2.updatedAt - anime1.updatedAt,
-      )
-        .filter((x) => x.numWatchedEpisodes !== 0)
-        .slice(0, 4);
-    }
+    animeList = await fetchWatchList(username);
   } catch (error) {
-    console.error("Error fetching anime list:", error);
+    console.error(
+      "Error fetching anime list:",
+      error instanceof Error ? error.message : "Unknown error",
+    );
   }
 
   return (
@@ -49,8 +100,8 @@ export default async function RecentlyWatchedAnimes() {
       </div>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {animeList.length > 0 ? (
-          animeList.map((anime: any, index) => (
-            <Anime anime={anime} key={index} />
+          animeList.map((anime, index) => (
+            <Anime anime={anime} key={anime.animeUrl || index} />
           ))
         ) : (
           <span className="col-span-full flex h-32 items-center justify-center text-sm text-muted-foreground">

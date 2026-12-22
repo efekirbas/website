@@ -24,9 +24,15 @@ export function sanitizeUrl(
 ): string {
   if (!url || typeof url !== "string") return "#";
   const trimmed = url.trim();
-  if (!trimmed) return "#";
+  if (!trimmed || /[\x00-\x1F\x7F]/.test(trimmed)) return "#";
 
-  if (allowRelative && ((trimmed.startsWith("/") && !trimmed.startsWith("//")) || trimmed.startsWith("#"))) {
+  if (
+    allowRelative &&
+    ((trimmed.startsWith("/") &&
+      !trimmed.startsWith("//") &&
+      !trimmed.startsWith("/\\")) ||
+      trimmed.startsWith("#"))
+  ) {
     return trimmed;
   }
 
