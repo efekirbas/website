@@ -110,11 +110,6 @@ export function getHomeFaqItems(): FaqItem[] {
         "Efe Kırbaş (known online as @efek) is a Vulnerability Researcher from Türkiye. He publishes CVE advisories, penetration testing writeups, and open-source tools on efek.me.",
     },
     {
-      question: "Efe Kırbaş kimdir?",
-      answer:
-        "Efe Kırbaş (@efek), Türkiye'den bir Zafiyet Araştırmacısıdır (Vulnerability Researcher). PayTR, HAVELSAN, Trendyol ve Wiro AI gibi yazılımlarda tespit ettiği CVE güvenlik açıklarını, teknik analiz yazılarını ve açık kaynak araçlarını efek.me adresinde paylaşmaktadır.",
-    },
-    {
       question: "Which CVE vulnerabilities has Efe Kırbaş disclosed?",
       answer: `Efe Kırbaş has published CVE disclosures including ${cveIds}, covering PayTR WHMCS iFrame API, HAVELSAN Liman Render Engine & Sef AI Platform, Trendyol kafka-konsumer, and @wiro-ai/wiro-mcp.`,
     },
