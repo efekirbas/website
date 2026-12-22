@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     },
   },
   title: {
-    default: "Efe Kırbaş (efek) — Vulnerability Researcher",
+    default: "Efe Kırbaş @efek — Vulnerability Researcher",
     template: "%s | Efe Kırbaş",
   },
   description: sharedDescription,
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: {
       template: "%s | Efe Kırbaş",
-      default: "Efe Kırbaş (efek) — Vulnerability Researcher",
+      default: "Efe Kırbaş @efek — Vulnerability Researcher",
     },
     description: sharedDescription,
     type: "website",
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Efe Kırbaş (efek) — Vulnerability Researcher",
+    title: "Efe Kırbaş @efek — Vulnerability Researcher",
     description: sharedDescription,
   },
   other: {
