@@ -9,7 +9,6 @@ import { getRootGraphJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Analytics } from "@vercel/analytics/react";
 import { getSocials } from "@/lib/contentful";
-import { ReCaptchaProvider } from "next-recaptcha-v3";
 import { Toaster } from "@/components/ui/sonner";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -96,36 +95,31 @@ export default async function RootLayout({
   const socials = await fetchData();
   const rootJsonLd = getRootGraphJsonLd(socials);
   return (
-    <ReCaptchaProvider
-      reCaptchaKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
-      hidden
-    >
-      <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-        <body>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: serializeJsonLd(rootJsonLd) }}
-          />
-          <LenisScrollProvider>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="dark"
-              enableSystem
-              disableTransitionOnChange
-            >
-              <div className="mx-5 xl:mx-0">
-                <Navbar socials={socials} />
-                {children}
-              </div>
-            </ThemeProvider>
-          </LenisScrollProvider>
-          <ScrollToTop />
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(rootJsonLd) }}
+        />
+        <LenisScrollProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <div className="mx-5 xl:mx-0">
+              <Navbar socials={socials} />
+              {children}
+            </div>
+          </ThemeProvider>
+        </LenisScrollProvider>
+        <ScrollToTop />
 
-          <SpeedInsights />
-          <Analytics />
-          <Toaster />
-        </body>
-      </html>
-    </ReCaptchaProvider>
+        <SpeedInsights />
+        <Analytics />
+        <Toaster />
+      </body>
+    </html>
   );
 }

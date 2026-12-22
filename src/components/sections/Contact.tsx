@@ -1,10 +1,8 @@
 "use client";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import { useReCaptcha } from "next-recaptcha-v3";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -18,16 +16,33 @@ import {
 } from "@/components/ui/form";
 
 const formSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name must be at most 100 characters"),
-  email: z.string().email("Invalid email address").max(100, "Email must be at most 100 characters"),
-  subject: z.string().min(3, "Subject must be at least 3 characters").max(200, "Subject must be at most 200 characters"),
-  message: z.string().min(10, "Message must be at least 10 characters").max(5000, "Message must be at most 5000 characters"),
+  name: z
+    .string()
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must be at most 100 characters"),
+  email: z
+    .string()
+    .email("Invalid email address")
+    .max(100, "Email must be at most 100 characters"),
+  subject: z
+    .string()
+    .min(3, "Subject must be at least 3 characters")
+    .max(200, "Subject must be at most 200 characters"),
+  message: z
+    .string()
+    .min(10, "Message must be at least 10 characters")
+    .max(5000, "Message must be at most 5000 characters"),
+  website: z.string().max(200).optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
 export default function Contact() {
-  const { executeRecaptcha } = useReCaptcha();
+  const startedAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, []);
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -35,37 +50,51 @@ export default function Contact() {
       email: "",
       subject: "",
       message: "",
+      website: "",
     },
   });
 
   const onSubmit = async (values: FormValues) => {
-    toast.promise(
-      async () => {
-        const token = await executeRecaptcha("contact_form");
-        const response = await fetch("/api/contact", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ...values,
-            recaptchaToken: token,
-          }),
-        });
+    const requestPromise = (async () => {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...values,
+          startedAt: startedAtRef.current,
+        }),
+      });
 
-        if (!response.ok) {
-          throw new Error("Failed to send message");
+      if (!response.ok) {
+        let errorMessage = "Failed to send message";
+        try {
+          const data = await response.json();
+          if (typeof data?.error === "string") {
+            errorMessage = data.error;
+          }
+        } catch {
+          // ignore non-JSON error
         }
+        throw new Error(errorMessage);
+      }
 
-        form.reset();
-        return "Message sent successfully!";
-      },
-      {
-        loading: "Sending your message...",
-        success: "Thanks! I'll get back to you soon.",
-        error: "Oops! Something went wrong. Please try again.",
-      },
-    );
+      form.reset();
+      startedAtRef.current = Date.now();
+      return "Message sent successfully!";
+    })();
+
+    toast.promise(requestPromise, {
+      loading: "Sending your message...",
+      success: "Thanks! I'll get back to you soon.",
+      error: (err) =>
+        err instanceof Error && err.message !== "Failed to send message"
+          ? err.message
+          : "Oops! Something went wrong. Please try again.",
+    });
+
+    await requestPromise.catch(() => {});
   };
 
   return (
@@ -88,9 +117,24 @@ export default function Contact() {
 
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            void form.handleSubmit(onSubmit)(e);
+          }}
+          className="relative flex flex-col gap-4"
         >
+          {/* Hidden honeypot field for automated bots */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+          >
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              {...form.register("website")}
+            />
+          </div>
+
           <div className="grid gap-4 md:grid-cols-2">
             <FormField
               control={form.control}
@@ -139,7 +183,7 @@ export default function Contact() {
                 <FormControl>
                   <Textarea
                     placeholder="Your message"
-                    className="max-h-[12px] min-h-[120px] resize-none"
+                    className="max-h-[240px] min-h-[120px] resize-none"
                     {...field}
                   />
                 </FormControl>
@@ -148,8 +192,12 @@ export default function Contact() {
             )}
           />
 
-          <Button type="submit" className="w-full md:w-auto">
-            Send Message
+          <Button
+            type="submit"
+            disabled={form.formState.isSubmitting}
+            className="w-full md:w-auto"
+          >
+            {form.formState.isSubmitting ? "Sending..." : "Send Message"}
           </Button>
         </form>
       </Form>

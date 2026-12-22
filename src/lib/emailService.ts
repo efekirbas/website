@@ -1,23 +1,3 @@
-import nodemailer from "nodemailer";
-
-const transporter = nodemailer.createTransport({
-  host: "smtp.mail.me.com",
-  port: 587,
-  secure: false,
-  requireTLS: true,
-  tls: {
-    minVersion: "TLSv1.2",
-    rejectUnauthorized: true,
-  },
-  connectionTimeout: 5000,
-  greetingTimeout: 5000,
-  socketTimeout: 10000,
-  auth: {
-    user: process.env.ICLOUD_EMAIL,
-    pass: process.env.ICLOUD_APP_SPECIFIC_PASSWORD,
-  },
-});
-
 interface EmailData {
   name: string;
   email: string;
@@ -35,7 +15,13 @@ function escapeHtml(str: string): string {
 }
 
 export async function sendEmail(data: EmailData) {
-  if (!process.env.ICLOUD_EMAIL || !process.env.ICLOUD_APP_SPECIFIC_PASSWORD) {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const toEmail = process.env.CONTACT_TO_EMAIL?.trim();
+  const fromEmail =
+    process.env.RESEND_FROM_EMAIL?.trim() ||
+    "efek.me Contact <onboarding@resend.dev>";
+
+  if (!apiKey || !toEmail) {
     return { success: false, error: new Error("Email configuration missing") };
   }
 
@@ -73,7 +59,6 @@ export async function sendEmail(data: EmailData) {
           border: 1px solid hsl(0, 0%, 18%);
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
         ">
-          <!-- Header Section -->
           <div style="
             display: flex;
             flex-direction: column;
@@ -92,16 +77,14 @@ export async function sendEmail(data: EmailData) {
               margin: 0;
               color: hsl(0, 0%, 45%);
               font-size: 16px;
-            ">You have a new message from your website's contact form.</p>
+            ">You have a new message from efek.me contact form.</p>
           </div>
 
-          <!-- Content Section -->
           <div style="
             display: flex;
             flex-direction: column;
             gap: 20px;
           ">
-            <!-- From Field -->
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <div style="
                 font-weight: 500;
@@ -118,7 +101,6 @@ export async function sendEmail(data: EmailData) {
               ">${safeName} (${safeEmail})</div>
             </div>
 
-            <!-- Subject Field -->
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <div style="
                 font-weight: 500;
@@ -135,7 +117,6 @@ export async function sendEmail(data: EmailData) {
               ">${safeSubject}</div>
             </div>
 
-            <!-- Message Field -->
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <div style="
                 font-weight: 500;
@@ -154,7 +135,6 @@ export async function sendEmail(data: EmailData) {
             </div>
           </div>
 
-          <!-- Footer -->
           <div style="
             margin-top: 24px;
             padding-top: 24px;
@@ -171,7 +151,7 @@ export async function sendEmail(data: EmailData) {
   `;
 
   const textContent = `
-New Message from Contact Form
+New Message from efek.me Contact Form
 
 From: ${sanitizedName} (${sanitizedEmail})
 Subject: ${sanitizedSubject}
@@ -183,17 +163,32 @@ ${message}
 To reply, simply reply to this email.
   `.trim();
 
-  const mailOptions = {
-    from: process.env.ICLOUD_EMAIL,
-    to: process.env.ICLOUD_EMAIL,
-    replyTo: sanitizedEmail,
-    subject: `New Message: ${sanitizedSubject}`,
-    text: textContent,
-    html: htmlContent,
-  };
-
   try {
-    await transporter.sendMail(mailOptions);
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [toEmail],
+        reply_to: sanitizedEmail,
+        subject: `New Message: ${sanitizedSubject}`,
+        text: textContent,
+        html: htmlContent,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!response.ok) {
+      console.error("Resend API error:", response.status);
+      return {
+        success: false,
+        error: new Error(`Resend API returned status ${response.status}`),
+      };
+    }
+
     return { success: true };
   } catch (error) {
     console.error(
