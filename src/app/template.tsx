@@ -19,7 +19,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
       key={animationKey}
-      className="relative mx-auto flex max-w-6xl flex-col items-center justify-center gap-5 py-5"
+      className="relative mx-auto flex max-w-6xl flex-col items-center justify-center gap-5 pb-20 pt-5 sm:pb-16"
     >
       {children}
     </motion.main>
