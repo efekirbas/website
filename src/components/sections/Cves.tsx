@@ -9,11 +9,9 @@ export default function Cves() {
       {/* Header */}
       <div className="flex items-center gap-2.5">
         <ShieldCheck className="size-5 text-muted" />
-        <h2 className="text-base font-semibold text-muted">
-          CVE&apos;s
-        </h2>
+        <h2 className="text-base font-semibold text-muted">CVEs</h2>
         <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-500 dark:text-emerald-400">
-          8 Verified
+          {cveList.length} Published
         </span>
       </div>
 
