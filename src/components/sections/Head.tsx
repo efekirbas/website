@@ -18,7 +18,7 @@ export default function Head() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
             </span>
-            <span>Open to Cybersecurity Internships · Istanbul / Remote</span>
+            <span>Open to Cybersecurity Internships · Istanbul (On-site)</span>
           </Link>
           <h1 className="text-3xl font-semibold">I&apos;m Efe Kırbaş</h1>
           <span className="text-muted xl:text-xl">

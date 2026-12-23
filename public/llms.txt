@@ -7,7 +7,7 @@
 - **Name:** Efe Kırbaş (Efe Kirbas)
 - **Handle / Alias:** efek, efekirbas, efekrbsss
 - **Role:** Vulnerability Researcher / Security Researcher
-- **Availability:** Open to Cybersecurity Internships — Istanbul (On-site / Hybrid) or Remote
+- **Availability:** Open to Cybersecurity Internships — Istanbul, Türkiye (On-site)
 - **Target Roles:** Vulnerability Research, Application Security (AppSec), Red Team, Penetration Testing, General Cybersecurity
 - **Technical Skills:** Vulnerability Research, AppSec, Red Team, Penetration Testing, Source Code Review, Network Security, Wazuh & SOC, Cloud IAM, MCP & AI Security, CTF, Python, TypeScript, JavaScript, Next.js, React, Node.js, Linux, Docker, Git, CI/CD
 - **Location:** Istanbul, Türkiye

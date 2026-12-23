@@ -85,10 +85,10 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
         ],
         seeks: {
           "@type": "Demand",
-          name: "Cybersecurity Internship (Vulnerability Research, AppSec, Red Team)",
+          name: "On-site Cybersecurity Internship (Vulnerability Research, AppSec, Red Team)",
           description:
-            "Actively seeking cybersecurity internship opportunities in Istanbul (on-site or hybrid) or remote, focused on vulnerability research, application security (AppSec), red teaming, penetration testing, and general cybersecurity.",
-          areaServed: ["Istanbul, Türkiye", "Remote"],
+            "Actively seeking on-site cybersecurity internship opportunities in Istanbul, Türkiye, focused on vulnerability research, application security (AppSec), red teaming, penetration testing, and general cybersecurity.",
+          areaServed: "Istanbul, Türkiye",
         },
         sameAs: socialUrls,
       },
@@ -126,7 +126,7 @@ export function getHomeFaqItems(): FaqItem[] {
     {
       question: "Is Efe Kırbaş available for cybersecurity internships?",
       answer:
-        "Yes. Efe Kırbaş is actively seeking cybersecurity internship opportunities in Istanbul (on-site or hybrid) as well as remote roles — focusing on Vulnerability Research, Application Security (AppSec), Red Teaming, Penetration Testing, and general cybersecurity. Recruiters and security teams can reach out directly via the contact form below.",
+        "Yes. Efe Kırbaş is actively seeking on-site cybersecurity internship opportunities in Istanbul, Türkiye — focusing on Vulnerability Research, Application Security (AppSec), Red Teaming, Penetration Testing, and general cybersecurity. Recruiters and security teams can reach out directly via the contact form below.",
     },
     {
       question: "Which CVE vulnerabilities has Efe Kırbaş disclosed?",
