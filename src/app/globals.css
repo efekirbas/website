@@ -65,9 +65,6 @@
   body {
     @apply bg-background text-foreground font-sans;
   }
-  html {
-    @apply !scroll-smooth
-  }
 }
 
 ::-webkit-scrollbar {
