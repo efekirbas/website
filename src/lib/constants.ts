@@ -68,11 +68,19 @@ export const fallbackSocials = [
     },
   },
   {
+    name: "Hackviser",
+    url: "https://app.hackviser.com/profile/efee",
+    icon: "custom:hackviser",
+    sys: {
+      publishedAt: "2026-01-08T00:00:00Z",
+    },
+  },
+  {
     name: "Dev.to",
     url: "https://dev.to/efek",
     icon: "simple-icons:devdotto",
     sys: {
-      publishedAt: "2026-01-08T00:00:00Z",
+      publishedAt: "2026-01-09T00:00:00Z",
     },
   },
 ];

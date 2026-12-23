@@ -2,7 +2,7 @@ import React from "react";
 
 const skillGroups = [
   {
-    label: "Security Focus",
+    label: "Security",
     items: [
       "Vulnerability Research",
       "AppSec",
@@ -13,7 +13,7 @@ const skillGroups = [
     ],
   },
   {
-    label: "Engineering & Ops",
+    label: "Stack",
     items: ["Python", "TypeScript", "Next.js", "Linux", "Docker", "CI/CD"],
   },
 ];
@@ -26,7 +26,7 @@ export default function Skills() {
     >
       <div className="flex w-full flex-row items-center justify-between">
         <h2 id="skills-heading" className="text-base font-normal text-muted">
-          Focus Areas &amp; Skills
+          Skills
         </h2>
       </div>
 

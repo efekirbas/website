@@ -115,27 +115,21 @@ export interface FaqItem {
 }
 
 export function getHomeFaqItems(): FaqItem[] {
-  const cveIds = cveList.map((cve) => cve.id).join(", ");
-
   return [
     {
-      question: "Who is Efe Kırbaş?",
+      question: "Are you open to cybersecurity internships?",
       answer:
-        "Efe Kırbaş (known online as @efek) is a Vulnerability Researcher from Türkiye. He publishes CVE advisories, penetration testing writeups, and open-source tools on efek.me.",
+        "Yes. I'm looking for an on-site internship in Istanbul across vulnerability research, AppSec, or red teaming. You can reach me using the contact form below.",
     },
     {
-      question: "Is Efe Kırbaş available for cybersecurity internships?",
+      question: "What areas of security do you focus on?",
       answer:
-        "Yes. Efe Kırbaş is actively seeking on-site cybersecurity internship opportunities in Istanbul, Türkiye — focusing on Vulnerability Research, Application Security (AppSec), Red Teaming, Penetration Testing, and general cybersecurity. Recruiters and security teams can reach out directly via the contact form below.",
+        "Web and API security, authentication and crypto flaws, TLS/SSH misconfigurations, cloud IAM, and AI/MCP tooling. Published advisories cover PayTR, HAVELSAN, Trendyol, and Wiro AI.",
     },
     {
-      question: "Which CVE vulnerabilities has Efe Kırbaş disclosed?",
-      answer: `Efe Kırbaş has published CVE disclosures including ${cveIds}, covering PayTR WHMCS iFrame API, HAVELSAN Liman Render Engine & Sef AI Platform, Trendyol kafka-konsumer, and @wiro-ai/wiro-mcp.`,
-    },
-    {
-      question: "Where can I read Efe Kırbaş's security writeups and projects?",
+      question: "How do you handle vulnerability disclosure?",
       answer:
-        "All technical articles and CVE analyses are published at https://efek.me/blog, and open-source tools are available at https://github.com/efekirbas as well as https://dev.to/efek and https://medium.com/@efekk.",
+        "Every finding is reported privately to the vendor first under coordinated disclosure and only published after a patch or vendor confirmation.",
     },
   ];
 }

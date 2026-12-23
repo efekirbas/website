@@ -109,10 +109,9 @@ export default function Contact() {
           </span>
         </div>
         <p className="text-base text-muted xl:text-lg">
-          I&apos;m currently open to on-site cybersecurity internships in
-          Istanbul — focusing on vulnerability research, AppSec, red teaming,
-          and general security. Feel free to reach out for internship
-          opportunities, security assessments, or collaborations.
+          Looking for an on-site cybersecurity internship in Istanbul (AppSec,
+          red team, or vulnerability research). If you&apos;re hiring or want to
+          talk security, drop a message.
         </p>
       </div>
 
