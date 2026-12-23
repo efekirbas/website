@@ -7,7 +7,10 @@
 - **Name:** Efe Kırbaş (Efe Kirbas)
 - **Handle / Alias:** efek, efekirbas, efekrbsss
 - **Role:** Vulnerability Researcher / Security Researcher
-- **Location:** Türkiye
+- **Availability:** Open to Cybersecurity Internships — Istanbul (On-site / Hybrid) or Remote
+- **Target Roles:** Vulnerability Research, Application Security (AppSec), Red Team, Penetration Testing, General Cybersecurity
+- **Technical Skills:** Vulnerability Research, AppSec, Red Team, Penetration Testing, Source Code Review, Network Security, Wazuh & SOC, Cloud IAM, MCP & AI Security, CTF, Python, TypeScript, JavaScript, Next.js, React, Node.js, Linux, Docker, Git, CI/CD
+- **Location:** Istanbul, Türkiye
 - **Primary Website:** https://efek.me
 - **Certification:** Certified Associate Penetration Tester (CAPT) — Hackviser (ID: `HV-CAPT-5HQG3C24`, [Verify](https://hackviser.com/verify?id=HV-CAPT-5HQG3C24))
 - **Experience:** IT Field Support Intern at Medipol Sağlık Grubu (Sep 2024 – Jun 2025)

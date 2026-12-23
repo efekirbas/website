@@ -109,9 +109,10 @@ export default function Contact() {
           </span>
         </div>
         <p className="text-base text-muted xl:text-lg">
-          I&apos;m always open to discussing security research, penetration
-          testing, vulnerability assessments, or collaborative projects. Feel
-          free to reach out and let&apos;s connect.
+          I&apos;m currently open to cybersecurity internships in Istanbul
+          (on-site/hybrid) or remote — focusing on vulnerability research,
+          AppSec, red teaming, and general security. Feel free to reach out for
+          internship opportunities, security assessments, or collaborations.
         </p>
       </div>
 

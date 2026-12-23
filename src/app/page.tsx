@@ -5,6 +5,7 @@ import Head from "@/components/sections/Head";
 import SocialMedia from "@/components/sections/SocialMedia";
 import Cves from "@/components/sections/Cves";
 import Faq from "@/components/sections/Faq";
+import Skills from "@/components/sections/Skills";
 import Repositories from "@/components/sections/Repositories";
 import RecentlyWatchedAnimes from "@/components/sections/RecentlyWatchedAnimes";
 import BlogPosts from "@/components/sections/BlogPosts";
@@ -30,6 +31,9 @@ export default function Page() {
       </div>
       <div className="grid w-full grid-cols-1">
         <BlogPosts />
+      </div>
+      <div className="grid w-full grid-cols-1">
+        <Skills />
       </div>
       <div className="grid w-full grid-cols-1 gap-x-5 gap-y-5 xl:grid-cols-2 xl:gap-y-10">
         <Repositories />

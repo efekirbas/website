@@ -66,16 +66,30 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
         },
         knowsAbout: [
           "Vulnerability Research",
+          "Application Security (AppSec)",
+          "Red Teaming",
           "Cybersecurity",
           "Penetration Testing",
           "CVE Discovery",
           "Web Application Security",
+          "Network Security",
+          "Wazuh",
           "Cloud Security",
           "Model Context Protocol (MCP) Security",
           "HTTP/2 Security",
+          "Linux System Administration",
+          "Python",
+          "TypeScript",
           "Siber Güvenlik",
           "Zafiyet Araştırması",
         ],
+        seeks: {
+          "@type": "Demand",
+          name: "Cybersecurity Internship (Vulnerability Research, AppSec, Red Team)",
+          description:
+            "Actively seeking cybersecurity internship opportunities in Istanbul (on-site or hybrid) or remote, focused on vulnerability research, application security (AppSec), red teaming, penetration testing, and general cybersecurity.",
+          areaServed: ["Istanbul, Türkiye", "Remote"],
+        },
         sameAs: socialUrls,
       },
       {
@@ -108,6 +122,11 @@ export function getHomeFaqItems(): FaqItem[] {
       question: "Who is Efe Kırbaş?",
       answer:
         "Efe Kırbaş (known online as @efek) is a Vulnerability Researcher from Türkiye. He publishes CVE advisories, penetration testing writeups, and open-source tools on efek.me.",
+    },
+    {
+      question: "Is Efe Kırbaş available for cybersecurity internships?",
+      answer:
+        "Yes. Efe Kırbaş is actively seeking cybersecurity internship opportunities in Istanbul (on-site or hybrid) as well as remote roles — focusing on Vulnerability Research, Application Security (AppSec), Red Teaming, Penetration Testing, and general cybersecurity. Recruiters and security teams can reach out directly via the contact form below.",
     },
     {
       question: "Which CVE vulnerabilities has Efe Kırbaş disclosed?",

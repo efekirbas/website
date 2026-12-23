@@ -9,7 +9,17 @@ export default function Head() {
   return (
     <div className="relative flex flex-col-reverse items-center justify-between gap-4 xl:flex-row xl:gap-0">
       <div className="flex flex-col items-center gap-5 text-center xl:flex-1 xl:items-start xl:pr-6 xl:text-start">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col items-center gap-2 xl:items-start">
+          <Link
+            href="#contact"
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+          >
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+            </span>
+            <span>Open to Cybersecurity Internships · Istanbul / Remote</span>
+          </Link>
           <h1 className="text-3xl font-semibold">I&apos;m Efe Kırbaş</h1>
           <span className="text-muted xl:text-xl">
             Vulnerability Researcher from Türkiye. <br className="sm:hidden" />
