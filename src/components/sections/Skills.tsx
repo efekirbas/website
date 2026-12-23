@@ -7,29 +7,14 @@ const skillGroups = [
       "Vulnerability Research",
       "AppSec",
       "Red Team",
-      "Penetration Testing",
-      "Source Code Review",
-      "Network Security",
+      "Pentesting",
+      "Cloud & AI Security",
       "Wazuh & SOC",
-      "Cloud IAM",
-      "MCP & AI Security",
-      "CTF",
     ],
   },
   {
     label: "Engineering & Ops",
-    items: [
-      "Python",
-      "TypeScript",
-      "JavaScript",
-      "Next.js",
-      "React",
-      "Node.js",
-      "Linux",
-      "Docker",
-      "Git",
-      "CI/CD",
-    ],
+    items: ["Python", "TypeScript", "Next.js", "Linux", "Docker", "CI/CD"],
   },
 ];
 
@@ -55,7 +40,7 @@ export default function Skills() {
               {group.items.map((skill) => (
                 <span
                   key={skill}
-                  className="rounded-md border bg-background/40 px-2.5 py-1 text-xs font-medium text-foreground/90"
+                  className="rounded-[6px] border bg-background/40 px-2.5 py-1 text-xs font-medium text-foreground/90"
                 >
                   {skill}
                 </span>
