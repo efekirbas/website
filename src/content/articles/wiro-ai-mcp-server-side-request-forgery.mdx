@@ -24,7 +24,7 @@ keywords:
 
 During a security review of **Wiro-MCP**, the official Model Context Protocol (MCP) server for [Wiro AI](https://wiro.ai), I identified an unrestricted URL fetch vulnerability in the `upload_file` tool.
 
-The tool accepts an arbitrary URL parameter and downloads its content without validating the network scheme, protocol, or destination IP address. Because `@wiro-ai/wiro-mcp` runs locally on the user's host machine with the user's own credentials, the issue is classified as **Low Severity**.
+The tool accepts an arbitrary URL parameter and downloads its content without validating the network scheme, protocol, or destination IP address. Under the official CVE record (**CVE-2026-134553**), the vulnerability is rated **Medium Severity (CVSS 5.3)**, while the Wiro AI team assessed it as **Low Severity** given that `@wiro-ai/wiro-mcp` runs locally on the user's host machine with the user's own credentials.
 
 | Property | Details |
 |---|---|
@@ -36,7 +36,7 @@ The tool accepts an arbitrary URL parameter and downloads its content without va
 | **Vulnerable Tool** | `upload_file` — *"Upload a file from URL for use as model input"* |
 | **Vulnerability Class** | CWE-918: Server-Side Request Forgery (SSRF) / Unrestricted URL Fetch |
 | **Reported To** | Wiro AI Team |
-| **Severity** | **Low** |
+| **Severity** | **Medium (CVSS 5.3 — CVE Record)** / **Low (Vendor Assessment)** |
 | **Status** | **Patched in v1.3.1 / Disclosed** |
 
 ---
@@ -45,7 +45,7 @@ The tool accepts an arbitrary URL parameter and downloads its content without va
 
 The `@wiro-ai/wiro-mcp` package runs **locally on the user's host machine** (e.g., invoked via standard I/O in local agent environments such as Claude Desktop, Cursor, or CLI tooling) and executes under the user's existing system permissions and API key.
 
-Because the MCP server executes locally rather than as a hosted multi-tenant service, the network reach is confined to what the user's local workstation can already access. Accordingly, the issue is categorized as **Low Severity** — representing a defense-in-depth weakness where an automated model prompt could instruct the tool to make unintended internal network requests.
+The official CVE record (**CVE-2026-134553**) assigns this vulnerability **Medium Severity (CVSS 5.3)** under CWE-918. However, because the MCP server executes locally rather than as a hosted multi-tenant service, the network reach is confined to what the user's local workstation can already access; based on this deployment model, Wiro AI considers the issue **Low Severity** — viewing it as a defense-in-depth weakness where an automated model prompt could instruct the tool to make unintended internal network requests.
 
 ---
 
