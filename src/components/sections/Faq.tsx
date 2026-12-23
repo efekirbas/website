@@ -1,5 +1,5 @@
 import React from "react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { getHomeFaqItems } from "@/lib/structured-data";
 
 export default function Faq() {
@@ -11,9 +11,8 @@ export default function Faq() {
       aria-labelledby="faq-heading"
       className="flex w-full flex-col gap-4 rounded-lg border bg-card p-5 drop-shadow-2xl"
     >
-      <div className="flex items-center gap-2.5">
-        <HelpCircle className="size-5 text-muted" />
-        <h2 id="faq-heading" className="text-base font-semibold text-muted">
+      <div className="flex w-full flex-row items-center justify-between">
+        <h2 id="faq-heading" className="text-base font-normal text-muted">
           FAQ
         </h2>
       </div>
