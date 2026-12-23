@@ -16,23 +16,23 @@ export default function CveCard({ cve }: { cve: CveItem }) {
   return (
     <div className="flex flex-col justify-between rounded-lg border bg-secondary/20 p-4 transition-all duration-300 hover:border-zinc-500/40 hover:bg-secondary/40 dark:bg-primary/40 dark:hover:bg-primary/70">
       <div className="flex flex-col gap-2">
-        {/* Header: CVE ID, Severity Badge, Vendor/Product */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-bold text-black dark:text-white">
+        {/* Header: CVE ID + Severity Badge on row 1, Vendor · Product on row 2 */}
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="whitespace-nowrap font-mono text-sm font-bold text-black dark:text-white">
               {cve.id}
             </span>
-            <span className="text-xs text-muted">
-              {cve.vendor} · {cve.product}
+            <span
+              className={cn(
+                "inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide",
+                badgeClass,
+              )}
+            >
+              {cve.severity} {cve.cvss}
             </span>
           </div>
-          <span
-            className={cn(
-              "inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide",
-              badgeClass,
-            )}
-          >
-            {cve.severity} {cve.cvss}
+          <span className="text-xs text-muted">
+            {cve.vendor} · {cve.product}
           </span>
         </div>
 
