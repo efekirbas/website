@@ -36,35 +36,11 @@ export const fallbackRepositories = [
 
 export const fallbackSocials = [
   {
-    name: "Instagram",
-    url: "https://www.instagram.com/efekrbsss",
-    icon: "ri:instagram-line",
-    sys: {
-      publishedAt: "2026-01-02T00:00:00Z",
-    },
-  },
-  {
     name: "GitHub",
     url: "https://github.com/efekirbas",
     icon: "ri:github-fill",
     sys: {
-      publishedAt: "2026-01-04T00:00:00Z",
-    },
-  },
-  {
-    name: "Medium",
-    url: "https://medium.com/@efekk",
-    icon: "ri:medium-fill",
-    sys: {
-      publishedAt: "2026-01-06T00:00:00Z",
-    },
-  },
-  {
-    name: "TryHackMe",
-    url: "https://tryhackme.com/p/efek",
-    icon: "simple-icons:tryhackme",
-    sys: {
-      publishedAt: "2026-01-07T00:00:00Z",
+      publishedAt: "2026-01-01T00:00:00Z",
     },
   },
   {
@@ -72,7 +48,23 @@ export const fallbackSocials = [
     url: "https://app.hackviser.com/profile/efee",
     icon: "custom:hackviser",
     sys: {
-      publishedAt: "2026-01-08T00:00:00Z",
+      publishedAt: "2026-01-02T00:00:00Z",
+    },
+  },
+  {
+    name: "TryHackMe",
+    url: "https://tryhackme.com/p/efek",
+    icon: "simple-icons:tryhackme",
+    sys: {
+      publishedAt: "2026-01-03T00:00:00Z",
+    },
+  },
+  {
+    name: "Medium",
+    url: "https://medium.com/@efekk",
+    icon: "ri:medium-fill",
+    sys: {
+      publishedAt: "2026-01-04T00:00:00Z",
     },
   },
   {
@@ -80,7 +72,15 @@ export const fallbackSocials = [
     url: "https://dev.to/efek",
     icon: "simple-icons:devdotto",
     sys: {
-      publishedAt: "2026-01-09T00:00:00Z",
+      publishedAt: "2026-01-05T00:00:00Z",
+    },
+  },
+  {
+    name: "Instagram",
+    url: "https://www.instagram.com/efekrbsss",
+    icon: "ri:instagram-line",
+    sys: {
+      publishedAt: "2026-01-06T00:00:00Z",
     },
   },
 ];
