@@ -5,22 +5,13 @@ import { CveItem } from "@/data/cves";
 import { cn } from "@/lib/utils";
 
 const severityConfig = {
-  CRITICAL: {
-    badge: "border-red-500/40 bg-red-500/15 text-red-600 dark:border-red-500/40 dark:bg-red-500/20 dark:text-red-400",
-    dot: "bg-red-500",
-  },
-  HIGH: {
-    badge: "border-red-500/30 bg-red-500/10 text-red-500 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-400",
-    dot: "bg-red-500",
-  },
-  MEDIUM: {
-    badge: "border-yellow-500/30 bg-yellow-500/10 text-yellow-600 dark:border-yellow-500/30 dark:bg-yellow-500/15 dark:text-yellow-400",
-    dot: "bg-yellow-500",
-  },
+  CRITICAL: "bg-red-600 text-white dark:bg-red-600/90",
+  HIGH: "bg-rose-500 text-white dark:bg-rose-500/90",
+  MEDIUM: "bg-amber-600 text-white dark:bg-amber-600/90",
 };
 
 export default function CveCard({ cve }: { cve: CveItem }) {
-  const config = severityConfig[cve.severity];
+  const badgeClass = severityConfig[cve.severity];
 
   return (
     <div className="flex flex-col justify-between rounded-lg border bg-secondary/20 p-4 transition-all duration-300 hover:border-zinc-500/40 hover:bg-secondary/40 dark:bg-primary/40 dark:hover:bg-primary/70">
@@ -37,11 +28,10 @@ export default function CveCard({ cve }: { cve: CveItem }) {
           </div>
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold tracking-wide",
-              config.badge,
+              "inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide",
+              badgeClass,
             )}
           >
-            <span className={cn("size-1.5 rounded-full", config.dot)} />
             {cve.severity} {cve.cvss}
           </span>
         </div>

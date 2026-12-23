@@ -10,7 +10,7 @@ export default function Cves() {
       <div className="flex items-center gap-2.5">
         <ShieldCheck className="size-5 text-muted" />
         <h2 className="text-base font-semibold text-muted">CVEs</h2>
-        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-500 dark:text-emerald-400">
+        <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-emerald-600/90">
           {cveList.length} Published
         </span>
       </div>

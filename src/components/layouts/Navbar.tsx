@@ -44,7 +44,7 @@ export default function Navbar({ socials }: { socials: Social[] }) {
     <motion.div
       className={cn(
         !full
-          ? "top-5 max-w-xs rounded-[50px] bg-card/30 backdrop-blur-2xl lg:max-w-sm"
+          ? "top-5 max-w-xs rounded-[50px] bg-card/80 backdrop-blur-xl dark:bg-card/60 lg:max-w-sm"
           : "top-0 max-w-6xl rounded-lg bg-card",
         "sticky z-50 mx-auto mt-5 flex w-full items-center justify-between border px-5 py-2.5 drop-shadow-2xl transition-all duration-500 ease-in-out",
       )}
