@@ -16,7 +16,7 @@ export default function Head() {
             <span className="whitespace-nowrap">Finding flaws with ❤️</span>
           </span>
         </div>
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
+        <div className="flex flex-row gap-2">
           <RainbowButton>
             <Link
               href="#contact"
@@ -25,28 +25,50 @@ export default function Head() {
               <FaEnvelope /> Contact
             </Link>
           </RainbowButton>
-          <Link
-            href="#contact"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
-          >
-            <span className="relative flex size-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-            </span>
-            <span>Open to Internships · Istanbul</span>
-          </Link>
         </div>
       </div>
-      <Image
-        draggable={false}
-        src="/images/efek.jpg"
-        alt="Efe Kırbaş @efek — Vulnerability Researcher"
-        width={250}
-        height={250}
-        priority={true}
-        quality={100}
-        className="size-40 select-none rounded-full border bg-gradient-to-br to-primary object-cover drop-shadow-2xl dark:from-accent/40"
-      />
+      <div className="relative flex flex-col items-center">
+        <Link
+          href="#contact"
+          className="group mb-1 flex flex-col items-center text-foreground transition-opacity hover:opacity-80 dark:text-white"
+        >
+          <span className="-rotate-1 whitespace-nowrap font-mono text-xs tracking-tight">
+            open to cybersecurity internships
+          </span>
+          <svg
+            width="80"
+            height="30"
+            viewBox="0 0 80 30"
+            fill="none"
+            aria-hidden="true"
+            className="text-foreground/90 transition-transform duration-200 group-hover:translate-y-0.5 dark:text-white"
+          >
+            <path
+              d="M54 2 C50 12, 38 16, 32 26"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M32.1 18.5 L32 26 L38.6 22.4"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </Link>
+        <Image
+          draggable={false}
+          src="/images/efek.jpg"
+          alt="Efe Kırbaş @efek — Vulnerability Researcher"
+          width={250}
+          height={250}
+          priority={true}
+          quality={100}
+          className="size-40 select-none rounded-full border bg-gradient-to-br to-primary object-cover drop-shadow-2xl dark:from-accent/40"
+        />
+      </div>
     </div>
   );
 }
