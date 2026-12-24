@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="28" y="41" width="8" height="21.5" rx="4" fill="#F6E8CE" stroke="#C59B6D" stroke-width="1.4"/>
+  <rect x="28.8" y="42" width="6.4" height="4.5" fill="#B5835A" opacity="0.28"/>
+  <path d="M32 23 Q21.47 17.16 22.91 3.51 A21.5 21.5 0 0 1 44.33 5.39 Q31.79 10.96 32 23 Z" fill="#FFD43B"/>
+  <path d="M32 23 Q31.79 10.96 44.33 5.39 A21.5 21.5 0 0 1 53.42 24.87 Q42.32 16.8 32 23 Z" fill="#51CF66"/>
+  <path d="M32 23 Q42.32 16.8 53.42 24.87 A21.5 21.5 0 0 1 41.09 42.49 Q42.53 28.84 32 23 Z" fill="#339AF0"/>
+  <path d="M32 23 Q42.53 28.84 41.09 42.49 A21.5 21.5 0 0 1 19.67 40.61 Q32.21 35.04 32 23 Z" fill="#9775FA"/>
+  <path d="M32 23 Q32.21 35.04 19.67 40.61 A21.5 21.5 0 0 1 10.58 21.13 Q21.68 29.2 32 23 Z" fill="#FF4D6D"/>
+  <path d="M32 23 Q21.68 29.2 10.58 21.13 A21.5 21.5 0 0 1 22.91 3.51 Q21.47 17.16 32 23 Z" fill="#FF922B"/>
+  <path d="M17.4 15.8 A16.2 16.2 0 0 1 28.2 7.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.62" stroke-width="2.9" stroke-linecap="round"/>
+  <circle cx="15" cy="20.8" r="1.55" fill="#FFFFFF" fill-opacity="0.55"/>
+  <circle cx="32" cy="23" r="21.5" fill="none" stroke="#18181B" stroke-opacity="0.12" stroke-width="1"/>
+</svg>
