@@ -18,18 +18,20 @@ interface Drop {
 }
 
 const DROP_TEMPLATES: Omit<Drop, "id">[] = [
-  { left: 6, size: 34, delay: 0.0, duration: 2.0, rotateStart: -25, rotateEnd: 155, drift: 18 },
-  { left: 14, size: 42, delay: 0.14, duration: 2.3, rotateStart: 20, rotateEnd: -170, drift: -22 },
-  { left: 22, size: 30, delay: 0.28, duration: 1.85, rotateStart: -15, rotateEnd: 200, drift: 14 },
-  { left: 30, size: 44, delay: 0.06, duration: 2.2, rotateStart: 35, rotateEnd: 230, drift: -16 },
-  { left: 38, size: 36, delay: 0.34, duration: 1.95, rotateStart: -40, rotateEnd: -210, drift: 24 },
-  { left: 46, size: 40, delay: 0.18, duration: 2.15, rotateStart: 10, rotateEnd: 185, drift: -18 },
-  { left: 54, size: 32, delay: 0.04, duration: 1.9, rotateStart: -30, rotateEnd: 165, drift: 20 },
-  { left: 62, size: 46, delay: 0.24, duration: 2.35, rotateStart: 25, rotateEnd: -195, drift: -20 },
-  { left: 70, size: 36, delay: 0.1, duration: 2.05, rotateStart: -20, rotateEnd: 190, drift: 16 },
-  { left: 78, size: 42, delay: 0.38, duration: 2.1, rotateStart: 15, rotateEnd: -160, drift: -24 },
-  { left: 85, size: 34, delay: 0.2, duration: 1.9, rotateStart: -35, rotateEnd: 175, drift: 12 },
-  { left: 92, size: 38, delay: 0.3, duration: 2.25, rotateStart: 30, rotateEnd: -180, drift: -14 },
+  { left: 8, size: 34, delay: 0.12, duration: 2.05, rotateStart: -25, rotateEnd: 160, drift: 12 },
+  { left: 15, size: 40, delay: 0.56, duration: 2.2, rotateStart: 20, rotateEnd: -175, drift: 14 },
+  { left: 22, size: 32, delay: 0.02, duration: 1.95, rotateStart: -15, rotateEnd: 195, drift: -10 },
+  { left: 29, size: 42, delay: 0.42, duration: 2.15, rotateStart: 35, rotateEnd: 220, drift: 16 },
+  { left: 36, size: 36, delay: 0.78, duration: 2.0, rotateStart: -35, rotateEnd: -200, drift: -14 },
+  { left: 43, size: 38, delay: 0.24, duration: 2.1, rotateStart: 12, rotateEnd: 185, drift: 12 },
+  { left: 48, size: 34, delay: 0.64, duration: 1.9, rotateStart: -28, rotateEnd: -165, drift: -10 },
+  { left: 52, size: 42, delay: 0.08, duration: 2.2, rotateStart: 22, rotateEnd: 190, drift: 10 },
+  { left: 57, size: 36, delay: 0.48, duration: 2.05, rotateStart: -20, rotateEnd: -185, drift: -12 },
+  { left: 64, size: 40, delay: 0.84, duration: 2.1, rotateStart: 18, rotateEnd: 175, drift: 14 },
+  { left: 71, size: 34, delay: 0.3, duration: 1.95, rotateStart: -30, rotateEnd: -195, drift: -16 },
+  { left: 78, size: 42, delay: 0.7, duration: 2.15, rotateStart: 25, rotateEnd: 210, drift: 10 },
+  { left: 85, size: 36, delay: 0.18, duration: 2.05, rotateStart: -22, rotateEnd: -170, drift: -14 },
+  { left: 92, size: 34, delay: 0.52, duration: 2.0, rotateStart: 28, rotateEnd: 165, drift: -12 },
 ];
 
 function LollipopSvg({ size }: { size: number }) {
@@ -149,7 +151,7 @@ export default function AvatarEasterEgg() {
     }
     clearTimerRef.current = setTimeout(() => {
       setDrops([]);
-    }, 3000);
+    }, 3500);
   };
 
   return (
@@ -203,6 +205,7 @@ export default function AvatarEasterEgg() {
                   position: "fixed",
                   left: `${drop.left}%`,
                   top: 0,
+                  marginLeft: -drop.size / 2,
                 }}
               >
                 <LollipopSvg size={drop.size} />
