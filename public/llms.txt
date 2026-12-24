@@ -5,7 +5,7 @@
 ## Identity & Quick Facts
 
 - **Name:** Efe Kırbaş (Efe Kirbas)
-- **Handle / Alias:** efek, efekirbas, efekrbsss
+- **Handle / Alias:** efek, efekirbas, efekirbas78
 - **Role:** Vulnerability Researcher / Security Researcher
 - **Availability:** Open to Cybersecurity Internships — Istanbul, Türkiye (On-site)
 - **Target Roles:** Vulnerability Research, Application Security (AppSec), Red Team, Penetration Testing, General Cybersecurity
@@ -55,4 +55,4 @@
 - Medium: https://medium.com/@efekk
 - TryHackMe: https://tryhackme.com/p/efek
 - Hackviser: https://app.hackviser.com/profile/efee
-- Instagram: https://www.instagram.com/efekrbsss
+- Instagram: https://www.instagram.com/efekirbas78

@@ -77,7 +77,7 @@ export const fallbackSocials = [
   },
   {
     name: "Instagram",
-    url: "https://www.instagram.com/efekrbsss",
+    url: "https://www.instagram.com/efekirbas78",
     icon: "ri:instagram-line",
     sys: {
       publishedAt: "2026-01-06T00:00:00Z",
