@@ -72,7 +72,7 @@ Languages: Turkish (tr), English (en)
 
 - **Internship Availability:** Open to on-site Cybersecurity Internships in Istanbul, Türkiye — targeting Vulnerability Research, Application Security (AppSec), Red Team, Penetration Testing, and general cybersecurity roles.
 - **Staj Durumu (TR):** İstanbul'da tam zamanlı ofisten (on-site) Siber Güvenlik Stajı aramaktadır — Zafiyet Araştırması (Vulnerability Research), Uygulama Güvenliği (AppSec), Red Team, Sızma Testi ve genel siber güvenlik alanlarında.
-- **Security Focus:** Vulnerability Research, AppSec, Red Team, Penetration Testing, Source Code Review, Network Security, Wazuh & Open-Source SOC, Cloud IAM, MCP & AI Security, CTF
+- **Security Focus:** Vulnerability Research, AppSec, Red Team, Reverse Engineering, Ghidra, JADX, Burp Suite, Penetration Testing, Source Code Review, Network Security, Wazuh & Open-Source SOC, Cloud IAM, MCP & AI Security, CTF
 - **Engineering & Ops:** Python, TypeScript, JavaScript, Next.js, React, Node.js, Linux, Docker, Git, CI/CD
 - **Certified Associate Penetration Tester (CAPT)** — Issued by Hackviser (`HV-CAPT-5HQG3C24`, https://hackviser.com/verify?id=HV-CAPT-5HQG3C24)
 - **IT Field Support Intern** — Medipol Sağlık Grubu (Sep 2024 – Jun 2025, https://www.medipol.com.tr)

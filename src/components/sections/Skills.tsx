@@ -7,9 +7,12 @@ const skillGroups = [
       "Vulnerability Research",
       "AppSec",
       "Red Team",
+      "Reverse Engineering",
+      "Ghidra",
+      "JADX",
       "Pentesting",
+      "Burp Suite",
       "Wazuh & SOC",
-      "Cloud & AI",
     ],
   },
   {
@@ -22,6 +25,7 @@ const skillGroups = [
       "Linux",
       "Docker",
       "CI/CD",
+      "Cloud & AI",
     ],
   },
 ];
