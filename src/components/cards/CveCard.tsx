@@ -5,7 +5,7 @@ import { CveItem } from "@/data/cves";
 import { cn } from "@/lib/utils";
 
 const severityConfig = {
-  CRITICAL: "bg-red-600 text-white dark:bg-red-600/90",
+  CRITICAL: "bg-rose-500 text-white dark:bg-rose-500/90",
   HIGH: "bg-rose-500 text-white dark:bg-rose-500/90",
   MEDIUM: "bg-amber-600 text-white dark:bg-amber-600/90",
 };
