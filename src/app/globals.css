@@ -56,6 +56,30 @@
       --color-4: 152 0% 52%;
       --color-5: 152 0% 52%;
     }
+    html[data-cve-orange="true"] {
+      --background: 36 100% 97%;
+      --card: 36 100% 99%;
+      --popover: 36 100% 99%;
+      --secondary: 34 85% 93%;
+      --accent: 34 90% 91%;
+      --muted: 24 38% 36%;
+      --border: 28 90% 56%;
+      --input: 28 85% 54%;
+      --ring: 28 95% 48%;
+    }
+    html.dark[data-cve-orange="true"] {
+      --background: 24 38% 7%;
+      --card: 24 34% 10%;
+      --popover: 24 34% 10%;
+      --primary: 24 38% 13%;
+      --secondary: 24 32% 11%;
+      --accent: 28 52% 18%;
+      --muted: 32 45% 72%;
+      --muted-foreground: 28 32% 52%;
+      --border: 30 85% 46%;
+      --input: 30 78% 42%;
+      --ring: 32 95% 55%;
+    }
 }
 
 @layer base {
@@ -63,7 +87,22 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans transition-colors duration-300;
+  }
+  html[data-cve-orange="true"] body {
+    background-image: radial-gradient(
+      ellipse 80% 45% at 50% 0%,
+      hsla(30, 95%, 54%, 0.14),
+      transparent 70%
+    );
+    background-attachment: fixed;
+  }
+  html.dark[data-cve-orange="true"] body {
+    background-image: radial-gradient(
+      ellipse 80% 45% at 50% 0%,
+      hsla(32, 95%, 52%, 0.17),
+      transparent 70%
+    );
   }
 }
 
