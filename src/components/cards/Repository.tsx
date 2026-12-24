@@ -23,20 +23,20 @@ export default function Repository({
       href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex min-h-[4rem] w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-3 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5"
+      className="flex min-h-[4rem] w-full cursor-pointer items-center justify-between rounded-lg border px-3.5 py-3 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-sm font-semibold text-black dark:text-white">
+          <span className="min-w-0 truncate text-[13px] font-semibold text-black dark:text-white sm:text-sm">
             {repo.name}
           </span>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <div className="flex items-center gap-1 rounded-[6px] border border-zinc-600/40 bg-accent px-2 py-0.5 text-[11px] text-muted sm:text-[12px]">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <div className="flex items-center gap-1 rounded-[6px] border border-zinc-600/40 bg-accent px-1.5 py-0.5 text-[11px] text-muted sm:px-2 sm:text-[12px]">
               <FaStar className="-mt-0.5 size-3" />
               <span>{repo.stargazers_count}</span>
             </div>
             {repo.forks > 0 && (
-              <div className="flex items-center gap-1 rounded-[6px] border border-zinc-600/40 bg-accent px-2 py-0.5 text-[11px] text-muted sm:text-[12px]">
+              <div className="flex items-center gap-1 rounded-[6px] border border-zinc-600/40 bg-accent px-1.5 py-0.5 text-[11px] text-muted sm:px-2 sm:text-[12px]">
                 <FaCodeFork className="size-3" />
                 <span>{repo.forks}</span>
               </div>

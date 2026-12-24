@@ -100,7 +100,7 @@ export default async function Repositories({
     <div
       className={cn(
         "flex w-full flex-col gap-3 drop-shadow-2xl",
-        !fullPage && "col-span-1 rounded-lg border bg-card p-5",
+        !fullPage && "col-span-1 rounded-lg border bg-card px-3.5 py-4 sm:p-5",
       )}
     >
       {!fullPage && (
