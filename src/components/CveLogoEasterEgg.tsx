@@ -41,6 +41,7 @@ export default function CveLogoEasterEgg() {
       delete document.documentElement.dataset.cveOrange;
       toast("Back to stealth mode.", {
         id: "cve-orange-mode",
+        description: "Default theme restored.",
         duration: 2500,
       });
     }
