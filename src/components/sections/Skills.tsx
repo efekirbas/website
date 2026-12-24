@@ -8,13 +8,21 @@ const skillGroups = [
       "AppSec",
       "Red Team",
       "Pentesting",
-      "Cloud & AI Security",
       "Wazuh & SOC",
+      "Cloud & AI",
     ],
   },
   {
     label: "Stack",
-    items: ["Python", "TypeScript", "Next.js", "Linux", "Docker", "CI/CD"],
+    items: [
+      "Python",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Linux",
+      "Docker",
+      "CI/CD",
+    ],
   },
 ];
 
