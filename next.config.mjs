@@ -62,6 +62,10 @@ const securityHeaders = [
         key: 'Content-Security-Policy',
         value: contentSecurityPolicy,
     },
+    {
+        key: 'X-Flag',
+        value: 'efek{n1c3_r3c0n_ch3ck_my_cv3s}',
+    },
 ];
 
 const apiSecurityHeaders = [

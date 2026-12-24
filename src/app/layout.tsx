@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import ScrollToTop from "@/components/ScrollToTop";
 import LenisScrollProvider from "@/components/LenisProvider";
+import ConsoleEasterEgg from "@/components/ConsoleEasterEgg";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://efek.me"),
@@ -123,6 +124,7 @@ export default async function RootLayout({
           </ThemeProvider>
         </LenisScrollProvider>
         <ScrollToTop />
+        <ConsoleEasterEgg />
 
         <SpeedInsights />
         <Analytics />
