@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Home, Menu } from "lucide-react";
+import { Home, Menu, Terminal } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   CommandDialog,
@@ -25,6 +26,7 @@ import { GrArticle } from "react-icons/gr";
 import { usePathname, useRouter } from "next/navigation";
 import { Social } from "@/components/layouts/Navbar";
 import { useLenis } from "lenis/react";
+import { toggleCveOrangeMode } from "@/components/CveLogoEasterEgg";
 
 export function CommandMenu({
   full,
@@ -37,8 +39,16 @@ export function CommandMenu({
   const pathname = usePathname();
   const lenis = useLenis();
   const [open, setOpen] = React.useState<boolean>(false);
+  const [search, setSearch] = React.useState<string>("");
   const openedViaKeyboardRef = React.useRef<boolean>(false);
   const pendingScrollTopRef = React.useRef<boolean>(false);
+
+  const handleOpenChange = React.useCallback((nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      setSearch("");
+    }
+  }, []);
 
   React.useEffect(() => {
     if (!open && pendingScrollTopRef.current) {
@@ -59,7 +69,10 @@ export function CommandMenu({
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         openedViaKeyboardRef.current = true;
-        setOpen((open) => !open);
+        setOpen((prev) => {
+          if (prev) setSearch("");
+          return !prev;
+        });
       }
     };
 
@@ -68,7 +81,7 @@ export function CommandMenu({
   }, []);
 
   function handleRedirect(href: string, external?: boolean) {
-    setOpen(false);
+    handleOpenChange(false);
     if (!external) {
       pendingScrollTopRef.current = true;
       if (pathname !== href) {
@@ -79,6 +92,60 @@ export function CommandMenu({
       if (safeUrl === "#") return;
       const newWindow = window.open(safeUrl, "_blank", "noopener,noreferrer");
       if (newWindow) newWindow.opener = null;
+    }
+  }
+
+  function runTerminalCommand(cmd: "whoami" | "sudo" | "flag" | "orange" | "coffee") {
+    handleOpenChange(false);
+
+    if (cmd === "whoami") {
+      toast("uid=1337(efek) gid=1337(researchers)", {
+        id: "terminal-cmd",
+        description:
+          "Vulnerability Researcher · Open to on-site cybersecurity internships in Istanbul.",
+        duration: 4000,
+      });
+      return;
+    }
+
+    if (cmd === "sudo") {
+      toast("Permission denied", {
+        id: "terminal-cmd",
+        description:
+          "efek is not in the sudoers file. This incident will be reported.",
+        duration: 3500,
+      });
+      return;
+    }
+
+    if (cmd === "flag") {
+      const flag = "efek{n1c3_r3c0n_ch3ck_my_cv3s}";
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        void navigator.clipboard.writeText(flag).catch(() => {});
+      }
+      toast(flag, {
+        id: "terminal-cmd",
+        description: "Flag copied. Also try curl -I https://efek.me",
+        duration: 4000,
+      });
+      return;
+    }
+
+    if (cmd === "orange") {
+      toggleCveOrangeMode();
+      return;
+    }
+
+    if (cmd === "coffee") {
+      void fetch("/coffee", {
+        headers: { Accept: "application/json" },
+      }).catch(() => {});
+      toast("HTTP 418 · I'm a teapot", {
+        id: "terminal-cmd",
+        description:
+          "Refusing to brew coffee (RFC 2324). Open /coffee or run curl -i efek.me/coffee.",
+        duration: 4000,
+      });
     }
   }
 
@@ -106,6 +173,8 @@ export function CommandMenu({
     return "Home";
   }, [pathname]);
 
+  const showSecretCommands = search.trim().length >= 2;
+
   return (
     <>
       <HoverCard openDelay={250} closeDelay={250}>
@@ -113,7 +182,7 @@ export function CommandMenu({
           <Button
             onClick={() => {
               openedViaKeyboardRef.current = false;
-              setOpen(true);
+              handleOpenChange(true);
             }}
             className={cn(
               "text-muted transition-colors duration-300 dark:hover:text-white",
@@ -132,7 +201,7 @@ export function CommandMenu({
       </HoverCard>
       <CommandDialog
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={handleOpenChange}
         defaultValue={activePage}
         onOpenAutoFocus={(e) => {
           const isMobileOrTouch =
@@ -149,7 +218,11 @@ export function CommandMenu({
           }
         }}
       >
-        <CommandInput placeholder="Type a command or search..." />
+        <CommandInput
+          value={search}
+          onValueChange={setSearch}
+          placeholder="Type a command or search..."
+        />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup>
@@ -189,6 +262,50 @@ export function CommandMenu({
                 </CommandItem>
               ))}
           </CommandGroup>
+          {showSecretCommands && (
+            <CommandGroup heading="Terminal">
+              <CommandItem
+                value="whoami"
+                keywords={["id", "efek", "user"]}
+                onSelect={() => runTerminalCommand("whoami")}
+              >
+                <Terminal className="mr-2 h-4 w-4" />
+                <span className="font-mono">whoami</span>
+              </CommandItem>
+              <CommandItem
+                value="sudo"
+                keywords={["sudo su", "root", "admin"]}
+                onSelect={() => runTerminalCommand("sudo")}
+              >
+                <Terminal className="mr-2 h-4 w-4" />
+                <span className="font-mono">sudo su</span>
+              </CommandItem>
+              <CommandItem
+                value="cat flag"
+                keywords={["flag", "ctf", "secret"]}
+                onSelect={() => runTerminalCommand("flag")}
+              >
+                <Terminal className="mr-2 h-4 w-4" />
+                <span className="font-mono">cat flag.txt</span>
+              </CommandItem>
+              <CommandItem
+                value="orange"
+                keywords={["cve", "cvss", "theme"]}
+                onSelect={() => runTerminalCommand("orange")}
+              >
+                <Terminal className="mr-2 h-4 w-4" />
+                <span className="font-mono">toggle --cve-orange</span>
+              </CommandItem>
+              <CommandItem
+                value="coffee"
+                keywords={["teapot", "418", "brew"]}
+                onSelect={() => runTerminalCommand("coffee")}
+              >
+                <Terminal className="mr-2 h-4 w-4" />
+                <span className="font-mono">brew coffee</span>
+              </CommandItem>
+            </CommandGroup>
+          )}
         </CommandList>
       </CommandDialog>
     </>

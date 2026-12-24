@@ -1,9 +1,9 @@
 import React from "react";
 import { FaEnvelope } from "react-icons/fa6";
-import Image from "next/image";
 import Link from "next/link";
 import { RainbowButton } from "@/components/ui/rainbow-button";
 import HeartEasterEgg from "@/components/HeartEasterEgg";
+import AvatarEasterEgg from "@/components/AvatarEasterEgg";
 
 export default function Head() {
   return (
@@ -60,16 +60,7 @@ export default function Head() {
             />
           </svg>
         </Link>
-        <Image
-          draggable={false}
-          src="/images/efek.jpg"
-          alt="Efe Kırbaş @efek — Vulnerability Researcher"
-          width={250}
-          height={250}
-          priority={true}
-          quality={100}
-          className="size-40 select-none rounded-full border bg-gradient-to-br to-primary object-cover drop-shadow-2xl dark:from-accent/40"
-        />
+        <AvatarEasterEgg />
       </div>
     </div>
   );

@@ -20,6 +20,28 @@ function getServerSnapshot() {
   return false;
 }
 
+export function toggleCveOrangeMode() {
+  const next = document.documentElement.dataset.cveOrange !== "true";
+
+  if (next) {
+    document.documentElement.dataset.cveOrange = "true";
+    toast("CVE-2026-EFEK · CVSS 10.0", {
+      id: "cve-orange-mode",
+      description: "Orange mode unlocked. Click the CVE logo again to revert.",
+      duration: 3500,
+    });
+  } else {
+    delete document.documentElement.dataset.cveOrange;
+    toast("Back to stealth mode.", {
+      id: "cve-orange-mode",
+      description: "Default theme restored.",
+      duration: 2500,
+    });
+  }
+
+  window.dispatchEvent(new Event(ORANGE_EVENT));
+}
+
 export default function CveLogoEasterEgg() {
   const orangeMode = useSyncExternalStore(
     subscribe,
@@ -27,32 +49,10 @@ export default function CveLogoEasterEgg() {
     getServerSnapshot,
   );
 
-  const toggleOrangeMode = () => {
-    const next = !orangeMode;
-
-    if (next) {
-      document.documentElement.dataset.cveOrange = "true";
-      toast("CVE-2026-EFEK · CVSS 10.0", {
-        id: "cve-orange-mode",
-        description: "Orange mode unlocked. Click the CVE logo again to revert.",
-        duration: 3500,
-      });
-    } else {
-      delete document.documentElement.dataset.cveOrange;
-      toast("Back to stealth mode.", {
-        id: "cve-orange-mode",
-        description: "Default theme restored.",
-        duration: 2500,
-      });
-    }
-
-    window.dispatchEvent(new Event(ORANGE_EVENT));
-  };
-
   return (
     <button
       type="button"
-      onClick={toggleOrangeMode}
+      onClick={toggleCveOrangeMode}
       aria-pressed={orangeMode}
       aria-label="CVEs"
       title="CVE®"
