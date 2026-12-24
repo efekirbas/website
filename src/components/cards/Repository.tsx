@@ -31,18 +31,18 @@ export default function Repository({
             {repo.name}
           </span>
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="flex items-center gap-1 rounded-[6px] border border-zinc-600/40 bg-accent px-1.5 py-0.5 text-[11px] text-muted sm:px-2 sm:text-[12px]">
+            <div className="flex items-center gap-1 rounded-[6px] border border-border bg-accent px-1.5 py-0.5 text-[11px] text-muted sm:px-2 sm:text-[12px]">
               <FaStar className="-mt-0.5 size-3" />
               <span>{repo.stargazers_count}</span>
             </div>
             {repo.forks > 0 && (
-              <div className="flex items-center gap-1 rounded-[6px] border border-zinc-600/40 bg-accent px-1.5 py-0.5 text-[11px] text-muted sm:px-2 sm:text-[12px]">
+              <div className="flex items-center gap-1 rounded-[6px] border border-border bg-accent px-1.5 py-0.5 text-[11px] text-muted sm:px-2 sm:text-[12px]">
                 <FaCodeFork className="size-3" />
                 <span>{repo.forks}</span>
               </div>
             )}
             {repo.archived && (
-              <span className="hidden items-center gap-1 rounded-[6px] border border-zinc-600/40 bg-accent px-2 py-0.5 text-[11px] text-muted sm:flex">
+              <span className="hidden items-center gap-1 rounded-[6px] border border-border bg-accent px-2 py-0.5 text-[11px] text-muted sm:flex">
                 <FaFileArchive className="size-3" />
                 ARCHIVED
               </span>

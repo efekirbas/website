@@ -48,7 +48,7 @@ export default function CveCard({ cve }: { cve: CveItem }) {
       </div>
 
       {/* Footer: CWE Tag & Action Links */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/50 pt-3 dark:border-zinc-800/60">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
         <div className="flex items-center gap-2 text-[11px] text-muted">
           <span className="rounded bg-accent px-1.5 py-0.5 font-mono">
             {cve.cwe}

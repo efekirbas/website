@@ -57,7 +57,7 @@ export default function NotFoundCard() {
 
   return (
     <div className="flex w-full flex-col items-center justify-center gap-3 rounded-lg border bg-card px-5 py-14 text-center drop-shadow-2xl">
-      <span className="rounded-[6px] border border-zinc-600/40 bg-accent px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted">
+      <span className="rounded-[6px] border border-border bg-accent px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted">
         HTTP 404
       </span>
       <h1 className="font-mono text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
