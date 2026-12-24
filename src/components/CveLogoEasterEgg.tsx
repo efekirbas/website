@@ -35,11 +35,13 @@ export default function CveLogoEasterEgg() {
       toast("CVE-2026-EFEK · CVSS 10.0", {
         id: "cve-orange-mode",
         description: "Orange mode unlocked. Click the CVE logo again to revert.",
+        duration: 3500,
       });
     } else {
       delete document.documentElement.dataset.cveOrange;
       toast("Back to stealth mode.", {
         id: "cve-orange-mode",
+        duration: 2500,
       });
     }
 
