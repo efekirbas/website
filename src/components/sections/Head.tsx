@@ -1,9 +1,9 @@
 import React from "react";
-import { Button } from "@/components/ui/button";
 import { FaEnvelope } from "react-icons/fa6";
 import Image from "next/image";
 import Link from "next/link";
 import { RainbowButton } from "@/components/ui/rainbow-button";
+import HeartEasterEgg from "@/components/HeartEasterEgg";
 
 export default function Head() {
   return (
@@ -13,7 +13,9 @@ export default function Head() {
           <h1 className="text-3xl font-semibold">I&apos;m Efe Kırbaş</h1>
           <span className="text-muted xl:text-xl">
             Vulnerability Researcher from Türkiye. <br className="sm:hidden" />
-            <span className="whitespace-nowrap">Finding flaws with ❤️</span>
+            <span className="whitespace-nowrap">
+              Finding flaws with <HeartEasterEgg />
+            </span>
           </span>
         </div>
         <div className="flex flex-row gap-2">
