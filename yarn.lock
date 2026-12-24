@@ -291,10 +291,10 @@
   resolved "https://registry.npmjs.org/@humanwhocodes/retry/-/retry-0.4.3.tgz"
   integrity sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==
 
-"@iconify/react@^5.0.1":
-  version "5.0.1"
-  resolved "https://registry.npmjs.org/@iconify/react/-/react-5.0.1.tgz"
-  integrity sha512-octpAJRtHZLLS1o6fmz2Ek2Rfwx75kVg48MZyGTqL3QqoxRddEsuLqOt6ADDhRosmlrYnIrVL+7obo1bz2ikNw==
+"@iconify/react@^6.0.5":
+  version "6.0.5"
+  resolved "https://registry.yarnpkg.com/@iconify/react/-/react-6.0.5.tgz#2a28bfffca838e5b79c9707422632725dcdcb5f6"
+  integrity sha512-0NVoAnrV5d+yx0uDZysI7cJp8/7WItJOz0TUZknKosgNNVsGF+WLChhWrosxyCKWa8LfWrq7eXJZSUT95LKKMA==
   dependencies:
     "@iconify/types" "^2.0.0"
 
