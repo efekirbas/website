@@ -147,19 +147,21 @@ function createLabelSprite(
   text: string,
   options: {
     isDark: boolean;
-    accentColor?: string;
+    textColor?: string;
     fontSize?: number;
+    fontWeight?: number;
     scaleMultiplier?: number;
   },
 ): { sprite: THREE.Sprite; texture: THREE.CanvasTexture } {
   const dpr = 2;
   const fontSize = options.fontSize ?? 20;
-  const padX = 14;
+  const fontWeight = options.fontWeight ?? 600;
+  const padX = 10;
   const padY = 8;
 
   const measureCanvas = document.createElement("canvas");
   const measureCtx = measureCanvas.getContext("2d");
-  const font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+  const font = `${fontWeight} ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
   let textWidth = text.length * fontSize * 0.62;
   if (measureCtx) {
     measureCtx.font = font;
@@ -176,23 +178,17 @@ function createLabelSprite(
 
   if (ctx) {
     ctx.scale(dpr, dpr);
-    const radius = 8;
-    ctx.beginPath();
-    ctx.roundRect(0.5, 0.5, width - 1, height - 1, radius);
-    ctx.fillStyle = options.isDark
-      ? "rgba(14, 14, 17, 0.82)"
-      : "rgba(255, 255, 255, 0.9)";
-    ctx.fill();
-    ctx.lineWidth = 1.25;
-    ctx.strokeStyle =
-      options.accentColor ??
-      (options.isDark ? "rgba(255,255,255,0.16)" : "rgba(24,24,27,0.16)");
-    ctx.stroke();
-
     ctx.font = font;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = options.isDark ? "#f4f4f5" : "#18181b";
+    ctx.shadowColor = options.isDark
+      ? "rgba(0, 0, 0, 0.9)"
+      : "rgba(255, 255, 255, 0.95)";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 1;
+    ctx.fillStyle =
+      options.textColor ?? (options.isDark ? "#f4f4f5" : "#18181b");
     ctx.fillText(text, width / 2, height / 2 + 0.5);
   }
 
@@ -403,7 +399,7 @@ export default function CveGraphCanvas({
 
     // Shared geometries
     const hitSphereGeo = track(new THREE.SphereGeometry(1, 12, 12));
-    const hubCageGeo = track(new THREE.IcosahedronGeometry(0.76, 1));
+    const hubHaloRingGeo = track(new THREE.TorusGeometry(0.68, 0.009, 10, 64));
     const vendorCoreGeo = track(new THREE.SphereGeometry(0.15, 20, 20));
     const vendorShellGeo = track(new THREE.OctahedronGeometry(0.28, 0));
     const cveSphereGeo = track(new THREE.SphereGeometry(1, 28, 28));
@@ -416,7 +412,7 @@ export default function CveGraphCanvas({
       }),
     );
 
-    // Center hub (@efek — Circular Profile Avatar inside rotating geodesic wireframe cage)
+    // Center hub (@efek — Clean circular profile avatar with subtle outer orbital ring)
     const hubVisualGroup = new THREE.Group();
     graphGroup.add(hubVisualGroup);
 
@@ -426,7 +422,7 @@ export default function CveGraphCanvas({
         ? "rgba(249, 115, 22, 0.85)"
         : isDark
           ? "rgba(255, 255, 255, 0.35)"
-          : "rgba(24, 24, 27, 0.35)",
+          : "rgba(24, 24, 27, 0.3)",
     );
     track(avatarAsset.texture);
 
@@ -439,47 +435,44 @@ export default function CveGraphCanvas({
       }),
     );
     const avatarSprite = new THREE.Sprite(avatarMat);
-    avatarSprite.scale.set(0.96, 0.96, 1);
+    avatarSprite.scale.set(1.04, 1.04, 1);
     hubVisualGroup.add(avatarSprite);
 
-    const hubCageMat = track(
+    const hubRingMat = track(
       new THREE.MeshBasicMaterial({
         color: accentHex,
-        wireframe: true,
         transparent: true,
-        opacity: isDark ? 0.28 : 0.34,
+        opacity: isDark ? 0.35 : 0.4,
       }),
     );
-    const hubCage = new THREE.Mesh(hubCageGeo, hubCageMat);
-    hubVisualGroup.add(hubCage);
+    const hubHaloRing = new THREE.Mesh(hubHaloRingGeo, hubRingMat);
+    hubHaloRing.rotation.x = Math.PI / 2.25;
+    hubVisualGroup.add(hubHaloRing);
 
     const hubGlowMat = track(
       new THREE.SpriteMaterial({
         map: glowTexture,
         color: accentHex,
         transparent: true,
-        opacity: isDark ? 0.28 : 0.16,
+        opacity: isDark ? 0.24 : 0.14,
         blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
         depthWrite: false,
       }),
     );
     const hubGlow = new THREE.Sprite(hubGlowMat);
-    hubGlow.scale.set(2.1, 2.1, 1);
+    hubGlow.scale.set(2.0, 2.0, 1);
     hubVisualGroup.add(hubGlow);
 
     const hubLabel = createLabelSprite("@efek", {
       isDark,
-      accentColor: isOrange
-        ? "rgba(249,115,22,0.55)"
-        : isDark
-          ? "rgba(255,255,255,0.28)"
-          : "rgba(24,24,27,0.28)",
-      fontSize: 20,
-      scaleMultiplier: 0.0076,
+      textColor: isDark ? "#ffffff" : "#18181b",
+      fontSize: 21,
+      fontWeight: 700,
+      scaleMultiplier: 0.0074,
     });
     track(hubLabel.texture);
     track(hubLabel.sprite.material);
-    hubLabel.sprite.position.set(0, 0.96, 0);
+    hubLabel.sprite.position.set(0, 0.84, 0);
     graphGroup.add(hubLabel.sprite);
 
     const hubHit = new THREE.Mesh(hitSphereGeo, hitMat);
@@ -553,7 +546,7 @@ export default function CveGraphCanvas({
           color: vendorShellHex,
           wireframe: true,
           transparent: true,
-          opacity: isDark ? 0.58 : 0.65,
+          opacity: isDark ? 0.42 : 0.5,
         }),
       );
       const vendorShell = new THREE.Mesh(vendorShellGeo, vendorShellMat);
@@ -578,14 +571,16 @@ export default function CveGraphCanvas({
 
       const vendorLabel = createLabelSprite(vendorName, {
         isDark,
+        textColor: isDark ? "#f4f4f5" : "#18181b",
         fontSize: 19,
-        scaleMultiplier: 0.0068,
+        fontWeight: 600,
+        scaleMultiplier: 0.0066,
       });
       track(vendorLabel.texture);
       track(vendorLabel.sprite.material);
       vendorLabel.sprite.position.set(
         vendorPos.x,
-        vendorPos.y + 0.46,
+        vendorPos.y + 0.44,
         vendorPos.z,
       );
       graphGroup.add(vendorLabel.sprite);
@@ -731,20 +726,16 @@ export default function CveGraphCanvas({
 
         const cveLabel = createLabelSprite(cve.id, {
           isDark,
-          accentColor:
-            cve.severity === "CRITICAL"
-              ? "rgba(244,63,94,0.65)"
-              : cve.severity === "HIGH"
-                ? "rgba(251,113,133,0.45)"
-                : "rgba(245,158,11,0.45)",
+          textColor: isDark ? "#d4d4d8" : "#27272a",
           fontSize: 17,
-          scaleMultiplier: 0.0063,
+          fontWeight: 500,
+          scaleMultiplier: 0.006,
         });
         track(cveLabel.texture);
         track(cveLabel.sprite.material);
         cveLabel.sprite.position.set(
           cvePos.x,
-          cvePos.y + nodeRadius + 0.3,
+          cvePos.y + nodeRadius + 0.26,
           cvePos.z,
         );
         graphGroup.add(cveLabel.sprite);
@@ -1105,8 +1096,7 @@ export default function CveGraphCanvas({
       camera.lookAt(0, 0, 0);
 
       if (!prefersReducedMotion) {
-        hubCage.rotation.y = elapsed * 0.2;
-        hubCage.rotation.x = elapsed * 0.12;
+        hubHaloRing.rotation.z = elapsed * 0.25;
         stars.rotation.y = elapsed * 0.015;
         for (let i = 0; i < spinningVendorShells.length; i++) {
           spinningVendorShells[i].rotation.y = elapsed * (0.35 + i * 0.06);
