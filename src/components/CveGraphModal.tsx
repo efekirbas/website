@@ -16,9 +16,17 @@ import { cn } from "@/lib/utils";
 import type { GraphHoverInfo } from "@/components/CveGraphCanvas";
 
 const OPEN_CVE_GRAPH_EVENT = "open-cve-graph";
+export const CVE_GRAPH_HASH = "#cve-graph";
 
 export function openCveGraph() {
   if (typeof window !== "undefined") {
+    if (window.location.hash !== CVE_GRAPH_HASH) {
+      window.history.pushState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}${CVE_GRAPH_HASH}`,
+      );
+    }
     window.dispatchEvent(new Event(OPEN_CVE_GRAPH_EVENT));
   }
 }
@@ -71,8 +79,29 @@ export default function CveGraphModal() {
 
   useEffect(() => {
     const handleOpen = () => setOpen(true);
+    const syncFromHash = () => {
+      const shouldOpen = window.location.hash === CVE_GRAPH_HASH;
+      setOpen(shouldOpen);
+      if (!shouldOpen) {
+        setSelectedCve(null);
+        setHoverInfo(null);
+      }
+    };
+
+    let rafId = 0;
+    if (window.location.hash === CVE_GRAPH_HASH) {
+      rafId = window.requestAnimationFrame(() => setOpen(true));
+    }
+
     window.addEventListener(OPEN_CVE_GRAPH_EVENT, handleOpen);
-    return () => window.removeEventListener(OPEN_CVE_GRAPH_EVENT, handleOpen);
+    window.addEventListener("hashchange", syncFromHash);
+    window.addEventListener("popstate", syncFromHash);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener(OPEN_CVE_GRAPH_EVENT, handleOpen);
+      window.removeEventListener("hashchange", syncFromHash);
+      window.removeEventListener("popstate", syncFromHash);
+    };
   }, []);
 
   const handleOpenChange = useCallback((nextOpen: boolean) => {
@@ -80,6 +109,16 @@ export default function CveGraphModal() {
     if (!nextOpen) {
       setSelectedCve(null);
       setHoverInfo(null);
+      if (
+        typeof window !== "undefined" &&
+        window.location.hash === CVE_GRAPH_HASH
+      ) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}`,
+        );
+      }
     }
   }, []);
 
@@ -221,7 +260,11 @@ export default function CveGraphModal() {
                   {selectedCve.writeupUrl && (
                     <Link
                       href={selectedCve.writeupUrl}
-                      onClick={() => handleOpenChange(false)}
+                      onClick={() => {
+                        setOpen(false);
+                        setSelectedCve(null);
+                        setHoverInfo(null);
+                      }}
                       className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors duration-200 hover:text-foreground"
                     >
                       <FileText className="size-3.5" />
