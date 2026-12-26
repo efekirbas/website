@@ -38,9 +38,9 @@ function createGlowTexture(): THREE.CanvasTexture {
       size / 2,
       size / 2,
     );
-    grad.addColorStop(0, "rgba(255,255,255,0.95)");
-    grad.addColorStop(0.25, "rgba(255,255,255,0.45)");
-    grad.addColorStop(0.6, "rgba(255,255,255,0.1)");
+    grad.addColorStop(0, "rgba(255,255,255,0.92)");
+    grad.addColorStop(0.24, "rgba(255,255,255,0.4)");
+    grad.addColorStop(0.58, "rgba(255,255,255,0.08)");
     grad.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -48,6 +48,99 @@ function createGlowTexture(): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;
   return texture;
+}
+
+function createCircularAvatarTexture(
+  imageUrl: string,
+  ringStroke: string,
+): { texture: THREE.CanvasTexture; cancel: () => void } {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  const drawPlaceholder = () => {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, size, size);
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2 - 8, 0, Math.PI * 2);
+    ctx.fillStyle = "#18181b";
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = ringStroke;
+    ctx.stroke();
+  };
+
+  drawPlaceholder();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+
+  let cancelled = false;
+  const img = new window.Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    if (cancelled || !ctx) return;
+    ctx.clearRect(0, 0, size, size);
+
+    const pad = 8;
+    const radius = size / 2 - pad;
+
+    // Circular clip with cover crop
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, radius, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+
+    const imgAspect = img.width / Math.max(img.height, 1);
+    const drawSize = radius * 2;
+    let sx = 0;
+    let sy = 0;
+    let sWidth = img.width;
+    let sHeight = img.height;
+
+    if (imgAspect > 1) {
+      sWidth = img.height;
+      sx = (img.width - sWidth) / 2;
+    } else if (imgAspect < 1) {
+      sHeight = img.width;
+      sy = (img.height - sHeight) / 2;
+    }
+
+    ctx.drawImage(
+      img,
+      sx,
+      sy,
+      sWidth,
+      sHeight,
+      pad,
+      pad,
+      drawSize,
+      drawSize,
+    );
+    ctx.restore();
+
+    // Subtle crisp outer ring
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, radius, 0, Math.PI * 2);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = ringStroke;
+    ctx.stroke();
+
+    texture.needsUpdate = true;
+  };
+  img.src = imageUrl;
+
+  return {
+    texture,
+    cancel: () => {
+      cancelled = true;
+    },
+  };
 }
 
 function createLabelSprite(
@@ -60,9 +153,9 @@ function createLabelSprite(
   },
 ): { sprite: THREE.Sprite; texture: THREE.CanvasTexture } {
   const dpr = 2;
-  const fontSize = options.fontSize ?? 22;
-  const padX = 16;
-  const padY = 9;
+  const fontSize = options.fontSize ?? 20;
+  const padX = 14;
+  const padY = 8;
 
   const measureCanvas = document.createElement("canvas");
   const measureCtx = measureCanvas.getContext("2d");
@@ -87,8 +180,8 @@ function createLabelSprite(
     ctx.beginPath();
     ctx.roundRect(0.5, 0.5, width - 1, height - 1, radius);
     ctx.fillStyle = options.isDark
-      ? "rgba(15, 15, 18, 0.78)"
-      : "rgba(255, 255, 255, 0.88)";
+      ? "rgba(14, 14, 17, 0.82)"
+      : "rgba(255, 255, 255, 0.9)";
     ctx.fill();
     ctx.lineWidth = 1.25;
     ctx.strokeStyle =
@@ -116,7 +209,7 @@ function createLabelSprite(
   });
 
   const sprite = new THREE.Sprite(material);
-  const mult = options.scaleMultiplier ?? 0.0085;
+  const mult = options.scaleMultiplier ?? 0.0068;
   sprite.scale.set(width * mult, height * mult, 1);
   sprite.renderOrder = 20;
 
@@ -125,7 +218,7 @@ function createLabelSprite(
 
 interface InteractiveNode {
   hitMesh: THREE.Mesh;
-  visualMesh: THREE.Mesh;
+  visualObject: THREE.Object3D;
   baseScale: number;
   position: THREE.Vector3;
   kind: "hub" | "vendor" | "cve";
@@ -234,26 +327,30 @@ export default function CveGraphCanvas({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
 
-    // Lighting
+    // High-contrast 3D lighting so spheres & facets read with depth and specular sheen
     const ambientLight = new THREE.AmbientLight(
-      isDark ? 0xffffff : 0xf4f4f5,
-      isDark ? 0.75 : 1.15,
+      isDark ? 0xd4d4d8 : 0xf4f4f5,
+      isDark ? 0.55 : 0.95,
     );
     scene.add(ambientLight);
 
-    const keyLight = new THREE.PointLight(
-      isOrange ? 0xf97316 : 0x38bdf8,
-      2.6,
-      30,
-    );
-    keyLight.position.set(6, 7, 8);
-    scene.add(keyLight);
+    const dirKeyLight = new THREE.DirectionalLight(0xffffff, isDark ? 1.85 : 2.1);
+    dirKeyLight.position.set(7, 10, 9);
+    scene.add(dirKeyLight);
 
-    const rimLight = new THREE.PointLight(0xf43f5e, 1.8, 28);
-    rimLight.position.set(-7, -4, -6);
-    scene.add(rimLight);
+    const coolRimLight = new THREE.PointLight(
+      isOrange ? 0xf97316 : 0x38bdf8,
+      2.2,
+      28,
+    );
+    coolRimLight.position.set(-8, 4, -6);
+    scene.add(coolRimLight);
+
+    const warmFillLight = new THREE.PointLight(0xf43f5e, 1.4, 24);
+    warmFillLight.position.set(6, -6, -7);
+    scene.add(warmFillLight);
 
     const disposables: Array<{ dispose: () => void }> = [];
     const track = <T extends { dispose: () => void }>(item: T): T => {
@@ -268,32 +365,32 @@ export default function CveGraphCanvas({
     scene.add(graphGroup);
 
     const accentHex = isOrange ? 0xf97316 : isDark ? 0x34d399 : 0x059669;
-    const vendorHex = isOrange ? 0xfbbf24 : isDark ? 0xe4e4e7 : 0x3f3f46;
+    const vendorShellHex = isOrange ? 0xfbbf24 : isDark ? 0xd4d4d8 : 0x52525b;
     const ringHex = isOrange ? 0xf97316 : isDark ? 0x71717a : 0xa1a1aa;
 
     // Subtle orbital rings
-    const innerRingGeo = track(new THREE.TorusGeometry(2.55, 0.008, 8, 96));
+    const innerRingGeo = track(new THREE.TorusGeometry(2.2, 0.007, 8, 96));
     const innerRingMat = track(
       new THREE.MeshBasicMaterial({
         color: ringHex,
         transparent: true,
-        opacity: isDark ? 0.2 : 0.28,
+        opacity: isDark ? 0.18 : 0.24,
       }),
     );
     const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
     innerRing.rotation.x = Math.PI / 2 + 0.12;
     graphGroup.add(innerRing);
 
-    const outerRingGeo = track(new THREE.TorusGeometry(4.5, 0.008, 8, 128));
+    const outerRingGeo = track(new THREE.TorusGeometry(3.75, 0.007, 8, 128));
     const outerRingMat = track(
       new THREE.MeshBasicMaterial({
         color: ringHex,
         transparent: true,
-        opacity: isDark ? 0.14 : 0.2,
+        opacity: isDark ? 0.12 : 0.18,
       }),
     );
     const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
-    outerRing.rotation.x = Math.PI / 2 - 0.16;
+    outerRing.rotation.x = Math.PI / 2 - 0.15;
     outerRing.rotation.y = 0.22;
     graphGroup.add(outerRing);
 
@@ -301,13 +398,16 @@ export default function CveGraphCanvas({
     const hitMeshes: THREE.Mesh[] = [];
     const edges: EdgeRecord[] = [];
     const packets: PacketRecord[] = [];
+    const spinningVendorShells: THREE.Mesh[] = [];
+    const criticalRings: THREE.Mesh[] = [];
 
     // Shared geometries
     const hitSphereGeo = track(new THREE.SphereGeometry(1, 12, 12));
-    const hubCoreGeo = track(new THREE.SphereGeometry(0.42, 32, 32));
-    const hubCageGeo = track(new THREE.IcosahedronGeometry(0.68, 1));
-    const vendorGeo = track(new THREE.OctahedronGeometry(0.28, 1));
-    const cveSphereGeo = track(new THREE.SphereGeometry(1, 24, 24));
+    const hubCageGeo = track(new THREE.IcosahedronGeometry(0.76, 1));
+    const vendorCoreGeo = track(new THREE.SphereGeometry(0.15, 20, 20));
+    const vendorShellGeo = track(new THREE.OctahedronGeometry(0.28, 0));
+    const cveSphereGeo = track(new THREE.SphereGeometry(1, 28, 28));
+    const criticalOrbitGeo = track(new THREE.TorusGeometry(1.5, 0.06, 8, 48));
     const hitMat = track(
       new THREE.MeshBasicMaterial({
         transparent: true,
@@ -316,55 +416,70 @@ export default function CveGraphCanvas({
       }),
     );
 
-    // Center hub (@efek)
-    const hubCoreMat = track(
-      new THREE.MeshStandardMaterial({
-        color: accentHex,
-        emissive: accentHex,
-        emissiveIntensity: isDark ? 0.55 : 0.28,
-        roughness: 0.25,
-        metalness: 0.3,
+    // Center hub (@efek — Circular Profile Avatar inside rotating geodesic wireframe cage)
+    const hubVisualGroup = new THREE.Group();
+    graphGroup.add(hubVisualGroup);
+
+    const avatarAsset = createCircularAvatarTexture(
+      "/images/efek.jpg",
+      isOrange
+        ? "rgba(249, 115, 22, 0.85)"
+        : isDark
+          ? "rgba(255, 255, 255, 0.35)"
+          : "rgba(24, 24, 27, 0.35)",
+    );
+    track(avatarAsset.texture);
+
+    const avatarMat = track(
+      new THREE.SpriteMaterial({
+        map: avatarAsset.texture,
+        transparent: true,
+        depthTest: true,
+        depthWrite: false,
       }),
     );
-    const hubMesh = new THREE.Mesh(hubCoreGeo, hubCoreMat);
-    graphGroup.add(hubMesh);
+    const avatarSprite = new THREE.Sprite(avatarMat);
+    avatarSprite.scale.set(0.96, 0.96, 1);
+    hubVisualGroup.add(avatarSprite);
 
     const hubCageMat = track(
       new THREE.MeshBasicMaterial({
         color: accentHex,
         wireframe: true,
         transparent: true,
-        opacity: isDark ? 0.35 : 0.42,
+        opacity: isDark ? 0.28 : 0.34,
       }),
     );
     const hubCage = new THREE.Mesh(hubCageGeo, hubCageMat);
-    graphGroup.add(hubCage);
+    hubVisualGroup.add(hubCage);
 
     const hubGlowMat = track(
       new THREE.SpriteMaterial({
         map: glowTexture,
         color: accentHex,
         transparent: true,
-        opacity: isDark ? 0.42 : 0.22,
+        opacity: isDark ? 0.28 : 0.16,
         blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
         depthWrite: false,
       }),
     );
     const hubGlow = new THREE.Sprite(hubGlowMat);
-    hubGlow.scale.set(2.3, 2.3, 1);
-    graphGroup.add(hubGlow);
+    hubGlow.scale.set(2.1, 2.1, 1);
+    hubVisualGroup.add(hubGlow);
 
     const hubLabel = createLabelSprite("@efek", {
       isDark,
       accentColor: isOrange
         ? "rgba(249,115,22,0.55)"
-        : "rgba(52,211,153,0.55)",
-      fontSize: 22,
-      scaleMultiplier: 0.009,
+        : isDark
+          ? "rgba(255,255,255,0.28)"
+          : "rgba(24,24,27,0.28)",
+      fontSize: 20,
+      scaleMultiplier: 0.0076,
     });
     track(hubLabel.texture);
     track(hubLabel.sprite.material);
-    hubLabel.sprite.position.set(0, 0.98, 0);
+    hubLabel.sprite.position.set(0, 0.96, 0);
     graphGroup.add(hubLabel.sprite);
 
     const hubHit = new THREE.Mesh(hitSphereGeo, hitMat);
@@ -373,7 +488,7 @@ export default function CveGraphCanvas({
     hitMeshes.push(hubHit);
     interactiveNodes.push({
       hitMesh: hubHit,
-      visualMesh: hubMesh,
+      visualObject: hubVisualGroup,
       baseScale: 1,
       position: new THREE.Vector3(0, 0, 0),
       kind: "hub",
@@ -386,12 +501,12 @@ export default function CveGraphCanvas({
     });
 
     // Selection ring that locks onto active CVE
-    const selectionRingGeo = track(new THREE.TorusGeometry(0.46, 0.022, 12, 48));
+    const selectionRingGeo = track(new THREE.TorusGeometry(0.42, 0.02, 12, 48));
     const selectionRingMat = track(
       new THREE.MeshBasicMaterial({
         color: 0xffffff,
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.92,
       }),
     );
     const selectionRing = new THREE.Mesh(selectionRingGeo, selectionRingMat);
@@ -410,48 +525,79 @@ export default function CveGraphCanvas({
     // Build vendors & CVE branches
     vendors.forEach(([vendorName, vendorCves], vIdx) => {
       const baseAngle = (vIdx / vendors.length) * Math.PI * 2 + Math.PI / 5;
-      const vendorRadius = 2.5;
+      const vendorRadius = 2.15;
       const vendorPos = new THREE.Vector3(
         Math.cos(baseAngle) * vendorRadius,
-        (vIdx % 2 === 0 ? 1 : -1) * 0.42,
+        (vIdx % 2 === 0 ? 1 : -1) * 0.34,
         Math.sin(baseAngle) * vendorRadius,
       );
 
-      const vendorMat = track(
-        new THREE.MeshStandardMaterial({
-          color: vendorHex,
-          emissive: vendorHex,
-          emissiveIntensity: isDark ? 0.25 : 0.1,
-          roughness: 0.35,
-          metalness: 0.4,
+      // Cyber-glass vendor node: dark metallic core + crisp spinning wireframe octahedron shell
+      const vendorGroup = new THREE.Group();
+      vendorGroup.position.copy(vendorPos);
+
+      const vendorCoreMat = track(
+        new THREE.MeshPhongMaterial({
+          color: isDark ? 0x18181b : 0x27272a,
+          emissive: accentHex,
+          emissiveIntensity: isDark ? 0.22 : 0.14,
+          specular: 0xffffff,
+          shininess: 100,
         }),
       );
-      const vendorMesh = new THREE.Mesh(vendorGeo, vendorMat);
-      vendorMesh.position.copy(vendorPos);
-      graphGroup.add(vendorMesh);
+      const vendorCore = new THREE.Mesh(vendorCoreGeo, vendorCoreMat);
+      vendorGroup.add(vendorCore);
+
+      const vendorShellMat = track(
+        new THREE.MeshBasicMaterial({
+          color: vendorShellHex,
+          wireframe: true,
+          transparent: true,
+          opacity: isDark ? 0.58 : 0.65,
+        }),
+      );
+      const vendorShell = new THREE.Mesh(vendorShellGeo, vendorShellMat);
+      vendorGroup.add(vendorShell);
+      spinningVendorShells.push(vendorShell);
+
+      const vendorGlowMat = track(
+        new THREE.SpriteMaterial({
+          map: glowTexture,
+          color: vendorShellHex,
+          transparent: true,
+          opacity: isDark ? 0.2 : 0.12,
+          blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
+          depthWrite: false,
+        }),
+      );
+      const vendorGlow = new THREE.Sprite(vendorGlowMat);
+      vendorGlow.scale.set(0.85, 0.85, 1);
+      vendorGroup.add(vendorGlow);
+
+      graphGroup.add(vendorGroup);
 
       const vendorLabel = createLabelSprite(vendorName, {
         isDark,
-        fontSize: 20,
-        scaleMultiplier: 0.0078,
+        fontSize: 19,
+        scaleMultiplier: 0.0068,
       });
       track(vendorLabel.texture);
       track(vendorLabel.sprite.material);
       vendorLabel.sprite.position.set(
         vendorPos.x,
-        vendorPos.y + 0.52,
+        vendorPos.y + 0.46,
         vendorPos.z,
       );
       graphGroup.add(vendorLabel.sprite);
 
       const vendorHit = new THREE.Mesh(hitSphereGeo, hitMat);
       vendorHit.position.copy(vendorPos);
-      vendorHit.scale.setScalar(0.55);
+      vendorHit.scale.setScalar(0.5);
       graphGroup.add(vendorHit);
       hitMeshes.push(vendorHit);
       interactiveNodes.push({
         hitMesh: vendorHit,
-        visualMesh: vendorMesh,
+        visualObject: vendorGroup,
         baseScale: 1,
         position: vendorPos,
         kind: "vendor",
@@ -475,7 +621,7 @@ export default function CveGraphCanvas({
         new THREE.LineBasicMaterial({
           color: accentHex,
           transparent: true,
-          opacity: isDark ? 0.36 : 0.42,
+          opacity: isDark ? 0.34 : 0.4,
         }),
       );
       const hubEdge = new THREE.Line(hubEdgeGeo, hubEdgeMat);
@@ -494,12 +640,12 @@ export default function CveGraphCanvas({
           map: glowTexture,
           color: accentHex,
           transparent: true,
-          opacity: isDark ? 0.75 : 0.65,
+          opacity: isDark ? 0.72 : 0.6,
           depthWrite: false,
         }),
       );
       const packetSprite = new THREE.Sprite(packetMat);
-      packetSprite.scale.set(0.24, 0.24, 1);
+      packetSprite.scale.set(0.2, 0.2, 1);
       graphGroup.add(packetSprite);
       packets.push({
         sprite: packetSprite,
@@ -511,17 +657,17 @@ export default function CveGraphCanvas({
 
       // Vendor -> CVEs
       const count = vendorCves.length;
-      const arcSpan = count === 1 ? 0 : Math.min(0.86, 0.4 * (count - 1));
+      const arcSpan = count === 1 ? 0 : Math.min(0.84, 0.38 * (count - 1));
 
       vendorCves.forEach((cve, cIdx) => {
         const offsetAngle =
           count === 1 ? 0 : -arcSpan / 2 + (cIdx / (count - 1)) * arcSpan;
         const cveAngle = baseAngle + offsetAngle;
-        const cveRadius = 4.55 + (cIdx % 2 === 1 ? 0.22 : 0);
+        const cveRadius = 3.65 + (cIdx % 2 === 1 ? 0.2 : 0);
         const ySpread =
           count === 1
-            ? vendorPos.y * 1.4
-            : vendorPos.y + (cIdx - (count - 1) / 2) * 0.92;
+            ? vendorPos.y * 1.35
+            : vendorPos.y + (cIdx - (count - 1) / 2) * 0.76;
 
         const cvePos = new THREE.Vector3(
           Math.cos(cveAngle) * cveRadius,
@@ -531,21 +677,40 @@ export default function CveGraphCanvas({
 
         const colorHex = SEVERITY_COLORS[cve.severity];
         const cvssVal = parseFloat(cve.cvss) || 6.0;
-        const nodeRadius = 0.2 + (cvssVal / 10) * 0.14;
+        const nodeRadius = 0.16 + (cvssVal / 10) * 0.12;
+
+        const cveGroup = new THREE.Group();
+        cveGroup.position.copy(cvePos);
+        cveGroup.scale.setScalar(nodeRadius);
 
         const cveMat = track(
-          new THREE.MeshStandardMaterial({
+          new THREE.MeshPhongMaterial({
             color: colorHex,
             emissive: colorHex,
-            emissiveIntensity: isDark ? 0.45 : 0.24,
-            roughness: 0.28,
-            metalness: 0.22,
+            emissiveIntensity: isDark ? 0.28 : 0.16,
+            specular: 0xffffff,
+            shininess: 120,
           }),
         );
         const cveMesh = new THREE.Mesh(cveSphereGeo, cveMat);
-        cveMesh.position.copy(cvePos);
-        cveMesh.scale.setScalar(nodeRadius);
-        graphGroup.add(cveMesh);
+        cveGroup.add(cveMesh);
+
+        // Critical CVE gets a crisp tilting orbital ring to stand out
+        if (cve.severity === "CRITICAL") {
+          const critRingMat = track(
+            new THREE.MeshBasicMaterial({
+              color: colorHex,
+              transparent: true,
+              opacity: 0.65,
+            }),
+          );
+          const critRing = new THREE.Mesh(criticalOrbitGeo, critRingMat);
+          critRing.rotation.x = Math.PI / 3;
+          cveGroup.add(critRing);
+          criticalRings.push(critRing);
+        }
+
+        graphGroup.add(cveGroup);
 
         // Soft glow halo behind each CVE node
         const cveGlowMat = track(
@@ -553,14 +718,14 @@ export default function CveGraphCanvas({
             map: glowTexture,
             color: colorHex,
             transparent: true,
-            opacity: cve.severity === "CRITICAL" ? 0.55 : 0.32,
+            opacity: cve.severity === "CRITICAL" ? 0.5 : 0.28,
             blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
             depthWrite: false,
           }),
         );
         const cveGlow = new THREE.Sprite(cveGlowMat);
         cveGlow.position.copy(cvePos);
-        const haloScale = cve.severity === "CRITICAL" ? 1.45 : 1.05;
+        const haloScale = cve.severity === "CRITICAL" ? 1.25 : 0.88;
         cveGlow.scale.set(haloScale, haloScale, 1);
         graphGroup.add(cveGlow);
 
@@ -572,26 +737,26 @@ export default function CveGraphCanvas({
               : cve.severity === "HIGH"
                 ? "rgba(251,113,133,0.45)"
                 : "rgba(245,158,11,0.45)",
-          fontSize: 18,
-          scaleMultiplier: 0.0072,
+          fontSize: 17,
+          scaleMultiplier: 0.0063,
         });
         track(cveLabel.texture);
         track(cveLabel.sprite.material);
         cveLabel.sprite.position.set(
           cvePos.x,
-          cvePos.y + nodeRadius + 0.34,
+          cvePos.y + nodeRadius + 0.3,
           cvePos.z,
         );
         graphGroup.add(cveLabel.sprite);
 
         const cveHit = new THREE.Mesh(hitSphereGeo, hitMat);
         cveHit.position.copy(cvePos);
-        cveHit.scale.setScalar(Math.max(0.55, nodeRadius * 2.2));
+        cveHit.scale.setScalar(Math.max(0.52, nodeRadius * 2.3));
         graphGroup.add(cveHit);
         hitMeshes.push(cveHit);
         interactiveNodes.push({
           hitMesh: cveHit,
-          visualMesh: cveMesh,
+          visualObject: cveGroup,
           baseScale: nodeRadius,
           position: cvePos,
           kind: "cve",
@@ -609,7 +774,7 @@ export default function CveGraphCanvas({
           new THREE.LineBasicMaterial({
             color: colorHex,
             transparent: true,
-            opacity: isDark ? 0.42 : 0.5,
+            opacity: isDark ? 0.4 : 0.48,
           }),
         );
         const cveEdge = new THREE.Line(cveEdgeGeo, cveEdgeMat);
@@ -629,12 +794,12 @@ export default function CveGraphCanvas({
             map: glowTexture,
             color: colorHex,
             transparent: true,
-            opacity: isDark ? 0.8 : 0.65,
+            opacity: isDark ? 0.78 : 0.62,
             depthWrite: false,
           }),
         );
         const cvePacket = new THREE.Sprite(cvePacketMat);
-        cvePacket.scale.set(0.2, 0.2, 1);
+        cvePacket.scale.set(0.18, 0.18, 1);
         graphGroup.add(cvePacket);
         packets.push({
           sprite: cvePacket,
@@ -647,10 +812,10 @@ export default function CveGraphCanvas({
     });
 
     // Ambient starfield for depth
-    const starCount = 160;
+    const starCount = 150;
     const starPositions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
-      const r = 7.5 + Math.random() * 10;
+      const r = 6.5 + Math.random() * 10;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -665,18 +830,22 @@ export default function CveGraphCanvas({
     const starsMat = track(
       new THREE.PointsMaterial({
         color: isDark ? 0xa1a1aa : 0x71717a,
-        size: 0.055,
+        size: 0.05,
         transparent: true,
-        opacity: isDark ? 0.38 : 0.25,
+        opacity: isDark ? 0.35 : 0.22,
         sizeAttenuation: true,
       }),
     );
     const stars = new THREE.Points(starsGeo, starsMat);
     scene.add(stars);
 
-    // Spherical orbit camera state
-    const getDefaultRadius = (w: number, h: number) =>
-      w / Math.max(h, 1) < 1.1 ? 13.4 : 10.6;
+    // Aspect-aware default framing so tall mobile screens don't clip left/right labels
+    const getDefaultRadius = (w: number, h: number) => {
+      const aspect = w / Math.max(h, 1);
+      if (aspect < 0.72) return 14.8;
+      if (aspect < 1.0) return 12.2;
+      return 9.4;
+    };
 
     const orbit = {
       theta: 0.52,
@@ -715,16 +884,14 @@ export default function CveGraphCanvas({
       );
       selectionRing.visible = true;
 
-      // Rotate camera smoothly so target node sits in front of the viewer
       const desiredTheta = Math.atan2(pos.x, pos.z);
-      const deltaTheta =
-        Math.atan2(
-          Math.sin(desiredTheta - orbit.targetTheta),
-          Math.cos(desiredTheta - orbit.targetTheta),
-        );
+      const deltaTheta = Math.atan2(
+        Math.sin(desiredTheta - orbit.targetTheta),
+        Math.cos(desiredTheta - orbit.targetTheta),
+      );
       orbit.targetTheta += deltaTheta;
       orbit.targetPhi = THREE.MathUtils.clamp(
-        1.25 - pos.y * 0.12,
+        1.24 - pos.y * 0.14,
         0.72,
         2.15,
       );
@@ -735,10 +902,12 @@ export default function CveGraphCanvas({
       focusNode(selectedCveIdRef.current);
     }
 
-    // Pointer & raycaster interaction
+    // Pointer, pinch-to-zoom & raycaster interaction
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2(-10, -10);
-    let isPointerDown = false;
+    const activePointers = new Map<number, { x: number; y: number }>();
+    let lastPinchDist = 0;
+    let isDragging = false;
     let dragDistance = 0;
     let lastX = 0;
     let lastY = 0;
@@ -762,12 +931,25 @@ export default function CveGraphCanvas({
       return interactiveNodes.find((n) => n.hitMesh === firstHit) ?? null;
     };
 
+    const getPinchDistance = (): number => {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return 0;
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    };
+
     const handlePointerDown = (e: PointerEvent) => {
-      isPointerDown = true;
-      dragDistance = 0;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      domEl.style.cursor = "grabbing";
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        isDragging = true;
+        dragDistance = 0;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        domEl.style.cursor = "grabbing";
+      } else if (activePointers.size === 2) {
+        isDragging = false;
+        dragDistance = 999; // prevent tap-select after pinch
+        lastPinchDist = getPinchDistance();
+      }
       try {
         domEl.setPointerCapture(e.pointerId);
       } catch {
@@ -778,7 +960,25 @@ export default function CveGraphCanvas({
     const handlePointerMove = (e: PointerEvent) => {
       updatePointerNdc(e.clientX, e.clientY);
 
-      if (isPointerDown) {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (activePointers.size === 2) {
+        const dist = getPinchDistance();
+        if (lastPinchDist > 0 && dist > 0) {
+          const delta = lastPinchDist - dist;
+          orbit.targetRadius = THREE.MathUtils.clamp(
+            orbit.targetRadius + delta * 0.025,
+            5.8,
+            18,
+          );
+        }
+        lastPinchDist = dist;
+        return;
+      }
+
+      if (isDragging) {
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
         dragDistance += Math.hypot(dx, dy);
@@ -803,13 +1003,21 @@ export default function CveGraphCanvas({
     };
 
     const handlePointerUp = (e: PointerEvent) => {
-      if (!isPointerDown) return;
-      isPointerDown = false;
+      const wasSingleDrag = isDragging && activePointers.size === 1;
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) {
+        lastPinchDist = 0;
+      }
+      if (activePointers.size === 0) {
+        isDragging = false;
+      }
       try {
         domEl.releasePointerCapture(e.pointerId);
       } catch {
         // ignore
       }
+
+      if (!wasSingleDrag) return;
 
       updatePointerNdc(e.clientX, e.clientY);
       const hit = pickNode();
@@ -830,7 +1038,7 @@ export default function CveGraphCanvas({
     };
 
     const handlePointerLeave = () => {
-      if (!isPointerDown && hoveredNode) {
+      if (!isDragging && hoveredNode) {
         hoveredNode = null;
         onHoverChangeRef.current(null);
         domEl.style.cursor = "grab";
@@ -842,8 +1050,8 @@ export default function CveGraphCanvas({
       e.stopPropagation();
       orbit.targetRadius = THREE.MathUtils.clamp(
         orbit.targetRadius + e.deltaY * 0.006,
-        6.2,
-        15.5,
+        5.8,
+        18,
       );
     };
 
@@ -875,17 +1083,15 @@ export default function CveGraphCanvas({
       rafId = window.requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
 
-      // Gentle idle auto-orbit
       if (
         !prefersReducedMotion &&
-        !isPointerDown &&
+        activePointers.size === 0 &&
         !hoveredNode &&
         !selectedCveIdRef.current
       ) {
         orbit.targetTheta += 0.0018;
       }
 
-      // Smooth camera damping
       const damp = prefersReducedMotion ? 0.25 : 0.085;
       orbit.theta += (orbit.targetTheta - orbit.theta) * damp;
       orbit.phi += (orbit.targetPhi - orbit.phi) * damp;
@@ -898,14 +1104,20 @@ export default function CveGraphCanvas({
       );
       camera.lookAt(0, 0, 0);
 
-      // Subtle core + ring life
       if (!prefersReducedMotion) {
-        hubCage.rotation.y = elapsed * 0.22;
-        hubCage.rotation.x = elapsed * 0.14;
+        hubCage.rotation.y = elapsed * 0.2;
+        hubCage.rotation.x = elapsed * 0.12;
         stars.rotation.y = elapsed * 0.015;
+        for (let i = 0; i < spinningVendorShells.length; i++) {
+          spinningVendorShells[i].rotation.y = elapsed * (0.35 + i * 0.06);
+          spinningVendorShells[i].rotation.x = elapsed * 0.18;
+        }
+        for (const ring of criticalRings) {
+          ring.rotation.z = elapsed * 0.85;
+          ring.rotation.y = elapsed * 0.45;
+        }
       }
 
-      // Selection ring faces camera & breathes gently
       if (selectionRing.visible) {
         selectionRing.lookAt(camera.position);
         const pulse = prefersReducedMotion
@@ -914,7 +1126,6 @@ export default function CveGraphCanvas({
         selectionRing.scale.setScalar(pulse);
       }
 
-      // Smooth node hover/selection scaling
       const activeId = selectedCveIdRef.current;
       const activeVendor = activeId
         ? cveList.find((c) => c.id === activeId)?.vendor
@@ -924,19 +1135,18 @@ export default function CveGraphCanvas({
         const isHighlighted =
           hoveredNode === node ||
           (activeId !== null && node.id === activeId);
-        const targetScalar =
-          node.baseScale * (isHighlighted ? 1.32 : 1.0);
+        const scaleBoost = node.kind === "hub" ? 1.08 : 1.3;
+        const targetScalar = node.baseScale * (isHighlighted ? scaleBoost : 1.0);
         const nextScale = THREE.MathUtils.lerp(
-          node.visualMesh.scale.x,
+          node.visualObject.scale.x,
           targetScalar,
           0.16,
         );
-        node.visualMesh.scale.setScalar(nextScale);
+        node.visualObject.scale.setScalar(nextScale);
       }
 
-      // Edge opacity focus
       for (const edge of edges) {
-        let targetOpacity = isDark ? 0.36 : 0.42;
+        let targetOpacity = isDark ? 0.34 : 0.4;
         if (activeId) {
           const isPathEdge =
             edge.cveId === activeId ||
@@ -949,7 +1159,7 @@ export default function CveGraphCanvas({
                 (!edge.cveId && edge.vendor === hoveredNode.vendor))) ||
             (hoveredNode.kind === "vendor" &&
               edge.vendor === hoveredNode.vendor);
-          targetOpacity = isHoveredPath ? 0.85 : isDark ? 0.16 : 0.2;
+          targetOpacity = isHoveredPath ? 0.85 : isDark ? 0.15 : 0.2;
         }
         edge.material.opacity = THREE.MathUtils.lerp(
           edge.material.opacity,
@@ -958,7 +1168,6 @@ export default function CveGraphCanvas({
         );
       }
 
-      // Traveling data packets along edges
       if (!prefersReducedMotion) {
         for (const p of packets) {
           p.progress = (p.progress + p.speed) % 1;
@@ -973,6 +1182,7 @@ export default function CveGraphCanvas({
     animate();
 
     return () => {
+      avatarAsset.cancel();
       window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       domEl.removeEventListener("pointerdown", handlePointerDown);

@@ -90,14 +90,14 @@ export default function CveGraphModal() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="h-[78vh] max-h-[680px] min-h-[460px] w-[94vw] max-w-4xl gap-0 overflow-hidden border bg-card p-0 shadow-2xl sm:rounded-xl">
+      <DialogContent className="h-[82vh] max-h-[680px] min-h-[480px] w-[94vw] max-w-4xl gap-0 overflow-hidden border bg-card p-0 shadow-2xl sm:h-[78vh] sm:rounded-xl">
         <DialogTitle className="sr-only">
           Interactive 3D CVE Attack Graph
         </DialogTitle>
         <DialogDescription className="sr-only">
           Interactive Three.js 3D graph visualizing published CVEs grouped by
-          vendor. Drag to rotate, scroll to zoom, and select nodes to inspect
-          details.
+          vendor. Drag to rotate, scroll or pinch to zoom, and select nodes to
+          inspect details.
         </DialogDescription>
 
         <div className="relative h-full w-full overflow-hidden bg-[radial-gradient(ellipse_at_center,hsl(var(--accent)/0.45)_0%,hsl(var(--card))_75%)]">
@@ -183,7 +183,7 @@ export default function CveGraphModal() {
           )}
 
           {/* Bottom HUD: Selected CVE Detail or Quick Jump Pills */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card/95 via-card/70 to-transparent p-3.5 sm:p-4">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card/95 via-card/65 to-transparent p-3 sm:p-4">
             {selectedCve ? (
               <div className="pointer-events-auto mx-auto max-w-2xl rounded-lg border bg-background/90 p-3.5 shadow-xl backdrop-blur-md">
                 <div className="flex items-start justify-between gap-3">
@@ -223,7 +223,7 @@ export default function CveGraphModal() {
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5">
                   <span className="text-[11px] text-muted">
-                    Click another node or drag to continue exploring
+                    Select another node or drag to continue exploring
                   </span>
                   <div className="flex items-center gap-3">
                     {selectedCve.writeupUrl && (
@@ -250,13 +250,13 @@ export default function CveGraphModal() {
               </div>
             ) : (
               <div className="pointer-events-auto flex flex-col items-center gap-2">
-                <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5">
+                <div className="flex w-full flex-nowrap items-center justify-start gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] md:flex-wrap md:justify-center [&::-webkit-scrollbar]:hidden">
                   {cveList.map((cve) => (
                     <button
                       key={cve.id}
                       type="button"
                       onClick={() => setSelectedCve(cve)}
-                      className="inline-flex items-center gap-1.5 rounded-md border bg-background/75 px-2 py-1 font-mono text-[11px] text-foreground/85 backdrop-blur-md transition-colors duration-200 hover:border-foreground/25 hover:bg-background hover:text-foreground"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-md border bg-background/75 px-2 py-1 font-mono text-[11px] text-foreground/85 backdrop-blur-md transition-colors duration-200 hover:border-foreground/25 hover:bg-background hover:text-foreground"
                     >
                       <span
                         className={cn(
@@ -269,7 +269,12 @@ export default function CveGraphModal() {
                   ))}
                 </div>
                 <span className="font-mono text-[11px] text-muted">
-                  Drag to orbit · Scroll to zoom · Click any node to inspect
+                  <span className="sm:hidden">
+                    Drag to orbit · Pinch to zoom · Tap a node
+                  </span>
+                  <span className="hidden sm:inline">
+                    Drag to orbit · Scroll to zoom · Click any node to inspect
+                  </span>
                 </span>
               </div>
             )}
