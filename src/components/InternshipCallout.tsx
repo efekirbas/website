@@ -13,14 +13,25 @@ export default function InternshipCallout() {
       className="group mb-1 flex flex-col items-center rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
     >
       <motion.span
-        initial={prefersReducedMotion ? false : { opacity: 0, y: -4 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={
+          prefersReducedMotion
+            ? false
+            : { clipPath: "inset(-6px 100% -8px 0%)", opacity: 0.4 }
+        }
+        animate={{ clipPath: "inset(-6px 0% -8px 0%)", opacity: 1 }}
         transition={
           prefersReducedMotion
             ? { duration: 0 }
-            : { duration: 0.35, delay: 0.08, ease: "easeOut" }
+            : {
+                clipPath: {
+                  delay: 0.08,
+                  duration: 0.48,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+                opacity: { delay: 0.08, duration: 0.18, ease: "easeOut" },
+              }
         }
-        className="inline-block"
+        className="inline-block px-1"
       >
         <span className="inline-block -rotate-1 whitespace-nowrap font-mono text-xs tracking-tight text-foreground/85 decoration-foreground/50 underline-offset-4 transition-colors duration-200 group-hover:text-foreground group-hover:underline dark:text-white/85 dark:decoration-white/50 dark:group-hover:text-white">
           open to cybersecurity internships
@@ -50,11 +61,11 @@ export default function InternshipCallout() {
               ? { duration: 0 }
               : {
                   strokeDashoffset: {
-                    delay: 0.25,
-                    duration: 0.55,
+                    delay: 0.46,
+                    duration: 0.5,
                     ease: [0.22, 1, 0.36, 1],
                   },
-                  opacity: { delay: 0.25, duration: 0.05 },
+                  opacity: { delay: 0.46, duration: 0.05 },
                 }
           }
         />
@@ -75,11 +86,11 @@ export default function InternshipCallout() {
               ? { duration: 0 }
               : {
                   strokeDashoffset: {
-                    delay: 0.68,
-                    duration: 0.26,
+                    delay: 0.86,
+                    duration: 0.24,
                     ease: "easeOut",
                   },
-                  opacity: { delay: 0.68, duration: 0.04 },
+                  opacity: { delay: 0.86, duration: 0.04 },
                 }
           }
         />
