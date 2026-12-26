@@ -21,7 +21,7 @@ export default function Faq() {
         {items.map((item) => (
           <details
             key={item.question}
-            className="group rounded-lg border bg-background/40 px-4 py-3 transition-colors hover:bg-accent/20"
+            className="group rounded-lg border bg-background/40 px-4 py-3 transition-colors duration-200 hover:border-foreground/25 hover:bg-accent/20"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
               <span>{item.question}</span>

@@ -91,7 +91,7 @@ export default function Contact() {
       error: (err) =>
         err instanceof Error && err.message !== "Failed to send message"
           ? err.message
-          : "Oops! Something went wrong. Please try again.",
+          : "Something went wrong. Please try again.",
     });
 
     await requestPromise.catch(() => {});

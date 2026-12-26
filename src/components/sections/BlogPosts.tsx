@@ -23,11 +23,13 @@ export default function BlogPosts({
       {!fullPage && (
         <div className="flex w-full flex-row items-center justify-between">
           <span className="text-muted">Recently Posted Articles</span>
-          <Button asChild size="sm" variant="outline" className="h-5 px-2 py-3">
-            <Link
-              href="/blog"
-              className="flex flex-row items-center gap-1 text-muted"
-            >
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="h-6 px-2.5 text-xs text-muted transition-colors duration-200 hover:border-foreground/25 hover:text-foreground"
+          >
+            <Link href="/blog" className="flex flex-row items-center gap-1">
               View More
             </Link>
           </Button>

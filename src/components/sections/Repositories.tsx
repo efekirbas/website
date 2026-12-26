@@ -108,10 +108,15 @@ export default async function Repositories({
           <span className="flex flex-row items-center gap-2 text-muted">
             Repositories
           </span>
-          <Button asChild size="sm" variant="outline" className="h-5 px-2 py-3">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="h-6 px-2.5 text-xs text-muted transition-colors duration-200 hover:border-foreground/25 hover:text-foreground"
+          >
             <Link
               href="/repositories"
-              className="flex flex-row items-center gap-1 text-muted"
+              className="flex flex-row items-center gap-1"
             >
               View More
             </Link>

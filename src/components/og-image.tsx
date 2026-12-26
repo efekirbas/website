@@ -35,11 +35,12 @@ export default function OgImage({
           position: "absolute",
           top: 60,
           left: 60,
-          fontSize: "2.5rem",
+          fontSize: "2.25rem",
           lineHeight: 1,
-          background: "rgb(112,5,220)",
-          color: "#fff",
-          padding: "1rem 1.75rem",
+          background: "#262626",
+          border: "1px solid #404040",
+          color: "#e5e5e5",
+          padding: "0.9rem 1.6rem",
           borderRadius: 9999,
         }}
       >
@@ -49,25 +50,25 @@ export default function OgImage({
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "0.5rem",
+          gap: "1rem",
           position: "absolute",
           bottom: 100,
           left: 60,
-          width: "80%",
+          width: "85%",
         }}
       >
         <div
           style={{
             display: "flex",
-            color: "#fff",
+            color: "#fafafa",
             alignItems: "center",
             gap: "1rem",
           }}
         >
           <span
             style={{
-              fontSize: "5.25rem",
-              lineHeight: 1,
+              fontSize: "5rem",
+              lineHeight: 1.05,
               fontWeight: 600,
             }}
           >
@@ -76,7 +77,11 @@ export default function OgImage({
         </div>
         {description && (
           <span
-            style={{ fontSize: "2.5rem", color: "#fff", lineHeight: "2.75rem" }}
+            style={{
+              fontSize: "2.25rem",
+              color: "#a3a3a3",
+              lineHeight: "2.85rem",
+            }}
           >
             {description}
           </span>
@@ -85,5 +90,3 @@ export default function OgImage({
     </div>
   );
 }
-
-export class OpenGraphImage {}
