@@ -34,7 +34,7 @@ export async function generateMetadata({
   const mergedKeywords = Array.from(
     new Set([
       ...(article.keywords ?? []),
-      "Efe Kırbaş",
+      "Efe KIRBAŞ",
       "Efe Kirbas",
       "efek",
       ...(article.tag ? [article.tag] : []),
@@ -44,14 +44,14 @@ export async function generateMetadata({
   return {
     title: article.title,
     description: article.description,
-    authors: [{ name: "Efe Kırbaş", url: "https://efek.me" }],
+    authors: [{ name: "Efe KIRBAŞ", url: "https://efek.me" }],
     keywords: mergedKeywords,
     openGraph: {
       title: article.title,
       description: article.description,
       type: "article",
       publishedTime: article.publishedAt,
-      authors: ["Efe Kırbaş"],
+      authors: ["Efe KIRBAŞ"],
       tags: mergedKeywords,
       url: `/blog/${article.slug}`,
       ...(article.cover?.url
@@ -115,7 +115,7 @@ export default async function Page({
                 rel="author"
                 className="font-medium text-foreground/90 underline-offset-4 hover:underline"
               >
-                Efe Kırbaş
+                Efe KIRBAŞ
               </Link>
             </span>
             <span>•</span>

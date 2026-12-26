@@ -1,6 +1,6 @@
 ---
 title: "PayTR WHMCS Module — 3 CVEs in Payment Gateway (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037)"
-summary: "Security analysis of 3 CVE-assigned vulnerabilities discovered and reported by Efe Kırbaş in PayTR Virtual Pos iFrame API WHMCS payment gateway module (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037)."
+summary: "Security analysis of 3 CVE-assigned vulnerabilities discovered and reported by Efe KIRBAŞ in PayTR Virtual Pos iFrame API WHMCS payment gateway module (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037)."
 publishedAt: "2026-10-08"
 tag: "Cybersecurity"
 image: "/images/paytr.png"
@@ -21,13 +21,13 @@ keywords:
 
 ## Overview
 
-During a security assessment of the **PayTR Virtual Pos iFrame API** WHMCS payment gateway module (v9.0.0), I discovered and responsibly reported **3 security vulnerabilities** that were officially validated and assigned CVE identifiers credited to **Efe Kırbaş**:
+During a security assessment of the **PayTR Virtual Pos iFrame API** WHMCS payment gateway module (v9.0.0), I discovered and responsibly reported **3 security vulnerabilities** that were officially validated and assigned CVE identifiers credited to **Efe KIRBAŞ**:
 
 | # | Vulnerability | CVE | CWE | CVSS | Researcher |
 |---|---------------|-----|-----|------|------------|
-| 1 | Client IP Spoofing | CVE-2026-16272 | CWE-348 | 9.1 (Critical) | Efe Kırbaş |
-| 2 | Improper Payment Validation | CVE-2026-16025 | CWE-1284 | 7.5 (High) | Efe Kırbaş |
-| 3 | Callback Authentication Bypass via Timing Attack | CVE-2026-16037 | CWE-208 | 7.5 (High) | Efe Kırbaş |
+| 1 | Client IP Spoofing | CVE-2026-16272 | CWE-348 | 9.1 (Critical) | Efe KIRBAŞ |
+| 2 | Improper Payment Validation | CVE-2026-16025 | CWE-1284 | 7.5 (High) | Efe KIRBAŞ |
+| 3 | Callback Authentication Bypass via Timing Attack | CVE-2026-16037 | CWE-208 | 7.5 (High) | Efe KIRBAŞ |
 
 ---
 
@@ -127,9 +127,9 @@ if (!hash_equals($expected_md5, $md5_hash)) {
 
 | Date | Event |
 |------|-------|
-| 11 Jul 2026 | Vulnerabilities discovered by Efe Kırbaş |
+| 11 Jul 2026 | Vulnerabilities discovered by Efe KIRBAŞ |
 | 12 Aug 2026 | Reported to vendor (PayTR) under coordinated disclosure |
-| 9 Sep 2026 | 3 CVEs assigned to Efe Kırbaş (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037) |
+| 9 Sep 2026 | 3 CVEs assigned to Efe KIRBAŞ (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037) |
 | 9 Sep 2026 | v9.0.3 patch released by PayTR |
 
 ---

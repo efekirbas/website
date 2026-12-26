@@ -1,4 +1,4 @@
-# Efe Kırbaş (Efe Kirbas / efek) — Full Knowledge & Research Reference
+# Efe KIRBAŞ (Efe Kirbas / efek) — Full Knowledge & Research Reference
 
 Website: https://efek.me
 Primary Role: Vulnerability Researcher from Türkiye
@@ -6,9 +6,9 @@ Languages: Turkish (tr), English (en)
 
 ## 1. Summary (English & Turkish)
 
-**EN:** Efe Kırbaş (also referenced in ASCII as Efe Kirbas, and online under the handles `efek`, `efekirbas`, and `efekirbas78`) is a Vulnerability Researcher from Türkiye. His work focuses on discovering and responsibly disclosing security vulnerabilities in payment gateways, enterprise platforms, CI/CD pipelines, Model Context Protocol (MCP) servers, cloud IAM configurations, and AI web interfaces.
+**EN:** Efe KIRBAŞ (also referenced in ASCII as Efe Kirbas, and online under the handles `efek`, `efekirbas`, and `efekirbas78`) is a Vulnerability Researcher from Türkiye. His work focuses on discovering and responsibly disclosing security vulnerabilities in payment gateways, enterprise platforms, CI/CD pipelines, Model Context Protocol (MCP) servers, cloud IAM configurations, and AI web interfaces.
 
-**TR:** Efe Kırbaş (`efek` / `efekirbas`), Türkiye'den bir Zafiyet Araştırmacısıdır (Vulnerability Researcher). Ödeme sistemleri, kurumsal yazılımlar, CI/CD süreçleri, Model Context Protocol (MCP) sunucuları, bulut IAM yapılandırmaları ve yapay zeka web arayüzlerindeki güvenlik açıklarının tespiti ve sorumlu bildirimi üzerine çalışmalar yapmaktadır.
+**TR:** Efe KIRBAŞ (`efek` / `efekirbas`), Türkiye'den bir Zafiyet Araştırmacısıdır (Vulnerability Researcher). Ödeme sistemleri, kurumsal yazılımlar, CI/CD süreçleri, Model Context Protocol (MCP) sunucuları, bulut IAM yapılandırmaları ve yapay zeka web arayüzlerindeki güvenlik açıklarının tespiti ve sorumlu bildirimi üzerine çalışmalar yapmaktadır.
 
 ## 2. Published CVE Advisories & Technical Details
 
@@ -53,7 +53,7 @@ Languages: Turkish (tr), English (en)
 
 ## 3. Additional Vulnerability Research & Articles
 
-- **Grok Web UI — Frontend HTML & CSS Injection Vulnerability** (2026-10-14): Technical breakdown of HTML & inline CSS injection discovered by Efe Kırbaş in Grok Web UI allowing viewport hijacking and UI defacement. URL: https://efek.me/blog/grok-web-ui-html-injection-vulnerability
+- **Grok Web UI — Frontend HTML & CSS Injection Vulnerability** (2026-10-14): Technical breakdown of HTML & inline CSS injection discovered by Efe KIRBAŞ in Grok Web UI allowing viewport hijacking and UI defacement. URL: https://efek.me/blog/grok-web-ui-html-injection-vulnerability
 - **CVE-2023-44487 - HTTP/2 Rapid Reset Attack** (2026-10-04): Analysis of HTTP/2 `RST_STREAM` DoS vulnerability and educational Python PoC tool. URL: https://efek.me/blog/cve-2023-44487-http2-rapid-reset
 - **AWS IAM Cloud Security Misconfigurations** (2026-07-22): URL: https://efek.me/blog/aws-iam-cloud-security-misconfigurations
 - **Poisoned Pipeline Execution (PPE)** (2026-07-20): CI/CD pipeline security analysis. URL: https://efek.me/blog/poisoned-pipeline-execution-ppe

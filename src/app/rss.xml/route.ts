@@ -36,7 +36,7 @@ export function GET() {
       <link>${escapeXml(url)}</link>
       <guid isPermaLink="true">${escapeXml(url)}</guid>
       <pubDate>${toRfc2822(article.publishedAt)}</pubDate>
-      <dc:creator>Efe Kırbaş</dc:creator>
+      <dc:creator>Efe KIRBAŞ</dc:creator>
       <description>${escapeXml(article.description)}</description>${categoryTag}
     </item>`;
     })
@@ -45,7 +45,7 @@ export function GET() {
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Efe Kırbaş @efek — Security Research Blog</title>
+    <title>Efe KIRBAŞ @efek — Security Research Blog</title>
     <link>${SITE_URL}/blog</link>
     <description>${escapeXml(sharedDescription)}</description>
     <language>en</language>

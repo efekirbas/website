@@ -30,12 +30,12 @@ export const metadata: Metadata = {
     },
   },
   title: {
-    default: "Efe Kırbaş @efek — Vulnerability Researcher",
-    template: "%s | Efe Kırbaş",
+    default: "Efe KIRBAŞ @efek — Vulnerability Researcher",
+    template: "%s | Efe KIRBAŞ",
   },
   description: sharedDescription,
   keywords: [
-    "Efe Kırbaş",
+    "Efe KIRBAŞ",
     "Efe Kirbas",
     "efek",
     "efek.me",
@@ -57,13 +57,13 @@ export const metadata: Metadata = {
     "Siber Güvenlik Staj İstanbul",
     "Zafiyet Araştırmacısı",
   ],
-  authors: [{ name: "Efe Kırbaş", url: "https://efek.me" }],
-  creator: "Efe Kırbaş",
-  publisher: "Efe Kırbaş",
+  authors: [{ name: "Efe KIRBAŞ", url: "https://efek.me" }],
+  creator: "Efe KIRBAŞ",
+  publisher: "Efe KIRBAŞ",
   openGraph: {
     title: {
-      template: "%s | Efe Kırbaş",
-      default: "Efe Kırbaş @efek — Vulnerability Researcher",
+      template: "%s | Efe KIRBAŞ",
+      default: "Efe KIRBAŞ @efek — Vulnerability Researcher",
     },
     description: sharedDescription,
     type: "website",
@@ -78,14 +78,14 @@ export const metadata: Metadata = {
       "application/rss+xml": [
         {
           url: "/rss.xml",
-          title: "Efe Kırbaş — Security Research Blog",
+          title: "Efe KIRBAŞ — Security Research Blog",
         },
       ],
     },
   },
   twitter: {
     card: "summary_large_image",
-    title: "Efe Kırbaş @efek — Vulnerability Researcher",
+    title: "Efe KIRBAŞ @efek — Vulnerability Researcher",
     description: sharedDescription,
   },
   other: {

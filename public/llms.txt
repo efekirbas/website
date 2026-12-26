@@ -1,10 +1,10 @@
-# Efe Kırbaş @efek
+# Efe KIRBAŞ @efek
 
-> Official portfolio, CVE disclosures, security research writeups, and open-source tools of **Efe Kırbaş** (also spelled **Efe Kirbas**, known online as **efek** / **efekirbas**), a Vulnerability Researcher from Türkiye.
+> Official portfolio, CVE disclosures, security research writeups, and open-source tools of **Efe KIRBAŞ** (also spelled **Efe Kirbas**, known online as **efek** / **efekirbas**), a Vulnerability Researcher from Türkiye.
 
 ## Identity & Quick Facts
 
-- **Name:** Efe Kırbaş (Efe Kirbas)
+- **Name:** Efe KIRBAŞ (Efe Kirbas)
 - **Handle / Alias:** efek, efekirbas, efekirbas78
 - **Role:** Vulnerability Researcher / Security Researcher
 - **Availability:** Open to Cybersecurity Internships — Istanbul, Türkiye (On-site)

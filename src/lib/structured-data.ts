@@ -28,9 +28,9 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
       {
         "@type": "Person",
         "@id": PERSON_ID,
-        name: "Efe Kırbaş",
+        name: "Efe KIRBAŞ",
         givenName: "Efe",
-        familyName: "Kırbaş",
+        familyName: "KIRBAŞ",
         alternateName: [
           "Efe Kirbas",
           "Efe",
@@ -43,7 +43,7 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
         image: `${SITE_URL}/images/efek.jpg`,
         jobTitle: "Vulnerability Researcher",
         description:
-          "Efe Kırbaş is a Vulnerability Researcher from Türkiye specializing in vulnerability discovery, CVE research, penetration testing, web and cloud security, and AI/MCP security.",
+          "Efe KIRBAŞ is a Vulnerability Researcher from Türkiye specializing in vulnerability discovery, CVE research, penetration testing, web and cloud security, and AI/MCP security.",
         nationality: {
           "@type": "Country",
           name: "Türkiye",
@@ -100,10 +100,10 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
         url: SITE_URL,
-        name: "Efe Kırbaş @efek",
-        alternateName: ["Efe Kırbaş", "Efe Kirbas", "efek", "efek.me"],
+        name: "Efe KIRBAŞ @efek",
+        alternateName: ["Efe KIRBAŞ", "Efe Kirbas", "efek", "efek.me"],
         description:
-          "Official portfolio, vulnerability research writeups, CVE disclosures, and open-source tools by Efe Kırbaş.",
+          "Official portfolio, vulnerability research writeups, CVE disclosures, and open-source tools by Efe KIRBAŞ.",
         inLanguage: ["en", "tr"],
         publisher: {
           "@id": PERSON_ID,
@@ -148,7 +148,7 @@ export function getHomePageJsonLd() {
         "@type": "ProfilePage",
         "@id": `${SITE_URL}/#profile`,
         url: SITE_URL,
-        name: "Efe Kırbaş @efek — Vulnerability Researcher",
+        name: "Efe KIRBAŞ @efek — Vulnerability Researcher",
         isPartOf: { "@id": WEBSITE_ID },
         mainEntity: { "@id": PERSON_ID },
         about: { "@id": PERSON_ID },
@@ -168,7 +168,7 @@ export function getHomePageJsonLd() {
       {
         "@type": "ItemList",
         "@id": `${SITE_URL}/#cves`,
-        name: "Published CVEs by Efe Kırbaş",
+        name: "Published CVEs by Efe KIRBAŞ",
         numberOfItems: cveList.length,
         itemListElement: cveList.map((cve, index) => ({
           "@type": "ListItem",
@@ -207,11 +207,11 @@ export function getArticleJsonLd(article: Article) {
         dateModified: article.publishedAt,
         author: {
           "@id": PERSON_ID,
-          name: "Efe Kırbaş",
+          name: "Efe KIRBAŞ",
         },
         publisher: {
           "@id": PERSON_ID,
-          name: "Efe Kırbaş",
+          name: "Efe KIRBAŞ",
         },
         isPartOf: { "@id": WEBSITE_ID },
         mainEntityOfPage: articleUrl,
@@ -220,7 +220,7 @@ export function getArticleJsonLd(article: Article) {
         articleSection: article.tag || "Cybersecurity",
         keywords: [
           ...(article.keywords ?? []),
-          "Efe Kırbaş",
+          "Efe KIRBAŞ",
           "Efe Kirbas",
           "efek",
           article.tag,

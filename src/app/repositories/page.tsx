@@ -7,23 +7,23 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Repositories",
   description:
-    "Open-source security research utilities and developer tools by Efe Kırbaş (efekirbas) on GitHub.",
+    "Open-source security research utilities and developer tools by Efe KIRBAŞ (efekirbas) on GitHub.",
   keywords: [
-    "Efe Kırbaş GitHub",
+    "Efe KIRBAŞ GitHub",
     "efekirbas repositories",
     "open source security tools",
   ],
   openGraph: {
     title: "Repositories",
     description:
-      "Open-source security research utilities and developer tools by Efe Kırbaş (efekirbas) on GitHub.",
+      "Open-source security research utilities and developer tools by Efe KIRBAŞ (efekirbas) on GitHub.",
     url: "/repositories",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Repositories | Efe Kırbaş",
+    title: "Repositories | Efe KIRBAŞ",
     description:
-      "Open-source security research utilities and developer tools by Efe Kırbaş (efekirbas) on GitHub.",
+      "Open-source security research utilities and developer tools by Efe KIRBAŞ (efekirbas) on GitHub.",
   },
   alternates: {
     canonical: "/repositories",

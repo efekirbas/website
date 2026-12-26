@@ -10,7 +10,7 @@ export default function Head() {
     <div className="relative flex flex-col-reverse items-center justify-between gap-4 xl:flex-row xl:gap-0">
       <div className="flex flex-col items-center gap-5 text-center xl:flex-1 xl:items-start xl:pr-6 xl:text-start">
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold">I&apos;m Efe Kırbaş</h1>
+          <h1 className="text-3xl font-semibold">I&apos;m Efe KIRBAŞ</h1>
           <span className="text-muted xl:text-xl">
             Vulnerability Researcher from Türkiye. <br className="sm:hidden" />
             <span className="whitespace-nowrap">

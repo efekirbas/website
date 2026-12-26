@@ -95,13 +95,13 @@ export default function AvatarEasterEgg() {
       <button
         type="button"
         onClick={handleAvatarClick}
-        aria-label="Efe Kırbaş profile photo"
+        aria-label="Efe KIRBAŞ profile photo"
         className="cursor-pointer rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       >
         <Image
           draggable={false}
           src="/images/efek.jpg"
-          alt="Efe Kırbaş @efek — Vulnerability Researcher"
+          alt="Efe KIRBAŞ @efek — Vulnerability Researcher"
           width={250}
           height={250}
           priority={true}

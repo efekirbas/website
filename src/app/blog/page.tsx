@@ -5,9 +5,9 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Security research writeups, CVE analyses, and penetration testing articles by Efe Kırbaş.",
+    "Security research writeups, CVE analyses, and penetration testing articles by Efe KIRBAŞ.",
   keywords: [
-    "Efe Kırbaş blog",
+    "Efe KIRBAŞ blog",
     "Efe Kirbas security research",
     "CVE analyses",
     "vulnerability writeups",
@@ -16,14 +16,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Blog",
     description:
-      "Security research writeups, CVE analyses, and penetration testing articles by Efe Kırbaş.",
+      "Security research writeups, CVE analyses, and penetration testing articles by Efe KIRBAŞ.",
     url: "/blog",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blog | Efe Kırbaş",
+    title: "Blog | Efe KIRBAŞ",
     description:
-      "Security research writeups, CVE analyses, and penetration testing articles by Efe Kırbaş.",
+      "Security research writeups, CVE analyses, and penetration testing articles by Efe KIRBAŞ.",
   },
   alternates: {
     canonical: "/blog",
