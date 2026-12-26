@@ -99,7 +99,7 @@ export function CommandMenu({
     handleOpenChange(false);
 
     if (cmd === "whoami") {
-      toast("uid=1337(efek) gid=1337(researchers)", {
+      toast("uid=1337(efek) gid=1337(infosec)", {
         id: "terminal-cmd",
         description:
           "Vulnerability Researcher · Open to on-site cybersecurity internships in Istanbul.",
