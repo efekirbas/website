@@ -23,6 +23,13 @@ const SEVERITY_COLORS: Record<CveItem["severity"], number> = {
   MEDIUM: 0xf59e0b,
 };
 
+const VENDOR_LOGOS: Record<string, { src: string; insetRatio: number }> = {
+  PayTR: { src: "/images/vendors/paytr.png", insetRatio: 0.1 },
+  HAVELSAN: { src: "/images/vendors/havelsan.jpg", insetRatio: 0.1 },
+  Trendyol: { src: "/images/vendors/trendyol.jpg", insetRatio: 0.12 },
+  "Wiro AI": { src: "/images/vendors/wiro-ai.jpg", insetRatio: 0.12 },
+};
+
 function createTightGlowTexture(): THREE.CanvasTexture {
   const size = 128;
   const canvas = document.createElement("canvas");
@@ -53,8 +60,11 @@ function createTightGlowTexture(): THREE.CanvasTexture {
 function createCircularAvatarTexture(
   imageUrl: string,
   ringStroke: string,
+  options?: { bgColor?: string; insetRatio?: number },
 ): { texture: THREE.CanvasTexture; cancel: () => void } {
   const size = 256;
+  const bgColor = options?.bgColor ?? "#18181b";
+  const insetRatio = options?.insetRatio ?? 0;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -65,7 +75,7 @@ function createCircularAvatarTexture(
     ctx.clearRect(0, 0, size, size);
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, size / 2 - 8, 0, Math.PI * 2);
-    ctx.fillStyle = "#18181b";
+    ctx.fillStyle = bgColor;
     ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = ringStroke;
@@ -93,10 +103,15 @@ function createCircularAvatarTexture(
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, radius, 0, Math.PI * 2);
     ctx.closePath();
+    ctx.fillStyle = bgColor;
+    ctx.fill();
     ctx.clip();
 
+    const insetPx = radius * 2 * insetRatio;
+    const drawSize = radius * 2 - insetPx * 2;
+    const dest = pad + insetPx;
+
     const imgAspect = img.width / Math.max(img.height, 1);
-    const drawSize = radius * 2;
     let sx = 0;
     let sy = 0;
     let sWidth = img.width;
@@ -116,8 +131,8 @@ function createCircularAvatarTexture(
       sy,
       sWidth,
       sHeight,
-      pad,
-      pad,
+      dest,
+      dest,
       drawSize,
       drawSize,
     );
@@ -363,12 +378,14 @@ export default function CveGraphCanvas({
     const edges: EdgeRecord[] = [];
     const billboardRings: THREE.Object3D[] = [];
     const criticalPulseRings: THREE.Mesh[] = [];
+    const cancelImageLoads: Array<() => void> = [];
 
     // Shared crisp unlit beacon geometries
     const hitSphereGeo = track(new THREE.SphereGeometry(1, 12, 12));
     const hubRingGeo = track(new THREE.RingGeometry(0.56, 0.585, 64));
     const vendorCoreGeo = track(new THREE.SphereGeometry(0.085, 20, 20));
     const vendorRingGeo = track(new THREE.RingGeometry(0.16, 0.18, 40));
+    const vendorLogoRingGeo = track(new THREE.RingGeometry(0.255, 0.272, 48));
     const cveCoreGeo = track(new THREE.SphereGeometry(1, 24, 24));
     const cveRingGeo = track(new THREE.RingGeometry(1.75, 1.96, 48));
     const cveOuterCriticalRingGeo = track(new THREE.RingGeometry(2.45, 2.6, 48));
@@ -393,6 +410,7 @@ export default function CveGraphCanvas({
           : "rgba(24, 24, 27, 0.25)",
     );
     track(avatarAsset.texture);
+    cancelImageLoads.push(avatarAsset.cancel);
 
     const avatarMat = track(
       new THREE.SpriteMaterial({
@@ -483,29 +501,67 @@ export default function CveGraphCanvas({
         Math.sin(baseAngle) * vendorRadius,
       );
 
-      // Minimal monochrome vendor beacon: crisp core dot + hairline ring
       const vendorGroup = new THREE.Group();
       vendorGroup.position.copy(vendorPos);
 
-      const vendorCoreMat = track(
-        new THREE.MeshBasicMaterial({
-          color: vendorDotHex,
-        }),
-      );
-      const vendorCore = new THREE.Mesh(vendorCoreGeo, vendorCoreMat);
-      vendorGroup.add(vendorCore);
+      const logoConfig = VENDOR_LOGOS[vendorName];
+      if (logoConfig) {
+        const vendorLogoAsset = createCircularAvatarTexture(
+          logoConfig.src,
+          isOrange
+            ? "rgba(249, 115, 22, 0.55)"
+            : isDark
+              ? "rgba(255, 255, 255, 0.25)"
+              : "rgba(24, 24, 27, 0.18)",
+          { bgColor: "#ffffff", insetRatio: logoConfig.insetRatio },
+        );
+        track(vendorLogoAsset.texture);
+        cancelImageLoads.push(vendorLogoAsset.cancel);
 
-      const vendorRingMat = track(
-        new THREE.MeshBasicMaterial({
-          color: structureHex,
-          transparent: true,
-          opacity: isDark ? 0.45 : 0.5,
-          side: THREE.DoubleSide,
-        }),
-      );
-      const vendorRing = new THREE.Mesh(vendorRingGeo, vendorRingMat);
-      vendorGroup.add(vendorRing);
-      billboardRings.push(vendorRing);
+        const vendorLogoMat = track(
+          new THREE.SpriteMaterial({
+            map: vendorLogoAsset.texture,
+            transparent: true,
+            depthTest: true,
+            depthWrite: false,
+          }),
+        );
+        const vendorLogoSprite = new THREE.Sprite(vendorLogoMat);
+        vendorLogoSprite.scale.set(0.46, 0.46, 1);
+        vendorGroup.add(vendorLogoSprite);
+
+        const vendorRingMat = track(
+          new THREE.MeshBasicMaterial({
+            color: structureHex,
+            transparent: true,
+            opacity: isDark ? 0.32 : 0.36,
+            side: THREE.DoubleSide,
+          }),
+        );
+        const vendorRing = new THREE.Mesh(vendorLogoRingGeo, vendorRingMat);
+        vendorGroup.add(vendorRing);
+        billboardRings.push(vendorRing);
+      } else {
+        const vendorCoreMat = track(
+          new THREE.MeshBasicMaterial({
+            color: vendorDotHex,
+          }),
+        );
+        const vendorCore = new THREE.Mesh(vendorCoreGeo, vendorCoreMat);
+        vendorGroup.add(vendorCore);
+
+        const vendorRingMat = track(
+          new THREE.MeshBasicMaterial({
+            color: structureHex,
+            transparent: true,
+            opacity: isDark ? 0.45 : 0.5,
+            side: THREE.DoubleSide,
+          }),
+        );
+        const vendorRing = new THREE.Mesh(vendorRingGeo, vendorRingMat);
+        vendorGroup.add(vendorRing);
+        billboardRings.push(vendorRing);
+      }
 
       graphGroup.add(vendorGroup);
 
@@ -520,7 +576,7 @@ export default function CveGraphCanvas({
       track(vendorLabel.material);
       vendorLabel.sprite.position.set(
         vendorPos.x,
-        vendorPos.y + 0.34,
+        vendorPos.y + (logoConfig ? 0.39 : 0.34),
         vendorPos.z,
       );
       graphGroup.add(vendorLabel.sprite);
@@ -1085,7 +1141,9 @@ export default function CveGraphCanvas({
     animate();
 
     return () => {
-      avatarAsset.cancel();
+      for (const cancel of cancelImageLoads) {
+        cancel();
+      }
       window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       domEl.removeEventListener("pointerdown", handlePointerDown);
