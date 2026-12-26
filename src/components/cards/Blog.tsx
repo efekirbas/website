@@ -19,7 +19,7 @@ export default function Blog({
   return (
     <Link
       href={`/blog/${article.slug}`}
-      className="flex h-20 w-full cursor-pointer flex-col items-start justify-center gap-1 rounded-lg border px-4 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5 xl:h-16 xl:gap-0"
+      className="flex h-20 w-full cursor-pointer flex-col items-start justify-center gap-1 rounded-lg border px-4 drop-shadow-xl transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5 xl:h-16 xl:gap-0"
     >
       <div className="flex w-full items-center justify-between gap-3">
         <span className="line-clamp-1 min-w-0 flex-1 text-sm">{article.title}</span>

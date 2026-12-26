@@ -14,7 +14,7 @@ export default function CveCard({ cve }: { cve: CveItem }) {
   const badgeClass = severityConfig[cve.severity];
 
   return (
-    <div className="flex flex-col justify-between rounded-lg border bg-secondary/20 p-4 transition-all duration-300 hover:border-zinc-500/40 hover:bg-secondary/40 dark:bg-primary/40 dark:hover:bg-primary/70">
+    <div className="flex flex-col justify-between rounded-lg border bg-secondary/20 p-4 transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/40 dark:bg-primary/40 dark:hover:bg-primary/70">
       <div className="flex flex-col gap-2">
         {/* Header: CVE ID + Severity Badge on row 1, Vendor · Product on row 2 */}
         <div className="flex flex-col gap-1">
@@ -60,7 +60,7 @@ export default function CveCard({ cve }: { cve: CveItem }) {
           {cve.writeupUrl && (
             <Link
               href={cve.writeupUrl}
-              className="inline-flex items-center gap-1 text-xs text-muted hover:text-black dark:hover:text-white transition-colors"
+              className="inline-flex items-center gap-1 text-xs text-muted transition-colors duration-200 hover:text-black dark:hover:text-white"
             >
               <FileText className="size-3" />
               <span>Writeup</span>
@@ -70,10 +70,10 @@ export default function CveCard({ cve }: { cve: CveItem }) {
             href={cve.cveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-muted hover:text-black dark:hover:text-white transition-colors"
+            className="group/ext inline-flex items-center gap-1 text-xs text-muted transition-colors duration-200 hover:text-black dark:hover:text-white"
           >
             <span>cve.org</span>
-            <ExternalLink className="size-3" />
+            <ExternalLink className="size-3 transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/ext:translate-x-0 motion-reduce:group-hover/ext:translate-y-0" />
           </a>
         </div>
       </div>

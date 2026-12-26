@@ -23,7 +23,7 @@ export default function Repository({
       href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex min-h-[4rem] w-full cursor-pointer items-center justify-between rounded-lg border px-3.5 py-3 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5"
+      className="flex min-h-[4rem] w-full cursor-pointer items-center justify-between rounded-lg border px-3.5 py-3 drop-shadow-xl transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">

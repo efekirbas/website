@@ -25,7 +25,7 @@ export default function Certificate({
       href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex min-h-20 w-full cursor-pointer items-center justify-between rounded-lg border px-5 py-3 drop-shadow-xl transition-colors duration-300 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70"
+      className="flex min-h-20 w-full cursor-pointer items-center justify-between rounded-lg border px-5 py-3 drop-shadow-xl transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70"
     >
       <div className="flex flex-row items-center gap-3">
         <Avatar className="size-[3.2rem] shrink-0 overflow-hidden rounded-md border border-border">
