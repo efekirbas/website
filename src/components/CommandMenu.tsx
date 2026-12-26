@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Home, Menu, Network, Terminal } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,6 +46,7 @@ export function CommandMenu({
   const openedViaKeyboardRef = React.useRef<boolean>(false);
   const pendingScrollTopRef = React.useRef<boolean>(false);
   const shieldCleanupRef = React.useRef<(() => void) | null>(null);
+  const closeRafRef = React.useRef<number | null>(null);
 
   const activateClickShield = React.useCallback(() => {
     if (typeof document === "undefined") return;
@@ -55,23 +57,43 @@ export function CommandMenu({
 
     setClickShield(true);
 
-    const swallowClick = (event: MouseEvent) => {
-      event.preventDefault();
+    const swallowEvent = (event: Event) => {
+      if (event.cancelable) {
+        event.preventDefault();
+      }
       event.stopPropagation();
       event.stopImmediatePropagation();
     };
 
-    document.addEventListener("click", swallowClick, true);
+    const blockedEvents = [
+      "click",
+      "mousedown",
+      "mouseup",
+      "pointerdown",
+      "pointerup",
+      "touchend",
+    ] as const;
+
+    for (const type of blockedEvents) {
+      document.addEventListener(type, swallowEvent, {
+        capture: true,
+        passive: false,
+      });
+    }
 
     const timer = window.setTimeout(() => {
-      document.removeEventListener("click", swallowClick, true);
+      for (const type of blockedEvents) {
+        document.removeEventListener(type, swallowEvent, true);
+      }
       setClickShield(false);
       shieldCleanupRef.current = null;
-    }, 350);
+    }, 450);
 
     shieldCleanupRef.current = () => {
       window.clearTimeout(timer);
-      document.removeEventListener("click", swallowClick, true);
+      for (const type of blockedEvents) {
+        document.removeEventListener(type, swallowEvent, true);
+      }
       setClickShield(false);
     };
   }, []);
@@ -82,12 +104,30 @@ export function CommandMenu({
 
   React.useEffect(() => {
     return () => {
+      if (closeRafRef.current !== null) {
+        window.cancelAnimationFrame(closeRafRef.current);
+      }
       if (shieldCleanupRef.current) {
         shieldCleanupRef.current();
         shieldCleanupRef.current = null;
       }
     };
   }, []);
+
+  const closeWithShield = React.useCallback(() => {
+    activateClickShield();
+    if (closeRafRef.current !== null) {
+      window.cancelAnimationFrame(closeRafRef.current);
+    }
+    // Wait one animation frame so the body-portaled full-screen shield paints
+    // before Radix unmounts the dialog (prevents iOS Safari tap-through).
+    closeRafRef.current = window.requestAnimationFrame(() => {
+      closeRafRef.current = null;
+      isOpenRef.current = false;
+      setOpen(false);
+      setSearch("");
+    });
+  }, [activateClickShield]);
 
   const handleOpenChange = React.useCallback(
     (nextOpen: boolean) => {
@@ -134,7 +174,7 @@ export function CommandMenu({
   }, []);
 
   function handleRedirect(href: string, external?: boolean) {
-    handleOpenChange(false);
+    closeWithShield();
     if (!external) {
       pendingScrollTopRef.current = true;
       if (pathname !== href) {
@@ -149,7 +189,7 @@ export function CommandMenu({
   }
 
   function runTerminalCommand(cmd: "whoami" | "sudo" | "flag" | "orange" | "coffee") {
-    handleOpenChange(false);
+    closeWithShield();
 
     if (cmd === "whoami") {
       toast("uid=1337(efek) gid=1337(infosec)", {
@@ -372,16 +412,27 @@ export function CommandMenu({
           )}
         </CommandList>
       </CommandDialog>
-      {clickShield && (
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 z-[60] touch-none"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-        />
-      )}
+      {clickShield &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 z-[100] touch-none select-none"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          />,
+          document.body,
+        )}
     </>
   );
 }
