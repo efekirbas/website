@@ -37,7 +37,7 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
           "efek",
           "efek.me",
           "efekirbas",
-          "efekirbas78",
+          "efekrbsss",
         ],
         url: SITE_URL,
         image: `${SITE_URL}/images/efek.jpg`,

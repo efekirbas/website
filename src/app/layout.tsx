@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     "efek",
     "efek.me",
     "efekirbas",
-    "efekirbas78",
+    "efekrbsss",
     "Vulnerability Researcher",
     "Security Researcher",
     "Penetration Tester",

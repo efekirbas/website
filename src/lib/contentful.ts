@@ -142,6 +142,7 @@ export async function getProjects(preview = isDevelopment) {
 }
 
 const REMOVED_SOCIALS = ["x", "x (twitter)", "twitter", "linkedin"];
+const INSTAGRAM_URL = "https://www.instagram.com/efekrbsss";
 
 function isActiveSocial(item: { name?: string; url?: string } | null | undefined) {
   if (!item) return false;
@@ -153,6 +154,15 @@ function isActiveSocial(item: { name?: string; url?: string } | null | undefined
     !url.includes("twitter.com/") &&
     !url.includes("linkedin.com/")
   );
+}
+
+function normalizeSocial<T extends { name?: string; url?: string }>(item: T): T {
+  const name = item.name?.trim().toLowerCase() ?? "";
+  const url = item.url?.trim().toLowerCase() ?? "";
+  if (name === "instagram" || url.includes("instagram.com/")) {
+    return { ...item, url: INSTAGRAM_URL };
+  }
+  return item;
 }
 
 export async function getSocials(preview = isDevelopment) {
@@ -174,12 +184,12 @@ export async function getSocials(preview = isDevelopment) {
     );
     const items = entry?.data?.socialsCollection?.items;
     if (Array.isArray(items) && items.length > 0) {
-      return items.filter(isActiveSocial);
+      return items.filter(isActiveSocial).map(normalizeSocial);
     }
   } catch (error) {
     // fallback
   }
-  return fallbackSocials.filter(isActiveSocial);
+  return fallbackSocials.filter(isActiveSocial).map(normalizeSocial);
 }
 
 export async function getExperiences(preview = isDevelopment) {
