@@ -91,22 +91,18 @@ export default function CveGraphModal() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="h-[82vh] max-h-[680px] min-h-[480px] w-[94vw] max-w-4xl gap-0 overflow-hidden border bg-card p-0 shadow-2xl sm:h-[78vh] sm:rounded-xl">
-        <DialogTitle className="sr-only">
-          Interactive 3D CVE Attack Graph
-        </DialogTitle>
+        <DialogTitle className="sr-only">CVE Graph</DialogTitle>
         <DialogDescription className="sr-only">
-          Interactive Three.js 3D graph visualizing published CVEs grouped by
-          vendor. Drag to rotate, scroll or pinch to zoom, and select nodes to
-          inspect details.
+          Interactive 3D graph of published CVEs grouped by vendor.
         </DialogDescription>
 
-        <div className="relative h-full w-full overflow-hidden bg-[radial-gradient(ellipse_at_center,hsl(var(--accent)/0.45)_0%,hsl(var(--card))_75%)]">
+        <div className="relative h-full w-full overflow-hidden bg-card">
           {/* Top HUD */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-card/90 via-card/55 to-transparent px-4 py-3 pr-12">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-card via-card/60 to-transparent px-4 py-3 pr-12">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-foreground">
-                <Network className="size-3.5 text-emerald-500" />
-                CVE Attack Graph
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-foreground">
+                <Network className="size-3.5 text-muted" />
+                CVE Graph
               </span>
               <span className="hidden font-mono text-[11px] text-muted sm:inline">
                 {cveList.length} CVEs · {vendorCount} Vendors
@@ -116,23 +112,23 @@ export default function CveGraphModal() {
             <div className="pointer-events-auto flex items-center gap-3">
               <div className="hidden items-center gap-2.5 text-[11px] text-muted md:flex">
                 <span className="inline-flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-rose-500" />
+                  <span className="size-1.5 rounded-full bg-rose-500" />
                   Critical
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-rose-400" />
+                  <span className="size-1.5 rounded-full bg-rose-400" />
                   High
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-amber-500" />
+                  <span className="size-1.5 rounded-full bg-amber-500" />
                   Medium
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1 rounded-md border bg-background/70 px-2 py-1 font-mono text-[11px] text-muted backdrop-blur-md transition-colors duration-200 hover:border-foreground/25 hover:text-foreground"
-                title="Reset camera view"
+                className="inline-flex items-center gap-1 rounded-md border bg-background/80 px-2 py-1 font-mono text-[11px] text-muted backdrop-blur-md transition-colors duration-200 hover:border-foreground/25 hover:text-foreground"
+                title="Reset view"
               >
                 <RotateCcw className="size-3" />
                 <span>Reset</span>
@@ -143,12 +139,12 @@ export default function CveGraphModal() {
           {/* Hover Tooltip Pill */}
           {hoverInfo && (
             <div className="pointer-events-none absolute left-1/2 top-14 z-10 -translate-x-1/2">
-              <div className="flex items-center gap-2 whitespace-nowrap rounded-full border bg-background/85 px-3 py-1 font-mono text-[11px] shadow-lg backdrop-blur-md">
+              <div className="flex items-center gap-2 whitespace-nowrap rounded-full border bg-background/90 px-3 py-1 font-mono text-[11px] shadow-md backdrop-blur-md">
                 {hoverInfo.kind === "cve" ? (
                   <>
                     <span
                       className={cn(
-                        "size-2 rounded-full",
+                        "size-1.5 rounded-full",
                         severityDotClass[hoverInfo.cve.severity],
                       )}
                     />
@@ -183,9 +179,9 @@ export default function CveGraphModal() {
           )}
 
           {/* Bottom HUD: Selected CVE Detail or Quick Jump Pills */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card/95 via-card/65 to-transparent p-3 sm:p-4">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card via-card/70 to-transparent p-3 sm:p-4">
             {selectedCve ? (
-              <div className="pointer-events-auto mx-auto max-w-2xl rounded-lg border bg-background/90 p-3.5 shadow-xl backdrop-blur-md">
+              <div className="pointer-events-auto mx-auto max-w-2xl rounded-lg border bg-background/95 p-3.5 shadow-xl backdrop-blur-md">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -221,31 +217,26 @@ export default function CveGraphModal() {
                   </button>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5">
-                  <span className="text-[11px] text-muted">
-                    Select another node or drag to continue exploring
-                  </span>
-                  <div className="flex items-center gap-3">
-                    {selectedCve.writeupUrl && (
-                      <Link
-                        href={selectedCve.writeupUrl}
-                        onClick={() => handleOpenChange(false)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors duration-200 hover:text-foreground"
-                      >
-                        <FileText className="size-3.5" />
-                        <span>Writeup</span>
-                      </Link>
-                    )}
-                    <a
-                      href={selectedCve.cveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/ext inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors duration-200 hover:text-foreground"
+                <div className="mt-3 flex items-center justify-end gap-3 border-t border-border/60 pt-2.5">
+                  {selectedCve.writeupUrl && (
+                    <Link
+                      href={selectedCve.writeupUrl}
+                      onClick={() => handleOpenChange(false)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors duration-200 hover:text-foreground"
                     >
-                      <span>cve.org</span>
-                      <ExternalLink className="size-3.5 transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
-                    </a>
-                  </div>
+                      <FileText className="size-3.5" />
+                      <span>Writeup</span>
+                    </Link>
+                  )}
+                  <a
+                    href={selectedCve.cveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/ext inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors duration-200 hover:text-foreground"
+                  >
+                    <span>cve.org</span>
+                    <ExternalLink className="size-3.5 transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
+                  </a>
                 </div>
               </div>
             ) : (
@@ -256,7 +247,7 @@ export default function CveGraphModal() {
                       key={cve.id}
                       type="button"
                       onClick={() => setSelectedCve(cve)}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-md border bg-background/75 px-2 py-1 font-mono text-[11px] text-foreground/85 backdrop-blur-md transition-colors duration-200 hover:border-foreground/25 hover:bg-background hover:text-foreground"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-md border bg-background/80 px-2 py-1 font-mono text-[11px] text-foreground/85 backdrop-blur-md transition-colors duration-200 hover:border-foreground/25 hover:bg-background hover:text-foreground"
                     >
                       <span
                         className={cn(
@@ -269,12 +260,8 @@ export default function CveGraphModal() {
                   ))}
                 </div>
                 <span className="font-mono text-[11px] text-muted">
-                  <span className="sm:hidden">
-                    Drag to orbit · Pinch to zoom · Tap a node
-                  </span>
-                  <span className="hidden sm:inline">
-                    Drag to orbit · Scroll to zoom · Click any node to inspect
-                  </span>
+                  <span className="sm:hidden">Drag · Pinch · Tap</span>
+                  <span className="hidden sm:inline">Drag · Zoom · Click</span>
                 </span>
               </div>
             )}
