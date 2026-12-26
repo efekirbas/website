@@ -40,15 +40,68 @@ export function CommandMenu({
   const lenis = useLenis();
   const [open, setOpen] = React.useState<boolean>(false);
   const [search, setSearch] = React.useState<string>("");
+  const [clickShield, setClickShield] = React.useState<boolean>(false);
+  const isOpenRef = React.useRef<boolean>(false);
   const openedViaKeyboardRef = React.useRef<boolean>(false);
   const pendingScrollTopRef = React.useRef<boolean>(false);
+  const shieldCleanupRef = React.useRef<(() => void) | null>(null);
 
-  const handleOpenChange = React.useCallback((nextOpen: boolean) => {
-    setOpen(nextOpen);
-    if (!nextOpen) {
-      setSearch("");
+  const activateClickShield = React.useCallback(() => {
+    if (typeof document === "undefined") return;
+
+    if (shieldCleanupRef.current) {
+      shieldCleanupRef.current();
     }
+
+    setClickShield(true);
+
+    const swallowClick = (event: MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+    };
+
+    document.addEventListener("click", swallowClick, true);
+
+    const timer = window.setTimeout(() => {
+      document.removeEventListener("click", swallowClick, true);
+      setClickShield(false);
+      shieldCleanupRef.current = null;
+    }, 350);
+
+    shieldCleanupRef.current = () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("click", swallowClick, true);
+      setClickShield(false);
+    };
   }, []);
+
+  React.useEffect(() => {
+    isOpenRef.current = open;
+  }, [open]);
+
+  React.useEffect(() => {
+    return () => {
+      if (shieldCleanupRef.current) {
+        shieldCleanupRef.current();
+        shieldCleanupRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (isOpenRef.current && !nextOpen) {
+        activateClickShield();
+      }
+      isOpenRef.current = nextOpen;
+      setOpen(nextOpen);
+      if (!nextOpen) {
+        setSearch("");
+      }
+    },
+    [activateClickShield],
+  );
 
   React.useEffect(() => {
     if (!open && pendingScrollTopRef.current) {
@@ -184,7 +237,7 @@ export function CommandMenu({
   return (
     <>
       <HoverCard openDelay={250} closeDelay={250}>
-        <HoverCardTrigger>
+        <HoverCardTrigger asChild>
           <Button
             onClick={() => {
               openedViaKeyboardRef.current = false;
@@ -319,6 +372,16 @@ export function CommandMenu({
           )}
         </CommandList>
       </CommandDialog>
+      {clickShield && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-[60] touch-none"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        />
+      )}
     </>
   );
 }
