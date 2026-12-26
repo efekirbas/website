@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Home, Menu, Terminal } from "lucide-react";
+import { Home, Menu, Network, Terminal } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -27,6 +27,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Social } from "@/components/layouts/Navbar";
 import { useLenis } from "lenis/react";
 import { toggleCveOrangeMode } from "@/components/CveLogoEasterEgg";
+import CveGraphModal, { openCveGraph } from "@/components/CveGraphModal";
 
 export function CommandMenu({
   full,
@@ -236,6 +237,17 @@ export function CommandMenu({
                 <span>{item.label}</span>
               </CommandItem>
             ))}
+            <CommandItem
+              value="3D CVE Graph"
+              keywords={["3d", "cve", "graph", "network", "three", "map"]}
+              onSelect={() => {
+                handleOpenChange(false);
+                setTimeout(openCveGraph, 120);
+              }}
+            >
+              <Network className="mr-2 h-4 w-4" />
+              <span>3D CVE Graph</span>
+            </CommandItem>
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Social">
@@ -308,6 +320,7 @@ export function CommandMenu({
           )}
         </CommandList>
       </CommandDialog>
+      <CveGraphModal />
     </>
   );
 }
