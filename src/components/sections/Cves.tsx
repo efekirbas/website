@@ -1,8 +1,10 @@
 import React from "react";
+import Link from "next/link";
+import { Network } from "lucide-react";
 import { cveList } from "@/data/cves";
 import CveCard from "@/components/cards/CveCard";
 import CveLogoEasterEgg from "@/components/CveLogoEasterEgg";
-import { CveGraphTrigger } from "@/components/CveGraphModal";
+import { Button } from "@/components/ui/button";
 
 export default function Cves() {
   return (
@@ -17,7 +19,17 @@ export default function Cves() {
             {cveList.length} Published
           </span>
         </div>
-        <CveGraphTrigger />
+        <Button
+          asChild
+          size="sm"
+          variant="outline"
+          className="h-6 px-2.5 text-xs text-muted transition-colors duration-200 hover:border-foreground/25 hover:text-foreground"
+        >
+          <Link href="/cve-graph" className="inline-flex items-center gap-1.5">
+            <Network className="size-3.5" />
+            <span>3D Graph</span>
+          </Link>
+        </Button>
       </div>
 
       {/* Grid of CVE Cards */}

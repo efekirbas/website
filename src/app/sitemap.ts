@@ -33,6 +33,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    {
+      url: `${SITE_URL}/cve-graph`,
+      lastModified: latestArticleDate,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
   ];
 
   const articleRoutes: MetadataRoute.Sitemap = articles.map((article) => ({

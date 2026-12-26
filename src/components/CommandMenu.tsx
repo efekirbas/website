@@ -27,7 +27,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { Social } from "@/components/layouts/Navbar";
 import { useLenis } from "lenis/react";
 import { toggleCveOrangeMode } from "@/components/CveLogoEasterEgg";
-import CveGraphModal, { openCveGraph } from "@/components/CveGraphModal";
 
 export function CommandMenu({
   full,
@@ -166,11 +165,17 @@ export function CommandMenu({
       label: "Blog",
       url: "/blog",
     },
+    {
+      icon: <Network className="mr-2 h-4 w-4" />,
+      label: "CVE Graph",
+      url: "/cve-graph",
+    },
   ];
 
   const activePage = React.useMemo(() => {
     if (pathname?.startsWith("/blog")) return "Blog";
     if (pathname?.startsWith("/repositories")) return "Repositories";
+    if (pathname?.startsWith("/cve-graph")) return "CVE Graph";
     return "Home";
   }, [pathname]);
 
@@ -230,6 +235,11 @@ export function CommandMenu({
             {pages.map((item) => (
               <CommandItem
                 value={item.label}
+                keywords={
+                  item.url === "/cve-graph"
+                    ? ["3d", "cve", "graph", "network", "three", "map"]
+                    : undefined
+                }
                 onSelect={() => handleRedirect(item.url)}
                 key={item.url}
               >
@@ -237,17 +247,6 @@ export function CommandMenu({
                 <span>{item.label}</span>
               </CommandItem>
             ))}
-            <CommandItem
-              value="3D CVE Graph"
-              keywords={["3d", "cve", "graph", "network", "three", "map"]}
-              onSelect={() => {
-                handleOpenChange(false);
-                setTimeout(openCveGraph, 120);
-              }}
-            >
-              <Network className="mr-2 h-4 w-4" />
-              <span>3D CVE Graph</span>
-            </CommandItem>
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Social">
@@ -320,7 +319,6 @@ export function CommandMenu({
           )}
         </CommandList>
       </CommandDialog>
-      <CveGraphModal />
     </>
   );
 }
