@@ -20,13 +20,13 @@ const CveGraphCanvas = dynamic(() => import("@/components/CveGraphCanvas"), {
 const severityBadgeClass: Record<CveItem["severity"], string> = {
   CRITICAL: "bg-rose-500 text-white dark:bg-rose-500/90",
   HIGH: "bg-rose-500 text-white dark:bg-rose-500/90",
-  MEDIUM: "bg-amber-600 text-white dark:bg-amber-600/90",
+  MEDIUM: "bg-[#ffe08a] text-zinc-950 dark:bg-[#ffe08a]/95",
 };
 
 const severityDotClass: Record<CveItem["severity"], string> = {
   CRITICAL: "bg-rose-500",
   HIGH: "bg-rose-400",
-  MEDIUM: "bg-amber-500",
+  MEDIUM: "bg-[#ffe08a]",
 };
 
 const vendorCount = new Set(cveList.map((cve) => cve.vendor)).size;
@@ -69,7 +69,7 @@ export default function CveGraphView() {
               High
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="size-1.5 rounded-full bg-amber-500" />
+              <span className="size-1.5 rounded-full bg-[#ffe08a]" />
               Medium
             </span>
           </div>

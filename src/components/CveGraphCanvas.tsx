@@ -20,7 +20,7 @@ interface CveGraphCanvasProps {
 const SEVERITY_COLORS: Record<CveItem["severity"], number> = {
   CRITICAL: 0xf43f5e,
   HIGH: 0xfb7185,
-  MEDIUM: 0xf59e0b,
+  MEDIUM: 0xffe08a,
 };
 
 const VENDOR_LOGOS: Record<string, { src: string; insetRatio: number }> = {

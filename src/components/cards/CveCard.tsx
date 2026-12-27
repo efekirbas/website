@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const severityConfig = {
   CRITICAL: "bg-rose-500 text-white dark:bg-rose-500/90",
   HIGH: "bg-rose-500 text-white dark:bg-rose-500/90",
-  MEDIUM: "bg-amber-600 text-white dark:bg-amber-600/90",
+  MEDIUM: "bg-[#ffe08a] text-zinc-950 dark:bg-[#ffe08a]/95",
 };
 
 export default function CveCard({ cve }: { cve: CveItem }) {
