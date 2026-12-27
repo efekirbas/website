@@ -13,7 +13,7 @@ export default function Head() {
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold">I&apos;m Efe KIRBAŞ</h1>
           <span className="text-muted xl:text-xl">
-            Vulnerability Researcher from Türkiye. <br className="sm:hidden" />
+            Security Researcher from Türkiye. <br className="sm:hidden" />
             <span className="whitespace-nowrap">
               Finding flaws with <HeartEasterEgg />
             </span>

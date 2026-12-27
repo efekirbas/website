@@ -101,7 +101,7 @@ export default function AvatarEasterEgg() {
         <Image
           draggable={false}
           src="/images/efek.jpg"
-          alt="Efe KIRBAŞ @efek — Vulnerability Researcher"
+          alt="Efe KIRBAŞ @efek — Security Researcher"
           width={250}
           height={250}
           priority={true}

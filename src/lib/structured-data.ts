@@ -41,9 +41,9 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
         ],
         url: SITE_URL,
         image: `${SITE_URL}/images/efek.jpg`,
-        jobTitle: "Vulnerability Researcher",
+        jobTitle: "Security Researcher",
         description:
-          "Efe KIRBAŞ is a Vulnerability Researcher from Türkiye specializing in vulnerability discovery, CVE research, penetration testing, web and cloud security, and AI/MCP security.",
+          "Efe KIRBAŞ is a Security Researcher from Türkiye specializing in vulnerability discovery, CVE research, penetration testing, web and cloud security, and AI/MCP security.",
         nationality: {
           "@type": "Country",
           name: "Türkiye",
@@ -148,7 +148,7 @@ export function getHomePageJsonLd() {
         "@type": "ProfilePage",
         "@id": `${SITE_URL}/#profile`,
         url: SITE_URL,
-        name: "Efe KIRBAŞ @efek — Vulnerability Researcher",
+        name: "Efe KIRBAŞ @efek — Security Researcher",
         isPartOf: { "@id": WEBSITE_ID },
         mainEntity: { "@id": PERSON_ID },
         about: { "@id": PERSON_ID },

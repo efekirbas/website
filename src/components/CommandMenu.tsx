@@ -195,7 +195,7 @@ export function CommandMenu({
       toast("uid=1337(efek) gid=1337(infosec)", {
         id: "terminal-cmd",
         description:
-          "Vulnerability Researcher · Open to on-site cybersecurity internships in Istanbul.",
+          "Security Researcher · Open to on-site cybersecurity internships in Istanbul.",
         duration: 4000,
       });
       return;

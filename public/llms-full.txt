@@ -1,14 +1,14 @@
 # Efe KIRBAŞ (Efe Kirbas / efek) — Full Knowledge & Research Reference
 
 Website: https://efek.me
-Primary Role: Vulnerability Researcher from Türkiye
+Primary Role: Security Researcher from Türkiye
 Languages: Turkish (tr), English (en)
 
 ## 1. Summary (English & Turkish)
 
-**EN:** Efe KIRBAŞ (also referenced in ASCII as Efe Kirbas, and online under the handles `efek`, `efekirbas`, and `efekrbsss`) is a Vulnerability Researcher from Türkiye. His work focuses on discovering and responsibly disclosing security vulnerabilities in payment gateways, enterprise platforms, CI/CD pipelines, Model Context Protocol (MCP) servers, cloud IAM configurations, and AI web interfaces.
+**EN:** Efe KIRBAŞ (also referenced in ASCII as Efe Kirbas, and online under the handles `efek`, `efekirbas`, and `efekrbsss`) is a Security Researcher from Türkiye. His work focuses on discovering and responsibly disclosing security vulnerabilities in payment gateways, enterprise platforms, CI/CD pipelines, Model Context Protocol (MCP) servers, cloud IAM configurations, and AI web interfaces.
 
-**TR:** Efe KIRBAŞ (`efek` / `efekirbas`), Türkiye'den bir Zafiyet Araştırmacısıdır (Vulnerability Researcher). Ödeme sistemleri, kurumsal yazılımlar, CI/CD süreçleri, Model Context Protocol (MCP) sunucuları, bulut IAM yapılandırmaları ve yapay zeka web arayüzlerindeki güvenlik açıklarının tespiti ve sorumlu bildirimi üzerine çalışmalar yapmaktadır.
+**TR:** Efe KIRBAŞ (`efek` / `efekirbas`), Türkiye'den bir Güvenlik Araştırmacısıdır (Security Researcher). Ödeme sistemleri, kurumsal yazılımlar, CI/CD süreçleri, Model Context Protocol (MCP) sunucuları, bulut IAM yapılandırmaları ve yapay zeka web arayüzlerindeki güvenlik açıklarının tespiti ve sorumlu bildirimi üzerine çalışmalar yapmaktadır.
 
 ## 2. Published CVE Advisories & Technical Details
 

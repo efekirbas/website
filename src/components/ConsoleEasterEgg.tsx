@@ -10,7 +10,7 @@ export default function ConsoleEasterEgg() {
     hasPrintedBanner = true;
 
     console.log(
-      "%c efek.me %c vulnerability researcher ",
+      "%c efek.me %c security researcher ",
       "background:#18181b;color:#fafafa;font-weight:700;padding:4px 8px;border-radius:4px 0 0 4px;border:1px solid #3f3f46;",
       "background:#27272a;color:#a1a1aa;padding:4px 8px;border-radius:0 4px 4px 0;border:1px solid #3f3f46;border-left:none;",
     );
