@@ -142,7 +142,7 @@ export async function getProjects(preview = isDevelopment) {
 }
 
 const REMOVED_SOCIALS = ["x", "x (twitter)", "twitter", "linkedin"];
-const INSTAGRAM_URL = "https://www.instagram.com/efekrbsss";
+const INSTAGRAM_URL = "https://www.instagram.com/efekirbas78";
 
 function isActiveSocial(item: { name?: string; url?: string } | null | undefined) {
   if (!item) return false;
