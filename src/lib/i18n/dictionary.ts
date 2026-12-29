@@ -472,7 +472,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     cves: {
       publishedCount: (count) => `${count} Yayında`,
       graph3d: "3D Grafik",
-      writeup: "İnceleme",
+      writeup: "Yazı",
       severity: {
         CRITICAL: "KRİTİK",
         HIGH: "YÜKSEK",
