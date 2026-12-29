@@ -1,9 +1,12 @@
 import React from "react";
 import { ChevronDown } from "lucide-react";
-import { getHomeFaqItems } from "@/lib/structured-data";
+import { getServerLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionary";
 
-export default function Faq() {
-  const items = getHomeFaqItems();
+export default async function Faq() {
+  const locale = await getServerLocale();
+  const dict = getDictionary(locale);
+  const items = dict.faq.items;
 
   return (
     <section
@@ -13,7 +16,7 @@ export default function Faq() {
     >
       <div className="flex w-full flex-row items-center justify-between">
         <h2 id="faq-heading" className="text-base font-normal text-muted">
-          FAQ
+          {dict.faq.sectionTitle}
         </h2>
       </div>
 

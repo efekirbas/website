@@ -28,6 +28,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Social } from "@/components/layouts/Navbar";
 import { useLenis } from "lenis/react";
 import { toggleCveOrangeMode } from "@/components/CveLogoEasterEgg";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export function CommandMenu({
   full,
@@ -39,6 +40,7 @@ export function CommandMenu({
   const router = useRouter();
   const pathname = usePathname();
   const lenis = useLenis();
+  const { locale, dict } = useLanguage();
   const [open, setOpen] = React.useState<boolean>(false);
   const [search, setSearch] = React.useState<string>("");
   const [clickShield, setClickShield] = React.useState<boolean>(false);
@@ -194,18 +196,16 @@ export function CommandMenu({
     if (cmd === "whoami") {
       toast("uid=1337(efek) gid=1337(infosec)", {
         id: "terminal-cmd",
-        description:
-          "Security Researcher · Open to on-site cybersecurity internships in Istanbul.",
+        description: dict.commandMenu.terminal.whoamiDesc,
         duration: 4000,
       });
       return;
     }
 
     if (cmd === "sudo") {
-      toast("Permission denied", {
+      toast(dict.commandMenu.terminal.sudoTitle, {
         id: "terminal-cmd",
-        description:
-          "efek is not in the sudoers file. This incident will be reported.",
+        description: dict.commandMenu.terminal.sudoDesc,
         duration: 3500,
       });
       return;
@@ -218,14 +218,14 @@ export function CommandMenu({
       }
       toast(flag, {
         id: "terminal-cmd",
-        description: "Flag copied. Also try curl -I https://efek.me",
+        description: dict.commandMenu.terminal.flagDesc,
         duration: 4000,
       });
       return;
     }
 
     if (cmd === "orange") {
-      toggleCveOrangeMode();
+      toggleCveOrangeMode(locale);
       return;
     }
 
@@ -233,10 +233,9 @@ export function CommandMenu({
       void fetch("/coffee", {
         headers: { Accept: "application/json" },
       }).catch(() => {});
-      toast("HTTP 418 · I'm a teapot", {
+      toast(dict.commandMenu.terminal.coffeeTitle, {
         id: "terminal-cmd",
-        description:
-          "Refusing to brew coffee (RFC 2324). Open /coffee or run curl -i efek.me/coffee.",
+        description: dict.commandMenu.terminal.coffeeDesc,
         duration: 4000,
       });
     }
@@ -244,23 +243,41 @@ export function CommandMenu({
 
   const pages = [
     {
+      id: "Home",
       icon: <Home className="mr-2 h-4 w-4" />,
-      label: "Home",
+      label: dict.commandMenu.pages.home,
+      keywords: ["home", "ana sayfa", "anasayfa", "index"],
       url: "/",
     },
     {
+      id: "Repositories",
       icon: <GoRepo className="mr-2 h-4 w-4" />,
-      label: "Repositories",
+      label: dict.commandMenu.pages.repositories,
+      keywords: ["repositories", "repos", "github", "projeler", "depolar"],
       url: "/repositories",
     },
     {
+      id: "Blog",
       icon: <GrArticle className="mr-2 h-4 w-4" />,
-      label: "Blog",
+      label: dict.commandMenu.pages.blog,
+      keywords: ["blog", "articles", "writeups", "yazılar", "makaleler"],
       url: "/blog",
     },
     {
+      id: "CVE Graph",
       icon: <Network className="mr-2 h-4 w-4" />,
-      label: "CVE Graph",
+      label: dict.commandMenu.pages.cveGraph,
+      keywords: [
+        "3d",
+        "cve",
+        "graph",
+        "grafik",
+        "grafiği",
+        "network",
+        "three",
+        "map",
+        "harita",
+      ],
       url: "/cve-graph",
     },
   ];
@@ -320,19 +337,15 @@ export function CommandMenu({
         <CommandInput
           value={search}
           onValueChange={setSearch}
-          placeholder="Type a command or search..."
+          placeholder={dict.commandMenu.placeholder}
         />
         <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandEmpty>{dict.commandMenu.empty}</CommandEmpty>
           <CommandGroup>
             {pages.map((item) => (
               <CommandItem
-                value={item.label}
-                keywords={
-                  item.url === "/cve-graph"
-                    ? ["3d", "cve", "graph", "network", "three", "map"]
-                    : undefined
-                }
+                value={item.id}
+                keywords={item.keywords}
                 onSelect={() => handleRedirect(item.url)}
                 key={item.url}
               >
@@ -342,7 +355,7 @@ export function CommandMenu({
             ))}
           </CommandGroup>
           <CommandSeparator />
-          <CommandGroup heading="Social">
+          <CommandGroup heading={dict.commandMenu.socialHeading}>
             {[...(socials || [])]
               .sort(
                 (
@@ -367,7 +380,7 @@ export function CommandMenu({
               ))}
           </CommandGroup>
           {showSecretCommands && (
-            <CommandGroup heading="Terminal">
+            <CommandGroup heading={dict.commandMenu.terminalHeading}>
               <CommandItem
                 value="whoami"
                 keywords={["id", "efek", "user"]}

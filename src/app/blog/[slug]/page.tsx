@@ -2,11 +2,15 @@ import React from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import moment from "moment";
 import readingDuration from "reading-duration";
 import { getAllArticleSlugs, getArticle } from "@/lib/articles";
 import { sanitizeUrl } from "@/lib/utils";
 import { getArticleJsonLd, serializeJsonLd } from "@/lib/structured-data";
+import { getServerLocale } from "@/lib/i18n/server";
+import {
+  getDictionary,
+  getLocalizedArticleListing,
+} from "@/lib/i18n/dictionary";
 import MdxContent from "@/components/MdxContent";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
@@ -90,10 +94,38 @@ export default async function Page({
     notFound();
   }
 
-  const readingTime = readingDuration(article.content, {
+  const locale = await getServerLocale();
+  const dict = getDictionary(locale);
+  const localizedListing = getLocalizedArticleListing(
+    article.slug,
+    {
+      title: article.title,
+      description: article.description,
+      tag: article.tag,
+    },
+    locale,
+  );
+
+  const rawReadingTime = readingDuration(article.content, {
     wordsPerMinute: 100,
     emoji: false,
   });
+  const minutesMatch = rawReadingTime.match(/\d+/);
+  const readingTime =
+    locale === "tr"
+      ? dict.blog.minRead(minutesMatch ? Number(minutesMatch[0]) : 1)
+      : rawReadingTime;
+
+  const formattedDate = new Intl.DateTimeFormat(
+    locale === "tr" ? "tr-TR" : "en-US",
+    {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    },
+  ).format(new Date(article.publishedAt));
+
+  const displayTag = localizedListing.tag ?? article.tag;
   const articleJsonLd = getArticleJsonLd(article);
 
   return (
@@ -109,7 +141,7 @@ export default async function Page({
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted sm:text-sm">
             <span>
-              By{" "}
+              {dict.blog.byAuthor}{" "}
               <Link
                 href="/"
                 rel="author"
@@ -119,16 +151,14 @@ export default async function Page({
               </Link>
             </span>
             <span>•</span>
-            <time dateTime={article.publishedAt}>
-              {moment(article.publishedAt).format("LL")}
-            </time>
+            <time dateTime={article.publishedAt}>{formattedDate}</time>
             <span>•</span>
             <span>{readingTime}</span>
-            {article.tag && (
+            {displayTag && (
               <>
                 <span>•</span>
                 <span className="rounded-full border border-border bg-secondary/60 px-2.5 py-0.5 text-xs font-medium text-foreground/80">
-                  {article.tag}
+                  {displayTag}
                 </span>
               </>
             )}
@@ -161,7 +191,7 @@ export default async function Page({
                 rel="noopener noreferrer"
                 className="flex items-center gap-2"
               >
-                <span>Read Original Article</span>
+                <span>{dict.blog.readOriginal}</span>
                 <ExternalLink className="size-4" />
               </Link>
             </Button>

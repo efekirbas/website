@@ -3,9 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function InternshipCallout() {
   const prefersReducedMotion = useReducedMotion();
+  const { dict } = useLanguage();
 
   return (
     <Link
@@ -34,7 +36,7 @@ export default function InternshipCallout() {
         className="inline-block px-1"
       >
         <span className="inline-block -rotate-1 whitespace-nowrap font-mono text-xs tracking-tight text-foreground/85 decoration-foreground/50 underline-offset-4 transition-colors duration-200 group-hover:text-foreground group-hover:underline dark:text-white/85 dark:decoration-white/50 dark:group-hover:text-white">
-          open to cybersecurity internships
+          {dict.hero.internshipCallout}
         </span>
       </motion.span>
       <svg

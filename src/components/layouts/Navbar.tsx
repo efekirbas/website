@@ -3,8 +3,9 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { cn } from "@/lib/utils";
-import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
 import { CommandMenu } from "@/components/CommandMenu";
 import { useLenis } from "lenis/react";
 
@@ -67,7 +68,8 @@ export default function Navbar({ socials }: { socials: Social[] }) {
         </Link>
         {!isHome && <span>/{segment}</span>}
       </div>
-      <div className="flex flex-row gap-2">
+      <div className="flex flex-row gap-1.5 sm:gap-2">
+        <LanguageSwitcher full={full} />
         <ThemeSwitcher full={full} />
         <CommandMenu full={full} socials={socials} />
       </div>

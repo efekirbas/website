@@ -5,6 +5,10 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
+import { getDictionary } from "@/lib/i18n/dictionary";
+import type { Locale } from "@/lib/i18n/config";
+import { useLanguage } from "@/components/LanguageProvider";
+
 const ORANGE_EVENT = "cve-orange-mode-change";
 
 function subscribe(callback: () => void) {
@@ -20,21 +24,22 @@ function getServerSnapshot() {
   return false;
 }
 
-export function toggleCveOrangeMode() {
+export function toggleCveOrangeMode(locale: Locale = "en") {
+  const dict = getDictionary(locale);
   const next = document.documentElement.dataset.cveOrange !== "true";
 
   if (next) {
     document.documentElement.dataset.cveOrange = "true";
-    toast("CVE-2026-EFEK · CVSS 10.0", {
+    toast(dict.cves.orangeUnlockedTitle, {
       id: "cve-orange-mode",
-      description: "Orange mode unlocked. Click the CVE logo again to revert.",
+      description: dict.cves.orangeUnlockedDesc,
       duration: 3500,
     });
   } else {
     delete document.documentElement.dataset.cveOrange;
-    toast("Back to stealth mode.", {
+    toast(dict.cves.orangeRevertedTitle, {
       id: "cve-orange-mode",
-      description: "Default theme restored.",
+      description: dict.cves.orangeRevertedDesc,
       duration: 2500,
     });
   }
@@ -43,6 +48,7 @@ export function toggleCveOrangeMode() {
 }
 
 export default function CveLogoEasterEgg() {
+  const { locale } = useLanguage();
   const orangeMode = useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -52,7 +58,7 @@ export default function CveLogoEasterEgg() {
   return (
     <button
       type="button"
-      onClick={toggleCveOrangeMode}
+      onClick={() => toggleCveOrangeMode(locale)}
       aria-pressed={orangeMode}
       aria-label="CVEs"
       title="CVE®"

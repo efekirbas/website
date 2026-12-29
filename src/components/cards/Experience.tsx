@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 
 export default function Experience({
   experience,
+  presentLabel = "PRESENT",
 }: {
   experience: {
     href: string;
@@ -21,6 +22,7 @@ export default function Experience({
     startDate: string;
     endDate: string;
   };
+  presentLabel?: string;
 }) {
   const safeHref = sanitizeUrl(experience.href);
 
@@ -57,7 +59,7 @@ export default function Experience({
         <div className="flex flex-col">
           <div className="flex flex-row items-center gap-2">
             <span>{experience.title}</span>
-            {experience.present && <Badge>PRESENT</Badge>}
+            {experience.present && <Badge>{presentLabel}</Badge>}
           </div>
           <div className="flex flex-row gap-2">
             <span className="text-sm text-muted">{experience.role}</span>

@@ -5,6 +5,7 @@ import { sanitizeUrl } from "@/lib/utils";
 
 export default function Anime({
   anime,
+  episodesLabel = "Episodes",
 }: {
   anime: {
     animeTitle: string;
@@ -14,6 +15,7 @@ export default function Anime({
     animeNumEpisodes: number;
     animeUrl?: string;
   };
+  episodesLabel?: string;
 }) {
   const content = (
     <div className="flex h-16 w-full cursor-pointer items-center justify-between rounded-lg border px-5 drop-shadow-xl transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70">
@@ -32,7 +34,8 @@ export default function Anime({
           </span>
           <span className="text-sm text-muted">
             {anime.numWatchedEpisodes}/
-            {anime.animeNumEpisodes ? anime.animeNumEpisodes : "~"} Episodes
+            {anime.animeNumEpisodes ? anime.animeNumEpisodes : "~"}{" "}
+            {episodesLabel}
           </span>
         </div>
       </div>

@@ -14,6 +14,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import ScrollToTop from "@/components/ScrollToTop";
 import LenisScrollProvider from "@/components/LenisProvider";
 import ConsoleEasterEgg from "@/components/ConsoleEasterEgg";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import { getServerLocale } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://efek.me"),
@@ -112,33 +114,35 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  async function fetchData() {
-    return await getSocials();
-  }
-  const socials = await fetchData();
+  const [socials, locale] = await Promise.all([
+    getSocials(),
+    getServerLocale(),
+  ]);
   const rootJsonLd = getRootGraphJsonLd(socials);
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(rootJsonLd) }}
         />
-        <LenisScrollProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <div className="mx-5 xl:mx-0">
-              <Navbar socials={socials} />
-              {children}
-            </div>
-          </ThemeProvider>
-        </LenisScrollProvider>
-        <ScrollToTop />
-        <ConsoleEasterEgg />
+        <LanguageProvider initialLocale={locale}>
+          <LenisScrollProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="dark"
+              enableSystem
+              disableTransitionOnChange
+            >
+              <div className="mx-5 xl:mx-0">
+                <Navbar socials={socials} />
+                {children}
+              </div>
+            </ThemeProvider>
+          </LenisScrollProvider>
+          <ScrollToTop />
+          <ConsoleEasterEgg />
+        </LanguageProvider>
 
         <SpeedInsights />
         <Analytics />

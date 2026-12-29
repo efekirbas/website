@@ -11,9 +11,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function ThemeSwitcher({ full }: { full: boolean }) {
   const { theme, setTheme } = useTheme();
+  const { dict } = useLanguage();
 
   return (
     <DropdownMenu>
@@ -27,7 +29,7 @@ export default function ThemeSwitcher({ full }: { full: boolean }) {
         >
           <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">Toggle theme</span>
+          <span className="sr-only">{dict.nav.toggleTheme}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -35,19 +37,19 @@ export default function ThemeSwitcher({ full }: { full: boolean }) {
           checked={theme === "light"}
           onClick={() => setTheme("light")}
         >
-          Light
+          {dict.nav.themeLight}
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={theme === "dark"}
           onClick={() => setTheme("dark")}
         >
-          Dark
+          {dict.nav.themeDark}
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={theme === "system"}
           onClick={() => setTheme("system")}
         >
-          System
+          {dict.nav.themeSystem}
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>

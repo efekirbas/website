@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface Drop {
   id: number;
@@ -36,6 +37,7 @@ const DROP_TEMPLATES: Omit<Drop, "id">[] = [
 
 export default function AvatarEasterEgg() {
   const prefersReducedMotion = useReducedMotion();
+  const { dict } = useLanguage();
   const [drops, setDrops] = useState<Drop[]>([]);
   const tapCountRef = useRef(0);
   const lastTapRef = useRef(0);
@@ -65,9 +67,9 @@ export default function AvatarEasterEgg() {
     tapCountRef.current = 0;
 
     if (prefersReducedMotion) {
-      toast("Present day, present time.", {
+      toast(dict.avatarRain.reducedTitle, {
         id: "avatar-rain",
-        description: "Let's all love Lain.",
+        description: dict.avatarRain.reducedDesc,
         duration: 2500,
       });
       return;
@@ -95,13 +97,13 @@ export default function AvatarEasterEgg() {
       <button
         type="button"
         onClick={handleAvatarClick}
-        aria-label="Efe KIRBAŞ profile photo"
+        aria-label={dict.hero.avatarAria}
         className="cursor-pointer rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       >
         <Image
           draggable={false}
           src="/images/efek.jpg"
-          alt="Efe KIRBAŞ @efek — Security Researcher"
+          alt={dict.hero.avatarAlt}
           width={250}
           height={250}
           priority={true}

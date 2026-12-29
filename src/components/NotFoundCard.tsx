@@ -4,8 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/LanguageProvider";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 
-function getReconMessage(pathname: string | null): string {
+function getReconMessage(
+  pathname: string | null,
+  copy: Dictionary["notFound"],
+): string {
   const path = (pathname ?? "").toLowerCase();
 
   if (
@@ -15,7 +20,7 @@ function getReconMessage(pathname: string | null): string {
     path.includes("backup") ||
     path.includes("config")
   ) {
-    return "Nice try. No leaked secrets or .env files here.";
+    return copy.envMessage;
   }
 
   if (
@@ -25,7 +30,7 @@ function getReconMessage(pathname: string | null): string {
     path.includes("wordpress") ||
     path.includes("xmlrpc")
   ) {
-    return "WordPress? On a Next.js portfolio? Save your wordlist.";
+    return copy.wpMessage;
   }
 
   if (
@@ -36,7 +41,7 @@ function getReconMessage(pathname: string | null): string {
     path.includes("cpanel") ||
     path.includes("panel")
   ) {
-    return "No admin panel here — just static pages and a hardened contact form.";
+    return copy.adminMessage;
   }
 
   if (
@@ -45,15 +50,16 @@ function getReconMessage(pathname: string | null): string {
     path.includes("secret") ||
     path.includes("hidden")
   ) {
-    return "Warm, but not here. Check DevTools or run curl -I efek.me.";
+    return copy.flagMessage;
   }
 
-  return "This route doesn't exist. If you're fuzzing, check DevTools or the HTTP response headers instead.";
+  return copy.defaultMessage;
 }
 
 export default function NotFoundCard() {
   const pathname = usePathname();
-  const message = getReconMessage(pathname);
+  const { dict } = useLanguage();
+  const message = getReconMessage(pathname, dict.notFound);
 
   return (
     <div className="flex w-full flex-col items-center justify-center gap-3 rounded-lg border bg-card px-5 py-14 text-center drop-shadow-2xl">
@@ -63,14 +69,16 @@ export default function NotFoundCard() {
       <h1 className="font-mono text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
         404
       </h1>
-      <h2 className="text-xl font-semibold sm:text-2xl">Not Found</h2>
+      <h2 className="text-xl font-semibold sm:text-2xl">
+        {dict.notFound.title}
+      </h2>
       <p className="max-w-md text-sm leading-relaxed text-muted">{message}</p>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
         <Button variant="outline" asChild>
-          <Link href="/">Back to Home</Link>
+          <Link href="/">{dict.notFound.backHome}</Link>
         </Button>
         <Button variant="ghost" asChild className="text-muted">
-          <Link href="/blog">Read Writeups</Link>
+          <Link href="/blog">{dict.notFound.readWriteups}</Link>
         </Button>
       </div>
     </div>

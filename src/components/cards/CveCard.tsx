@@ -10,7 +10,15 @@ const severityConfig = {
   MEDIUM: "bg-[#ffe08a] text-zinc-950 dark:bg-[#ffe08a]/95",
 };
 
-export default function CveCard({ cve }: { cve: CveItem }) {
+export default function CveCard({
+  cve,
+  severityLabel,
+  writeupLabel = "Writeup",
+}: {
+  cve: CveItem;
+  severityLabel?: string;
+  writeupLabel?: string;
+}) {
   const badgeClass = severityConfig[cve.severity];
 
   return (
@@ -28,7 +36,7 @@ export default function CveCard({ cve }: { cve: CveItem }) {
                 badgeClass,
               )}
             >
-              {cve.severity} {cve.cvss}
+              {severityLabel ?? cve.severity} {cve.cvss}
             </span>
           </div>
           <span className="text-xs text-muted">
@@ -63,7 +71,7 @@ export default function CveCard({ cve }: { cve: CveItem }) {
               className="inline-flex items-center gap-1 text-xs text-muted transition-colors duration-200 hover:text-black dark:hover:text-white"
             >
               <FileText className="size-3" />
-              <span>Writeup</span>
+              <span>{writeupLabel}</span>
             </Link>
           )}
           <a

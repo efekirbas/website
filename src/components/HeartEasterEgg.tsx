@@ -2,11 +2,13 @@
 
 import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function HeartEasterEgg() {
   const [broken, setBroken] = useState(false);
   const [clickCount, setClickCount] = useState(0);
   const prefersReducedMotion = useReducedMotion();
+  const { dict } = useLanguage();
 
   const toggleHeart = () => {
     setBroken((prev) => !prev);
@@ -18,7 +20,7 @@ export default function HeartEasterEgg() {
       type="button"
       onClick={toggleHeart}
       aria-pressed={broken}
-      aria-label={broken ? "Restore heart" : "Break heart"}
+      aria-label={broken ? dict.hero.restoreHeart : dict.hero.breakHeart}
       className="inline-flex cursor-pointer select-none items-center rounded align-baseline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
     >
       <motion.span

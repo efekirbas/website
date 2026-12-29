@@ -6,6 +6,7 @@ import { sanitizeUrl } from "@/lib/utils";
 
 export default function Repository({
   repo,
+  archivedLabel = "ARCHIVED",
 }: {
   repo: {
     html_url: string;
@@ -15,6 +16,7 @@ export default function Repository({
     forks: number;
     archived: boolean;
   };
+  archivedLabel?: string;
 }) {
   const safeHref = sanitizeUrl(repo.html_url);
 
@@ -44,7 +46,7 @@ export default function Repository({
             {repo.archived && (
               <span className="hidden items-center gap-1 rounded-[6px] border border-border bg-accent px-2 py-0.5 text-[11px] text-muted sm:flex">
                 <FaFileArchive className="size-3" />
-                ARCHIVED
+                {archivedLabel}
               </span>
             )}
           </div>

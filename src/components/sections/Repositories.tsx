@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { kv } from "@vercel/kv";
+import { getServerLocale } from "@/lib/i18n/server";
+import {
+  getDictionary,
+  getLocalizedRepoDescription,
+} from "@/lib/i18n/dictionary";
 
 const FEATURED_REPO_NAMES = [
   "guns.lol-username-checker",
@@ -95,6 +100,8 @@ export default async function Repositories({
   const displayedRepositories = fullPage
     ? [...featuredRepos, ...otherRepos]
     : featuredRepos;
+  const locale = await getServerLocale();
+  const dict = getDictionary(locale);
 
   return (
     <div
@@ -106,7 +113,7 @@ export default async function Repositories({
       {!fullPage && (
         <div className="flex w-full flex-row items-center justify-between">
           <span className="flex flex-row items-center gap-2 text-muted">
-            Repositories
+            {dict.repositories.sectionTitle}
           </span>
           <Button
             asChild
@@ -118,14 +125,23 @@ export default async function Repositories({
               href="/repositories"
               className="flex flex-row items-center gap-1"
             >
-              View More
+              {dict.repositories.viewMore}
             </Link>
           </Button>
         </div>
       )}
 
       {displayedRepositories.map((repo: any, index: number) => (
-        <Repository key={index} repo={repo} />
+        <Repository
+          key={index}
+          archivedLabel={dict.repositories.archived}
+          repo={{
+            ...repo,
+            description: repo.description
+              ? getLocalizedRepoDescription(repo.name, repo.description, locale)
+              : repo.description,
+          }}
+        />
       ))}
     </div>
   );

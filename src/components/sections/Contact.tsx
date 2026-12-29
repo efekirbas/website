@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -14,35 +14,34 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
+import { useLanguage } from "@/components/LanguageProvider";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 
-const formSchema = z.object({
-  name: z
-    .string()
-    .min(2, "Name must be at least 2 characters")
-    .max(100, "Name must be at most 100 characters"),
-  email: z
-    .string()
-    .email("Invalid email address")
-    .max(100, "Email must be at most 100 characters"),
-  subject: z
-    .string()
-    .min(3, "Subject must be at least 3 characters")
-    .max(200, "Subject must be at most 200 characters"),
-  message: z
-    .string()
-    .min(10, "Message must be at least 10 characters")
-    .max(5000, "Message must be at most 5000 characters"),
-  website: z.string().max(200).optional(),
-});
+function createFormSchema(v: Dictionary["contact"]["validation"]) {
+  return z.object({
+    name: z.string().min(2, v.nameMin).max(100, v.nameMax),
+    email: z.string().email(v.emailInvalid).max(100, v.emailMax),
+    subject: z.string().min(3, v.subjectMin).max(200, v.subjectMax),
+    message: z.string().min(10, v.messageMin).max(5000, v.messageMax),
+    website: z.string().max(200).optional(),
+  });
+}
 
-type FormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
 
 export default function Contact() {
+  const { dict } = useLanguage();
   const startedAtRef = useRef<number>(0);
+
+  const formSchema = useMemo(
+    () => createFormSchema(dict.contact.validation),
+    [dict.contact.validation],
+  );
 
   useEffect(() => {
     startedAtRef.current = Date.now();
   }, []);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -82,16 +81,16 @@ export default function Contact() {
 
       form.reset();
       startedAtRef.current = Date.now();
-      return "Message sent successfully!";
+      return dict.contact.toastSuccess;
     })();
 
     toast.promise(requestPromise, {
-      loading: "Sending your message...",
-      success: "Thanks! I'll get back to you soon.",
+      loading: dict.contact.toastLoading,
+      success: dict.contact.toastSuccess,
       error: (err) =>
         err instanceof Error && err.message !== "Failed to send message"
           ? err.message
-          : "Something went wrong. Please try again.",
+          : dict.contact.toastError,
     });
 
     await requestPromise.catch(() => {});
@@ -105,13 +104,11 @@ export default function Contact() {
       <div className="flex flex-col gap-2">
         <div className="flex flex-row items-center gap-2">
           <span className="text-xl font-medium xl:text-3xl">
-            Want to work together?
+            {dict.contact.heading}
           </span>
         </div>
         <p className="text-base text-muted xl:text-lg">
-          Looking for an on-site cybersecurity internship in Istanbul (AppSec,
-          red team, or vulnerability research). If you&apos;re hiring or want to
-          talk security, drop a message.
+          {dict.contact.description}
         </p>
       </div>
 
@@ -142,7 +139,7 @@ export default function Contact() {
               render={({ field }) => (
                 <FormItem>
                   <FormControl>
-                    <Input placeholder="Name" {...field} />
+                    <Input placeholder={dict.contact.namePlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -154,7 +151,11 @@ export default function Contact() {
               render={({ field }) => (
                 <FormItem>
                   <FormControl>
-                    <Input type="email" placeholder="Email" {...field} />
+                    <Input
+                      type="email"
+                      placeholder={dict.contact.emailPlaceholder}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -168,7 +169,10 @@ export default function Contact() {
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <Input placeholder="Subject" {...field} />
+                  <Input
+                    placeholder={dict.contact.subjectPlaceholder}
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -182,7 +186,7 @@ export default function Contact() {
               <FormItem>
                 <FormControl>
                   <Textarea
-                    placeholder="Your message"
+                    placeholder={dict.contact.messagePlaceholder}
                     className="max-h-[240px] min-h-[120px] resize-none"
                     {...field}
                   />
@@ -197,7 +201,9 @@ export default function Contact() {
             disabled={form.formState.isSubmitting}
             className="w-full md:w-auto"
           >
-            {form.formState.isSubmitting ? "Sending..." : "Send Message"}
+            {form.formState.isSubmitting
+              ? dict.contact.sendingButton
+              : dict.contact.sendButton}
           </Button>
         </form>
       </Form>

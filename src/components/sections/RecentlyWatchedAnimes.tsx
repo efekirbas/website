@@ -1,5 +1,7 @@
 import React from "react";
 import Anime from "@/components/cards/Anime";
+import { getServerLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionary";
 
 interface MalWatchlistRawItem {
   anime_title?: string;
@@ -82,30 +84,38 @@ export default async function RecentlyWatchedAnimes() {
       : "efekrbs";
   let animeList: WatchlistAnime[] = [];
 
-  try {
-    animeList = await fetchWatchList(username);
-  } catch (error) {
-    console.error(
-      "Error fetching anime list:",
-      error instanceof Error ? error.message : "Unknown error",
-    );
-  }
+  const [locale, fetched] = await Promise.all([
+    getServerLocale(),
+    fetchWatchList(username).catch((error) => {
+      console.error(
+        "Error fetching anime list:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+      return [] as WatchlistAnime[];
+    }),
+  ]);
+  animeList = fetched;
+  const dict = getDictionary(locale);
 
   return (
     <div className="flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
       <div className="flex w-full flex-row items-center justify-between">
         <span className="flex flex-row items-center gap-2 text-muted">
-          Recently Watched Animes
+          {dict.animes.sectionTitle}
         </span>
       </div>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {animeList.length > 0 ? (
           animeList.map((anime, index) => (
-            <Anime anime={anime} key={anime.animeUrl || index} />
+            <Anime
+              anime={anime}
+              episodesLabel={dict.animes.episodes}
+              key={anime.animeUrl || index}
+            />
           ))
         ) : (
           <span className="col-span-full flex h-32 items-center justify-center text-sm text-muted-foreground">
-            There is nothing to see.
+            {dict.animes.empty}
           </span>
         )}
       </div>

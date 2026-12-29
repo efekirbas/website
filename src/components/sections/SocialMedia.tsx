@@ -1,18 +1,21 @@
 import React from "react";
 import Social from "@/components/cards/Social";
 import { getSocials } from "@/lib/contentful";
+import { getServerLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionary";
 
 export default async function SocialMedia() {
-  async function fetchData() {
-    return await getSocials();
-  }
-  const socials = await fetchData();
+  const [socials, locale] = await Promise.all([
+    getSocials(),
+    getServerLocale(),
+  ]);
+  const dict = getDictionary(locale);
 
   return (
     <div className="col-span-1 flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
       <div className="flex w-full flex-row items-center justify-between">
         <span className="flex flex-row items-center gap-2 text-muted">
-          Social Media
+          {dict.social.sectionTitle}
         </span>
       </div>
       <div className="flex flex-col gap-2">
@@ -34,7 +37,7 @@ export default async function SocialMedia() {
             ))
         ) : (
           <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
-            There is nothing to see.
+            {dict.social.empty}
           </span>
         )}
       </div>

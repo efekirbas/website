@@ -3,10 +3,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { cveList, type CveItem } from "@/data/cves";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export type GraphHoverInfo =
-  | { kind: "hub"; label: string; subtitle: string }
-  | { kind: "vendor"; label: string; subtitle: string }
+  | { kind: "hub"; label: string; cveCount: number }
+  | { kind: "vendor"; label: string; cveCount: number }
   | { kind: "cve"; cve: CveItem }
   | null;
 
@@ -267,6 +268,16 @@ export default function CveGraphCanvas({
   onHoverChange,
   resetSignal,
 }: CveGraphCanvasProps) {
+  const { locale } = useLanguage();
+  const webglErrorText =
+    locale === "tr"
+      ? "Bu tarayıcı ortamında WebGL kullanılamıyor."
+      : "WebGL is not available in this browser environment.";
+  const webglErrorTextRef = useRef(webglErrorText);
+  useEffect(() => {
+    webglErrorTextRef.current = webglErrorText;
+  }, [webglErrorText]);
+
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglUnsupported] = useState(() => !hasWebGLSupport());
 
@@ -317,7 +328,7 @@ export default function CveGraphCanvas({
       const msg = document.createElement("div");
       msg.className =
         "flex h-full w-full items-center justify-center p-6 text-center text-sm text-muted";
-      msg.textContent = "WebGL is not available in this browser environment.";
+      msg.textContent = webglErrorTextRef.current;
       container.replaceChildren(msg);
       return;
     }
@@ -463,7 +474,7 @@ export default function CveGraphCanvas({
       hoverInfo: {
         kind: "hub",
         label: "Efe KIRBAŞ (@efek)",
-        subtitle: `${cveList.length} Published CVEs`,
+        cveCount: cveList.length,
       },
     });
 
@@ -598,7 +609,7 @@ export default function CveGraphCanvas({
         hoverInfo: {
           kind: "vendor",
           label: vendorName,
-          subtitle: `${vendorCves.length} ${vendorCves.length === 1 ? "CVE" : "CVEs"}`,
+          cveCount: vendorCves.length,
         },
       });
 
@@ -1166,7 +1177,7 @@ export default function CveGraphCanvas({
   if (webglUnsupported) {
     return (
       <div className="flex h-full w-full items-center justify-center p-6 text-center text-sm text-muted">
-        WebGL is not available in this browser environment.
+        {webglErrorText}
       </div>
     );
   }

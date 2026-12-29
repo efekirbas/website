@@ -4,9 +4,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ChevronUp } from "lucide-react";
 import { useLenis } from "lenis/react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const ScrollToTop = () => {
   const lenis = useLenis();
+  const { dict } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
 
   const toggleVisibility = () => {
@@ -50,7 +52,7 @@ const ScrollToTop = () => {
             size="icon"
             className="h-10 w-10 rounded-full border shadow-lg"
             onClick={scrollToTop}
-            aria-label="Scroll to top"
+            aria-label={dict.nav.scrollToTop}
           >
             <ChevronUp className="h-6 w-6" />
           </Button>

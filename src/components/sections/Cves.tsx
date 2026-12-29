@@ -5,8 +5,13 @@ import { cveList } from "@/data/cves";
 import CveCard from "@/components/cards/CveCard";
 import CveLogoEasterEgg from "@/components/CveLogoEasterEgg";
 import { Button } from "@/components/ui/button";
+import { getServerLocale } from "@/lib/i18n/server";
+import { getDictionary, getLocalizedCve } from "@/lib/i18n/dictionary";
 
-export default function Cves() {
+export default async function Cves() {
+  const locale = await getServerLocale();
+  const dict = getDictionary(locale);
+
   return (
     <div className="flex w-full flex-col gap-4 rounded-lg border bg-card p-5 drop-shadow-2xl">
       {/* Header */}
@@ -16,7 +21,7 @@ export default function Cves() {
             <CveLogoEasterEgg />
           </h2>
           <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-emerald-600/90">
-            {cveList.length} Published
+            {dict.cves.publishedCount(cveList.length)}
           </span>
         </div>
         <Button
@@ -27,7 +32,7 @@ export default function Cves() {
         >
           <Link href="/cve-graph" className="inline-flex items-center gap-1.5">
             <Network className="size-3.5" />
-            <span>3D Graph</span>
+            <span>{dict.cves.graph3d}</span>
           </Link>
         </Button>
       </div>
@@ -35,7 +40,12 @@ export default function Cves() {
       {/* Grid of CVE Cards */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {cveList.map((cve) => (
-          <CveCard key={cve.id} cve={cve} />
+          <CveCard
+            key={cve.id}
+            cve={getLocalizedCve(cve, locale)}
+            severityLabel={dict.cves.severity[cve.severity]}
+            writeupLabel={dict.cves.writeup}
+          />
         ))}
       </div>
     </div>
