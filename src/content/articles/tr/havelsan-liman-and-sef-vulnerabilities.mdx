@@ -28,7 +28,7 @@ HAVELSAN’ın **Liman Render Engine** (2 zafiyet) ve **Sef AI Platformu** (1 za
 |---|------|---------|-----|-----|------|-------------|
 | 1 | Liman Render Engine | Keycloak Bağlantılarında TLS Sertifika Doğrulamasının Devre Dışı Olması | CVE-2026-77707 | CWE-295 | 5.9 (Orta) | Efe KIRBAŞ |
 | 2 | Liman Render Engine | SSH Sunucu Anahtarı Doğrulama Aşımı | CVE-2026-77703 | CWE-322 | 5.9 (Orta) | Efe KIRBAŞ |
-| 3 | Sef AI Platformu | API Araç Çalıştırıcısında Güvensiz TLS Sertifika Doğrulaması | CVE-2026-80443 | CWE-295 | 7.4 (Yüksek) | Efe KIRBAŞ |
+| 3 | Sef AI Platformu | API Tool Runner'da Güvensiz TLS Sertifika Doğrulaması | CVE-2026-80443 | CWE-295 | 7.4 (Yüksek) | Efe KIRBAŞ |
 
 ---
 
@@ -42,7 +42,7 @@ HAVELSAN’ın **Liman Render Engine** (2 zafiyet) ve **Sef AI Platformu** (1 za
 
 ### Açıklama
 
-Liman Render Engine, kullanıcı oturumlarını doğrulamak ve OAuth2 yenileme jetonu (refresh token) işlemlerini yürütmek için Keycloak kimlik sağlayıcısıyla haberleşir. Kaynak kod incelemesinde, Keycloak istemcisi yapılandırılırken `InsecureSkipVerify: true` parametresiyle TLS sertifika doğrulamasının genel olarak devre dışı bırakıldığı tespit edildi.
+Liman Render Engine, kullanıcı oturumlarını doğrulamak ve OAuth2 refresh token işlemlerini yürütmek için Keycloak kimlik sağlayıcısıyla haberleşir. Kaynak kod incelemesinde, Keycloak istemcisi yapılandırılırken `InsecureSkipVerify: true` parametresiyle TLS sertifika doğrulamasının genel olarak devre dışı bırakıldığı tespit edildi.
 
 ### Kaynak Kod Kanıtı ve Zafiyetli Nokta
 
@@ -71,7 +71,7 @@ func RefreshTokenIfNecessary(user_id string) error {
 1. **Uç Nokta / İstek:** Sistemde oturum yenileme veya yetki doğrulaması gerektiren bir API işlemi tetiklenir.
 2. **Kimlik Doğrulama Katmanı:** `internal/auth/keycloak.go` içindeki `RefreshTokenIfNecessary()` veya `RefreshToken()` çağrılır.
 3. **HTTP İstemcisi:** `gocloak.GoCloak` istemcisi, arka planda `InsecureSkipVerify: true` ile yapılandırılmış `resty.Client` üzerinden Keycloak sunucusuna HTTPS isteği gönderir.
-4. **Zafiyetin Tetiklenmesi:** İstemci, sunucunun TLS/SSL sertifikasının geçerli olup olmadığını denetlemez (CA zinciri, son kullanma tarihi ve alan adı eşleşmesi atlanır); güvenilmeyen veya sahte herhangi bir sertifika koşulsuz kabul edilir.
+4. **Zafiyetin Tetiklenmesi:** İstemci, sunucunun TLS/SSL sertifikasının geçerli olup olmadığını denetlemez (CA zinciri, son kullanma tarihi ve alan adı eşleşmesi atlanır); doğrulanmamış veya sahte herhangi bir sertifika koşulsuz kabul edilir.
 
 ### İstismar Senaryosu ve Etki Analizi
 
@@ -94,11 +94,11 @@ Ağ üzerinde (LAN/VLAN) DNS zehirlemesi veya ARP sahteciliğiyle ortadaki adam 
 
 **Etki:**
 - Kimlik doğrulama sırasında iletilen `KEYCLOAK_CLIENT_SECRET`, kullanıcı `AccessToken` ve `RefreshToken` değerleri düz metin olarak çözülebilir ve saldırgan tarafından ele geçirilebilir.
-- Ele geçirilen jetonlar yetkisiz oturum açılmasına ve korunan sistem kaynaklarına tam yönetici erişimine olanak tanır.
+- Ele geçirilen token’lar yetkisiz oturum açılmasına ve korunan sistem kaynaklarına tam yönetici erişimine olanak tanır.
 
 ### Laboratuvar Doğrulama Kodu (`poc_keycloak_tls.go`)
 
-Bu kodu çalışma dizinine `poc_keycloak_tls.go` adıyla kaydedip `go run poc_keycloak_tls.go` komutuyla çalıştırarak istemcinin güvenilmeyen bir uç noktaya koşulsuz güvendiğini doğrulayabilirsiniz:
+Bu kodu çalışma dizinine `poc_keycloak_tls.go` adıyla kaydedip `go run poc_keycloak_tls.go` komutuyla çalıştırarak istemcinin doğrulanmamış bir uç noktaya koşulsuz güvendiğini doğrulayabilirsiniz:
 
 ```go
 package main
@@ -384,7 +384,7 @@ config := &ssh.ClientConfig{
 
 ---
 
-## CVE-2026-80443: API Araç Çalıştırıcısında Güvensiz TLS Sertifika Doğrulaması
+## CVE-2026-80443: API Tool Runner'da Güvensiz TLS Sertifika Doğrulaması
 
 **Ürün:** HAVELSAN Sef — Yapay Zeka Sohbet Platformu  
 **Dosya:** `backend/pkg/toolrunners/api.go`  
@@ -395,9 +395,9 @@ config := &ssh.ClientConfig{
 
 ### Açıklama
 
-Sef Yapay Zeka Sohbet Platformu’ndaki API Araç Çalıştırıcısı (API Tool Runner) bileşeni, harici API istekleri gönderirken TLS sertifika doğrulamasını devre dışı bırakır. Sonuç olarak, yapay zeka araçlarının dış uç noktalara başlattığı tüm giden TLS bağlantıları ortadaki adam (AiTM) saldırılarına açık hale gelir.
+Sef Yapay Zeka Sohbet Platformu’ndaki **API Tool Runner** bileşeni, harici API istekleri gönderirken TLS sertifika doğrulamasını devre dışı bırakır. Sonuç olarak, yapay zeka araçlarının dış uç noktalara başlattığı tüm giden TLS bağlantıları ortadaki adam (AiTM) saldırılarına açık hale gelir.
 
-![API Araç Çalıştırıcısında Güvensiz TLS Sertifika Doğrulaması (CVE-2026-80443)](/images/cve-2026-80443.png)
+![API Tool Runner'da Güvensiz TLS Sertifika Doğrulaması (CVE-2026-80443)](/images/cve-2026-80443.png)
 
 ### Zafiyetli Kod
 
@@ -416,7 +416,7 @@ client := &http.Client{
 
 1. Bir kullanıcı veya LLM ajanı tanımlı bir API aracını tetiklediğinde `APIToolRunner.ExecuteWithContext` çalışır.
 2. `http.Client`, sertifika geçerliliğini, güven zincirini veya son kullanma tarihini denetlemeden HTTPS istekleri gönderir.
-3. Güvenilmeyen, süresi dolmuş veya kendinden imzalı vekil (proxy) sertifikaları koşulsuz kabul edildiğinden, saldırganlar hassas verileri yakalayabilir, araç işlemlerini ele geçirebilir veya sahte API yanıtları dönebilir.
+3. Doğrulanmamış, süresi dolmuş veya kendinden imzalı vekil (proxy) sertifikaları koşulsuz kabul edildiğinden, saldırganlar hassas verileri yakalayabilir, araç işlemlerini ele geçirebilir veya sahte API yanıtları dönebilir.
 
 ### Çözüm
 
@@ -534,7 +534,7 @@ if __name__ == "__main__":
 | Ağustos 2026 | Zafiyetler Liman Render Engine ve Sef AI ürünlerinde Efe KIRBAŞ tarafından keşfedildi |
 | Ağustos 2026 | HAVELSAN ile koordineli bildirim süreci başlatıldı |
 | 24 Eylül 2026 | CVE-2026-77703 Efe KIRBAŞ adına atandı (SSH Sunucu Anahtarı Doğrulama Aşımı) |
-| 2 Ekim 2026 | CVE-2026-80443 Efe KIRBAŞ adına atandı (API Araç Çalıştırıcısı) |
+| 2 Ekim 2026 | CVE-2026-80443 Efe KIRBAŞ adına atandı (API Tool Runner) |
 | 10 Ekim 2026 | Teknik inceleme ve koordineli bildirim raporu Efe KIRBAŞ tarafından yayınlandı |
 
 ---
@@ -545,7 +545,7 @@ HAVELSAN’ın Liman Render Engine ve Sef AI Platformu ürünlerinde tespit edil
 
 - **CVE-2026-77707:** Keycloak TLS doğrulamasının devre dışı bırakılması (`InsecureSkipVerify: true`)
 - **CVE-2026-77703:** SSH sunucu anahtarı doğrulamasının atlanması (`InsecureIgnoreHostKey()`)
-- **CVE-2026-80443:** API Araç Çalıştırıcısında TLS doğrulamasının devre dışı bırakılması (`InsecureSkipVerify: true`)
+- **CVE-2026-80443:** API Tool Runner’da TLS doğrulamasının devre dışı bırakılması (`InsecureSkipVerify: true`)
 
 **Üretim ortamlarında güvenlik protokollerinin (TLS/SSH) sertifika ve sunucu doğrulaması asla kapatılmamalıdır.**
 

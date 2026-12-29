@@ -24,7 +24,7 @@ keywords:
 
 [Wiro AI](https://wiro.ai) için geliştirilen resmi Model Context Protocol (MCP) sunucusu **Wiro-MCP** üzerinde gerçekleştirdiğim güvenlik incelemesinde, `upload_file` aracında kısıtlamasız bir URL çekme (SSRF) zafiyeti tespit ettim.
 
-Araç, gelen keyfi URL parametresinin ağ şemasını, protokolünü veya hedef IP adresini doğrulamadan doğrudan içeriğini indiriyordu. Resmi CVE kaydında (**CVE-2026-134553**) zafiyet **Orta Önem Derecesi (CVSS 5.3)** olarak puanlanırken; Wiro AI ekibi `@wiro-ai/wiro-mcp` paketinin kullanıcının kendi makinesinde ve kendi kimlik bilgileriyle yerel olarak çalışması sebebiyle bulguyu **Düşük Önem Derecesi** olarak değerlendirdi.
+Araç, gelen herhangi bir URL parametresinin ağ şemasını, protokolünü veya hedef IP adresini doğrulamadan doğrudan içeriğini indiriyordu. Resmi CVE kaydında (**CVE-2026-134553**) zafiyet **Orta Önem Derecesi (CVSS 5.3)** olarak puanlanırken; Wiro AI ekibi `@wiro-ai/wiro-mcp` paketinin kullanıcının kendi makinesinde ve kendi kimlik bilgileriyle yerel olarak çalışması sebebiyle bulguyu **Düşük Önem Derecesi** olarak değerlendirdi.
 
 | Özellik | Ayrıntılar |
 |---|---|
@@ -45,7 +45,7 @@ Araç, gelen keyfi URL parametresinin ağ şemasını, protokolünü veya hedef 
 
 `@wiro-ai/wiro-mcp` paketi **kullanıcının kendi yerel makinesinde** çalışır (örneğin Claude Desktop, Cursor veya CLI araçları gibi yerel ajan ortamlarında standart G/Ç üzerinden çağrılır) ve kullanıcının mevcut sistem yetkileri ile API anahtarını kullanır.
 
-Resmi CVE kaydı (**CVE-2026-134553**) bu zafiyeti CWE-918 kapsamında **Orta (CVSS 5.3)** olarak derecelendirir. Bununla birlikte MCP sunucusu çok kiracılı bir barındırılan servis yerine yerel ortamda çalıştığından ağ erişimi kullanıcının kendi bilgisayarının zaten ulaşabildiği hedeflerle sınırlıdır. Bu dağıtım modeline dayanarak Wiro AI, konuyu otonom bir model isteminin aracı istenmeyen iç ağ hedeflerine yönlendirebilmesine karşı derinlemesine savunma (defense-in-depth) zayıflığı olarak değerlendirip **Düşük Önem Derecesi** sınıfında ele almıştır.
+Resmi CVE kaydı (**CVE-2026-134553**) bu zafiyeti CWE-918 kapsamında **Orta (CVSS 5.3)** olarak derecelendirir. Bununla birlikte MCP sunucusu çok kiracılı bir barındırılan servis yerine yerel ortamda çalıştığından ağ erişimi kullanıcının kendi bilgisayarının zaten ulaşabildiği hedeflerle sınırlıdır. Bu dağıtım modeline dayanarak Wiro AI, konuyu otonom bir model prompt’unun aracı istenmeyen iç ağ hedeflerine yönlendirebilmesine karşı derinlemesine savunma (defense-in-depth) zayıflığı olarak değerlendirip **Düşük Önem Derecesi** sınıfında ele almıştır.
 
 ---
 
@@ -93,7 +93,7 @@ Yukarıdaki kaynak kodda görüldüğü gibi:
 `src/client.ts` içinde görüldüğü üzere:
 - URL, öncesinde IP doğrulaması veya protokol kısıtlaması yapılmadan doğrudan global `fetch()` çağrısına veriliyor.
 - Alınan yanıt gövdesi bir `Blob` nesnesine dönüştürülüp model girdisi olarak `/File/Upload` üzerinden kullanıcının Wiro hesabına yükleniyor.
-- Ortaya çıkan dosya kullanıcının kendi Wiro hesabına yüklense de, otonom bir ajan veya istem enjeksiyonu, makinenin ulaşabildiği iç ağ hedeflerine istenmeyen istekler tetikleyebiliyordu.
+- Ortaya çıkan dosya kullanıcının kendi Wiro hesabına yüklense de, otonom bir ajan veya prompt enjeksiyonu, makinenin ulaşabildiği iç ağ hedeflerine istenmeyen istekler tetikleyebiliyordu.
 
 ---
 
@@ -112,7 +112,7 @@ Aşağıdaki URL yapılarının tamamı `z.string().url()` denetimini geçerek d
 }
 ```
 
-* **Etki:** Bir ajan veya istem enjeksiyonu (prompt injection) yükü, yerel makinenin yerel alan ağı (LAN) üzerinden erişebildiği yönlendirilemeyen iç ağ adreslerine (RFC 1918) veya yönlendirici yönetim panellerine HTTP isteği göndermesi için aracı tetikleyebilir.
+* **Etki:** Bir ajan veya prompt enjeksiyonu (prompt injection) yükü, yerel makinenin yerel alan ağı (LAN) üzerinden erişebildiği yönlendirilemeyen iç ağ adreslerine (RFC 1918) veya yönlendirici yönetim panellerine HTTP isteği göndermesi için aracı tetikleyebilir.
 
 ### Senaryo B — Yerel Dosya Şeması (`file://`)
 
@@ -129,7 +129,7 @@ Aşağıdaki URL yapılarının tamamı `z.string().url()` denetimini geçerek d
 
 ---
 
-## Kavram Kanıtı (PoC) Doğrulaması
+## PoC Doğrulaması
 
 Genel URL biçim doğrulamasının tek başına yetersiz kaldığını ve ağ/IP düzeyinde denetim gerektiğini göstermek için bağımsız bir Python simülasyon betiği (`poc_ssrf_validation.py`) değerlendirildi:
 

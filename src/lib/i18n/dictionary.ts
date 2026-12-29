@@ -156,117 +156,49 @@ export const cveTranslationsTr: Record<
   { title: string; description: string }
 > = {
   "CVE-2026-16272": {
-    title: "Güvenilmeyen HTTP Başlıkları ile İstemci IP Sahteciliği",
+    title: "Doğrulanmamış HTTP Başlıkları ile İstemci IP Sahteciliği",
     description:
-      "paytr.php içindeki getUserIp() fonksiyonu istemci IP adresini belirlerken güvenilmeyen HTTP_CLIENT_IP ve HTTP_X_FORWARDED_FOR başlıklarını okur. Saldırgan, HMAC-SHA256 hesabına giren user_ip değerini manipüle ederek IP doğrulamasını ve dolandırıcılık filtrelerini aşabilir.",
+      "paytr.php içindeki getUserIp() fonksiyonu, istemci IP adresini belirlerken doğrulanmamış HTTP_CLIENT_IP ve HTTP_X_FORWARDED_FOR başlıklarına güvenir. Saldırgan, HMAC-SHA256 hesabına giren user_ip değerini değiştirerek IP doğrulamasını ve dolandırıcılık filtrelerini aşabilir.",
   },
   "CVE-2026-16037": {
-    title: "Zamanlama Saldırısı ile Geri Bildirim Kimlik Doğrulama Aşımı",
+    title: "Zamanlama Saldırısı ile Callback Kimlik Doğrulama Aşımı",
     description:
-      "Ödeme geri bildirim doğrulaması, gelen HMAC-SHA256 jetonlarını sabit zamanlı olmayan eşitlik operatörleriyle karşılaştırır. Yanıt sürelerindeki milisaniyelik farkları ölçen bir saldırgan, zamanlama saldırısıyla özeti yeniden oluşturabilir.",
+      "Ödeme callback doğrulaması, gelen HMAC-SHA256 imzalarını sabit zamanlı olmayan eşitlik operatörüyle karşılaştırır. Yanıt sürelerindeki milisaniyelik farkları ölçen bir saldırgan, zamanlama saldırısıyla geçerli imzayı adım adım çıkarabilir.",
   },
   "CVE-2026-16025": {
-    title: "Hatalı Ödeme Geri Bildirimi Doğrulaması",
+    title: "Hatalı Ödeme Callback Doğrulaması",
     description:
-      "Geri bildirim işleme mantığı, siparişi tamamlamadan önce sıkı parametre tür denetimi ve durum doğrulaması uygulamaz; bu durum özel hazırlanmış isteklerle yetkisiz sipariş onayına yol açar.",
+      "Ödeme callback işleyicisi, siparişi tamamlamadan önce sıkı parametre tür denetimi ve durum doğrulaması yapmaz; bu durum özel hazırlanmış isteklerle yetkisiz sipariş onayına yol açar.",
   },
   "CVE-2026-80443": {
-    title: "API Araç Çalıştırıcısında Güvensiz TLS Sertifika Doğrulaması",
+    title: "API Tool Runner'da Güvensiz TLS Sertifika Doğrulaması",
     description:
-      "Otonom ajan araç çalıştırma hattı, REST uç noktalarına giden HTTPS isteklerinde sertifika otoritesi doğrulamasını devre dışı bırakarak hassas araç çağrılarını ortadaki adam (MITM) saldırılarına açık bırakır.",
+      "Yapay zeka ajanlarının dış API çağrılarını yürüten bileşen, REST uç noktalarına giden HTTPS isteklerinde sertifika doğrulamasını devre dışı bırakarak hassas istekleri ortadaki adam (MITM) saldırılarına açık bırakır.",
   },
   "CVE-2026-124465": {
-    title: "Toplu Tüketici Çökmesiyle Hizmet Reddi (DoS)",
+    title: "Batch Consumer Çökmesiyle Hizmet Reddi (DoS)",
     description:
-      "Trendyol kafka-konsumer, bir Kafka kaydı MessageGroupByteSizeLimit sınırını aştığında panik hatası verebilir; konuya yazma yetkisi olan bir saldırgan tüketiciyi sürekli çökme döngüsüne sokabilir.",
+      "Trendyol kafka-konsumer, bir Kafka mesajı MessageGroupByteSizeLimit sınırını aştığında Go panic ile çökebilir; ilgili topic'e yazma yetkisi olan bir saldırgan tüketiciyi sürekli çökme döngüsüne sokabilir.",
   },
   "CVE-2026-77707": {
-    title: "Keycloak Akışında TLS Sertifika Doğrulama Aşımı",
+    title: "Keycloak Bağlantısında TLS Sertifika Doğrulama Aşımı",
     description:
-      "Liman Render Engine, Keycloak ile kullanıcı oturumu doğrularken InsecureSkipVerify: true ayarını kullanır; bu durum TLS güven denetimini tamamen devre dışı bırakarak sahte sertifikayla kimlik bilgisi ele geçirilmesine olanak tanır.",
+      "Liman Render Engine, Keycloak ile kullanıcı oturumu doğrularken InsecureSkipVerify: true ayarını kullanır; bu durum TLS güven denetimini tamamen devre dışı bırakarak sahte sertifikayla kimlik bilgilerinin ele geçirilmesine olanak tanır.",
   },
   "CVE-2026-77703": {
-    title: "Katı SSH Sunucu Anahtarı Doğrulama Aşımı",
+    title: "SSH Sunucu Anahtarı Doğrulama Aşımı",
     description:
       "Uzak sunucu yönetim modülü SSH bağlantılarını ssh.InsecureIgnoreHostKey() ile kurar; ARP zehirlemesi yapan saldırganların aktarım sırasındaki SSH yönetici bilgilerini ele geçirmesine imkan verir.",
   },
   "CVE-2026-134553": {
     title: "upload_file Aracında Sunucu Taraflı İstek Sahteciliği (SSRF)",
     description:
-      "@wiro-ai/wiro-mcp (v1.3.0) içindeki upload_file aracı, hedef IP adresini veya şemayı doğrulamadan keyfi URL adreslerinden içerik indirerek sunucu taraflı istek sahteciliğine (SSRF) olanak tanır.",
-  },
-};
-
-export const articleListingTr: Record<
-  string,
-  { title: string; description: string; tag?: string }
-> = {
-  "wiro-ai-mcp-server-side-request-forgery": {
-    title: "@wiro-ai/wiro-mcp upload_file Aracında Kısıtlamasız URL İsteği (SSRF)",
-    description:
-      "@wiro-ai/wiro-mcp (v1.3.0) upload_file aracında keşfedilen kısıtlamasız URL çekme zafiyetinin teknik analizi ve v1.3.1 çözümü.",
-    tag: "Siber Güvenlik",
-  },
-  "grok-web-ui-html-injection-vulnerability": {
-    title: "Grok Web Arayüzü — İstemci Taraflı HTML ve CSS Enjeksiyon Zafiyeti",
-    description:
-      "Grok Web arayüzünde keşfedilen, ekran alanını ele geçirme ve arayüz tahrifatına yol açan HTML ve satır içi CSS enjeksiyonu analizi.",
-    tag: "Siber Güvenlik",
-  },
-  "havelsan-liman-and-sef-vulnerabilities": {
-    title:
-      "HAVELSAN — 3 CVE: Liman Render Engine (CVE-2026-77707, CVE-2026-77703) ve Sef AI Platformu (CVE-2026-80443)",
-    description:
-      "HAVELSAN Liman Render Engine ve Sef AI Platformu üzerinde tespit edilip bildirilen 3 CVE kayıtlı zafiyetin güvenlik analizi.",
-    tag: "Siber Güvenlik",
-  },
-  "paytr-whmcs-payment-gateway-vulnerabilities": {
-    title:
-      "PayTR WHMCS Modülü — Ödeme Altyapısında 3 CVE (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037)",
-    description:
-      "PayTR Sanal POS iFrame API WHMCS modülünde tespit edilip bildirilen 3 CVE kayıtlı zafiyetin güvenlik analizi.",
-    tag: "Siber Güvenlik",
-  },
-  "cve-2023-44487-http2-rapid-reset": {
-    title: "CVE-2023-44487 — HTTP/2 Hızlı Sıfırlama (Rapid Reset) Saldırısı",
-    description:
-      "Saniyede 398 milyon istekle tarihin en büyük DDoS saldırısına yol açan HTTP/2 Rapid Reset zafiyetinin derinlemesine analizi ve eğitim amaçlı Python PoC aracı.",
-    tag: "Siber Güvenlik",
-  },
-  "aws-iam-cloud-security-misconfigurations": {
-    title: "AWS IAM Bulut Güvenliği Yanlış Yapılandırmaları",
-    description:
-      "AWS IAM üzerinde sık karşılaşılan güvenlik yanlış yapılandırmaları ve en iyi uygulamalar.",
-    tag: "Bulut Güvenliği",
-  },
-  "poisoned-pipeline-execution-ppe": {
-    title: "Zehirlenmiş İş Hattı Yürütme — Poisoned Pipeline Execution (PPE)",
-    description:
-      "CI/CD süreçlerinde Poisoned Pipeline Execution (PPE) zafiyeti ve korunma yöntemleri.",
-    tag: "Siber Güvenlik",
-  },
-  "siber-vatan-white-hat-hacker-training-notes": {
-    title: "Siber Vatan Beyaz Şapkalı Hacker Eğitimi Notları",
-    description:
-      "Siber Vatan programı kapsamında aldığım beyaz şapkalı hacker eğitiminden notlarım ve çıkarımlarım.",
-    tag: "Siber Güvenlik",
-  },
-  "metasploitable2-vulnerability-analysis": {
-    title: "Metasploitable2 Zafiyet Analizi",
-    description:
-      "Metasploitable2 sanal makinesi üzerinde zafiyet analizi ve sızma testi adımları.",
-    tag: "Siber Güvenlik",
-  },
-  "windows-xp-vulnerability-analysis": {
-    title: "Windows XP Zafiyet Analizi",
-    description:
-      "Windows XP ortamında zafiyet analizi ve istismar geliştirme uygulamaları.",
-    tag: "Siber Güvenlik",
+      "@wiro-ai/wiro-mcp (v1.3.0) içindeki upload_file aracı, hedef IP adresini veya şemayı doğrulamadan herhangi bir URL'den içerik indirerek sunucu taraflı istek sahteciliğine (SSRF) olanak tanır.",
   },
 };
 
 export const repoDescriptionsTr: Record<string, string> = {
-  "guns.lol-username-checker": "Alınmamış guns.lol kullanıcı adlarını bulur",
+  "guns.lol-username-checker": "Boştaki guns.lol kullanıcı adlarını bulur",
   "discord-badge-manager": "Discord rozetlerinizi kolayca yönetin",
   "discord-voice-joiner":
     "Discord hesaplarınızı ses kanallarında 7/24 aktif tutar",
@@ -274,7 +206,7 @@ export const repoDescriptionsTr: Record<string, string> = {
     "Modern ve kullanıcı dostu arayüzlü Discord DM temizleme aracı",
   clicord: "Discord'u terminal üzerinden kullanın",
   "old-portfolio-website": "Eski portfolyo web sitem",
-  githubunfollowers: "GitHub'da sizi geri takip etmeyenleri kontrol edin",
+  githubunfollowers: "GitHub'da sizi geri takip etmeyenleri görün",
   "discord-scam-detector":
     "Discord dolandırıcılık bağlantılarını tespit eden araç",
   website: "Kişisel portfolyo ve güvenlik araştırmaları web sitem (efek.me)",
@@ -460,10 +392,10 @@ const dictionaries: Record<Locale, Dictionary> = {
   tr: {
     hero: {
       greeting: "Ben Efe KIRBAŞ",
-      role: "Türkiye'den Güvenlik Araştırmacısı.",
+      role: "Güvenlik araştırmacısıyım.",
       taglinePrefix: "Açıkları",
       contactButton: "İletişim",
-      internshipCallout: "siber güvenlik stajlarına açık",
+      internshipCallout: "siber güvenlik stajlarına açığım",
       avatarAlt: "Efe KIRBAŞ @efek — Güvenlik Araştırmacısı",
       avatarAria: "Efe KIRBAŞ profil fotoğrafı",
       breakHeart: "Kalbi kır",
@@ -481,7 +413,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       orangeUnlockedTitle: "CVE-2026-EFEK · CVSS 10.0",
       orangeUnlockedDesc:
         "Turuncu mod açıldı. Eski haline dönmek için CVE logosuna tekrar tıklayın.",
-      orangeRevertedTitle: "Gizli moda dönüldü.",
+      orangeRevertedTitle: "Normal moda dönüldü.",
       orangeRevertedDesc: "Varsayılan tema geri yüklendi.",
     },
     cveGraph: {
@@ -494,7 +426,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       closeDetails: "CVE detaylarını kapat",
       hintMobile: "Sürükle · Yakınlaştır · Dokun",
       hintDesktop: "Sürükle · Yakınlaştır · Tıkla",
-      hubSubtitle: (count) => `${count} Yayında CVE`,
+      hubSubtitle: (count) => `${count} CVE Yayında`,
       vendorSubtitle: (count) => `${count} CVE`,
       legend: {
         critical: "Kritik",
@@ -543,7 +475,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       empty: "Henüz içerik yok.",
     },
     animes: {
-      sectionTitle: "Son İzlenen Animeler",
+      sectionTitle: "Son İzlediğim Animeler",
       empty: "Henüz içerik yok.",
       episodes: "Bölüm",
     },
@@ -558,12 +490,12 @@ const dictionaries: Record<Locale, Dictionary> = {
         {
           question: "Hangi güvenlik alanlarına odaklanıyorsun?",
           answer:
-            "Web ve API güvenliği, kimlik doğrulama ve kriptografi zafiyetleri, TLS/SSH yanlış yapılandırmaları, bulut IAM ve yapay zeka/MCP araçları. Yayınlanan bildirimlerim PayTR, HAVELSAN, Trendyol ve Wiro AI ürünlerini kapsıyor.",
+            "Web ve API güvenliği, kimlik doğrulama ve kriptografi zafiyetleri, TLS/SSH yanlış yapılandırmaları, bulut IAM ve yapay zeka/MCP araçları. Yayınlanan CVE kayıtlarım PayTR, HAVELSAN, Trendyol ve Wiro AI ürünlerini kapsıyor.",
         },
         {
           question: "Zafiyet bildirim süreçlerini nasıl yürütüyorsun?",
           answer:
-            "Her bulgu önce koordineli bildirim kapsamında yalnızca üreticiyle gizli olarak paylaşılır; yama yayınlandıktan veya üretici onayı alındıktan sonra kamuya açıklanır.",
+            "Her bulguyu önce koordineli bildirim kapsamında gizli olarak üreticiye bildiriyorum; yalnızca yama yayınlandıktan veya üretici onayı alındıktan sonra kamuya açıklıyorum.",
         },
       ],
     },
@@ -615,12 +547,11 @@ const dictionaries: Record<Locale, Dictionary> = {
         whoamiDesc:
           "Güvenlik Araştırmacısı · İstanbul'da ofisten siber güvenlik stajlarına açık.",
         sudoTitle: "Yetki reddedildi",
-        sudoDesc:
-          "efek, sudoers dosyasında değil. Bu olay raporlanacaktır.",
-        flagDesc: "Bayrak kopyalandı. curl -I https://efek.me komutunu da deneyin.",
+        sudoDesc: "efek sudoers dosyasında değil. Bu olay bildirilecektir.",
+        flagDesc: "Flag kopyalandı. curl -I https://efek.me komutunu da dene.",
         coffeeTitle: "HTTP 418 · Ben bir çaydanlığım",
         coffeeDesc:
-          "Kahve demlemeyi reddediyorum (RFC 2324). /coffee sayfasını açın veya curl -i efek.me/coffee çalıştırın.",
+          "Kahve demlemeyi reddediyorum (RFC 2324). /coffee sayfasını aç veya curl -i efek.me/coffee çalıştır.",
       },
     },
     notFound: {
@@ -629,16 +560,16 @@ const dictionaries: Record<Locale, Dictionary> = {
       readWriteups: "Yazıları Oku",
       envMessage: "Güzel deneme. Burada sızmış gizli bilgi veya .env dosyası yok.",
       wpMessage:
-        "Next.js portfolyosunda WordPress mi? Kelime listenizi boşa harcamayın.",
+        "Next.js portfolyosunda WordPress mi? Wordlist'ini boşa harcama.",
       adminMessage:
         "Burada yönetim paneli yok — sadece statik sayfalar ve güvenli bir iletişim formu.",
       flagMessage:
-        "Yaklaştın ama burada değil. DevTools'a bak veya curl -I efek.me çalıştır.",
+        "Yaklaştın ama burada değil. DevTools'a bak ya da curl -I efek.me çalıştır.",
       defaultMessage:
-        "Bu sayfa mevcut değil. Fuzzing yapıyorsan DevTools'a veya HTTP yanıt başlıklarına göz at.",
+        "Böyle bir sayfa yok. Fuzzing yapıyorsan DevTools'a veya HTTP yanıt başlıklarına göz at.",
     },
     avatarRain: {
-      reducedTitle: "Şimdiki gün, şimdiki zaman.",
+      reducedTitle: "Present day, present time.",
       reducedDesc: "Gizli avatar yağmuru açıldı.",
     },
   },
@@ -666,19 +597,4 @@ export function getLocalizedRepoDescription(
 ): string {
   if (locale !== "tr") return description;
   return repoDescriptionsTr[name.toLowerCase()] ?? description;
-}
-
-export function getLocalizedArticleListing(
-  slug: string,
-  fallback: { title: string; description: string; tag?: string },
-  locale: Locale,
-): { title: string; description: string; tag?: string } {
-  if (locale !== "tr") return fallback;
-  const tr = articleListingTr[slug];
-  if (!tr) return fallback;
-  return {
-    title: tr.title,
-    description: tr.description,
-    tag: tr.tag ?? fallback.tag,
-  };
 }

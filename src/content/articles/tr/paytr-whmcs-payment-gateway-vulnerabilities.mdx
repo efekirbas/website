@@ -27,7 +27,7 @@ keywords:
 |---|---------|-----|-----|------|-------------|
 | 1 | İstemci IP Sahteciliği | CVE-2026-16272 | CWE-348 | 9.1 (Kritik) | Efe KIRBAŞ |
 | 2 | Hatalı Ödeme Tutarı Doğrulaması | CVE-2026-16025 | CWE-1284 | 7.5 (Yüksek) | Efe KIRBAŞ |
-| 3 | Zamanlama Saldırısı ile Geri Bildirim Kimlik Doğrulama Aşımı | CVE-2026-16037 | CWE-208 | 7.5 (Yüksek) | Efe KIRBAŞ |
+| 3 | Zamanlama Saldırısı ile Callback Kimlik Doğrulama Aşımı | CVE-2026-16037 | CWE-208 | 7.5 (Yüksek) | Efe KIRBAŞ |
 
 ---
 
@@ -39,13 +39,13 @@ keywords:
 
 ### Açıklama
 
-`getUserIp()` fonksiyonu, istemci IP adresini belirlerken `HTTP_CLIENT_IP` ve `HTTP_X_FORWARDED_FOR` başlıklarını kontrol eder. Bu başlıklar istemci tarafından serbestçe değiştirilebildiği için bir saldırgan, jeton (token) oluşturma isteğindeki `user_ip` parametresini manipüle edebilir. Jeton üretimi bu değeri HMAC-SHA256 hesabına dahil ettiğinden dolandırıcılık (fraud) tespiti ve IP doğrulama mekanizmaları aşılabilir.
+`getUserIp()` fonksiyonu, istemci IP adresini belirlerken `HTTP_CLIENT_IP` ve `HTTP_X_FORWARDED_FOR` başlıklarını kontrol eder. Bu başlıklar istemci tarafından serbestçe değiştirilebildiği için bir saldırgan, token oluşturma isteğindeki `user_ip` parametresini değiştirebilir. Token üretimi bu değeri HMAC-SHA256 hesabına dahil ettiğinden dolandırıcılık (fraud) tespiti ve IP doğrulama mekanizmaları aşılabilir.
 
 ![IP Sahteciliği](/images/cve-2026-16272.jpg)
 
 ### Etki
 
-Dolandırıcılık önleme ve IP doğrulama kontrolleri aşılır; jeton üretimi saldırganın belirlediği sahte bir IP adresiyle gerçekleşir.
+Dolandırıcılık önleme ve IP doğrulama kontrolleri aşılır; token üretimi saldırganın belirlediği sahte bir IP adresiyle gerçekleşir.
 
 ### Çözüm
 
@@ -64,7 +64,7 @@ $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 
 ### Açıklama
 
-Ödeme geri bildirimi (callback) işleyicisi HMAC-SHA256 imzasını doğrular ancak gelen `total_amount` değerini WHMCS fatura tutarıyla **karşılaştırmaz**. `addInvoicePayment()` fonksiyonu boş bir tutar parametresiyle çağrıldığı için WHMCS, fiilen ödenen tutara bakmaksızın faturayı tamamen ödenmiş olarak işaretler.
+Ödeme callback işleyicisi HMAC-SHA256 imzasını doğrular ancak gelen `total_amount` değerini WHMCS fatura tutarıyla **karşılaştırmaz**. `addInvoicePayment()` fonksiyonu boş bir tutar parametresiyle çağrıldığı için WHMCS, fiilen ödenen tutara bakmaksızın faturayı tamamen ödenmiş olarak işaretler.
 
 ![Ödeme Tutarının Doğrulanmaması](/images/cve-2026-16025.jpg)
 
@@ -85,7 +85,7 @@ addInvoicePayment($invoice_id, $merchant_oid, $total_amount, '', $gatewayModuleN
 
 ---
 
-## CVE-2026-16037: Zamanlama Saldırısı ile Geri Bildirim Kimlik Doğrulama Aşımı
+## CVE-2026-16037: Zamanlama Saldırısı ile Callback Kimlik Doğrulama Aşımı
 
 **Dosya:** `callback/paytr.php`  
 **Fonksiyon:** `callback()`  
@@ -93,7 +93,7 @@ addInvoicePayment($invoice_id, $merchant_oid, $total_amount, '', $gatewayModuleN
 
 ### Açıklama
 
-Geri bildirim işleyicisi, gelen HMAC-SHA256 imzasını PHP’nin standart eşitlik operatörü (`!=`) ile doğrular. Standart metin karşılaştırması ilk eşleşmeyen baytta sonlandığı için doğru tahmin edilen karakter sayısıyla orantılı, ölçülebilir işlem süresi farkları oluşur. Saldırgan yüksek frekanslı otomatik isteklerle istatistiksel zamanlama analizi yaparak geçerli imzayı karakter karakter çıkarabilir ve geri bildirim kimlik doğrulamasını tamamen aşabilir.
+Callback işleyicisi, gelen HMAC-SHA256 imzasını PHP’nin standart eşitlik operatörü (`!=`) ile doğrular. Standart metin karşılaştırması ilk eşleşmeyen baytta sonlandığı için doğru tahmin edilen karakter sayısıyla orantılı, ölçülebilir işlem süresi farkları oluşur. Saldırgan yüksek frekanslı otomatik isteklerle istatistiksel zamanlama analizi yaparak geçerli imzayı karakter karakter çıkarabilir ve callback kimlik doğrulamasını tamamen aşabilir.
 
 ![Zamanlama Saldırısı](/images/cve-2026-16037.jpg)
 
@@ -109,7 +109,7 @@ Geri bildirim işleyicisi, gelen HMAC-SHA256 imzasını PHP’nin standart eşit
 
 ### Etki
 
-Saldırgan, zamanlama yan kanalı üzerinden hash imzasını elde ederek geçerli ödeme onayı geri bildirimleri üretebilir ve mağaza bilgilerine sahip olmadan faturaları yetkisiz şekilde kapatabilir.
+Saldırgan, zamanlama yan kanalı üzerinden hash imzasını elde ederek sahte ödeme onayı callback’leri üretebilir ve mağaza bilgilerine sahip olmadan faturaları yetkisiz şekilde kapatabilir.
 
 ### Çözüm
 
@@ -150,7 +150,7 @@ Bu analiz, **bir ödeme modülündeki güvenlik kontrollerinin birbirine ne kada
 
 - [CVE-2026-16272 — İstemci IP Sahteciliği](https://nvd.nist.gov/vuln/detail/CVE-2026-16272)
 - [CVE-2026-16025 — Hatalı Ödeme Doğrulaması](https://nvd.nist.gov/vuln/detail/CVE-2026-16025)
-- [CVE-2026-16037 — Zamanlama Saldırısı ile Geri Bildirim Kimlik Doğrulama Aşımı](https://nvd.nist.gov/vuln/detail/CVE-2026-16037)
+- [CVE-2026-16037 — Zamanlama Saldırısı ile Callback Kimlik Doğrulama Aşımı](https://nvd.nist.gov/vuln/detail/CVE-2026-16037)
 - [USOM / TR-CERT Güvenlik Bildirimi (TR-26-1034)](https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1034)
 - [PayTR Sanal POS iFrame API](https://www.paytr.com/)
 - [WHMCS](https://www.whmcs.com/)
