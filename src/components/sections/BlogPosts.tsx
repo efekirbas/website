@@ -5,10 +5,7 @@ import { Button } from "@/components/ui/button";
 import { getAllArticles } from "@/lib/articles";
 import { cn } from "@/lib/utils";
 import { getServerLocale } from "@/lib/i18n/server";
-import {
-  getDictionary,
-  getLocalizedArticleListing,
-} from "@/lib/i18n/dictionary";
+import { getDictionary } from "@/lib/i18n/dictionary";
 
 export default async function BlogPosts({
   fullPage = false,
@@ -17,7 +14,7 @@ export default async function BlogPosts({
 }) {
   const locale = await getServerLocale();
   const dict = getDictionary(locale);
-  const articles = getAllArticles();
+  const articles = getAllArticles(locale);
   const displayedArticles = fullPage ? articles : articles.slice(0, 4);
 
   return (
@@ -45,27 +42,9 @@ export default async function BlogPosts({
 
       <div className="flex flex-col gap-2">
         {displayedArticles.length > 0 ? (
-          displayedArticles.map((article: any, index: number) => {
-            const localized = getLocalizedArticleListing(
-              article.slug,
-              {
-                title: article.title,
-                description: article.description,
-              },
-              locale,
-            );
-            return (
-              <Blog
-                fullPage={fullPage}
-                article={{
-                  ...article,
-                  title: localized.title,
-                  description: localized.description,
-                }}
-                key={index}
-              />
-            );
-          })
+          displayedArticles.map((article, index) => (
+            <Blog fullPage={fullPage} article={article} key={index} />
+          ))
         ) : (
           <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
             {dict.blog.empty}

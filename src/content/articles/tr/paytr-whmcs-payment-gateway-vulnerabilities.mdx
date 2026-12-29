@@ -1,0 +1,156 @@
+---
+title: "PayTR WHMCS Modülü — Ödeme Altyapısında 3 CVE (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037)"
+summary: "PayTR Sanal POS iFrame API WHMCS ödeme modülünde Efe KIRBAŞ tarafından tespit edilip bildirilen 3 CVE kayıtlı zafiyetin güvenlik analizi (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037)."
+publishedAt: "2026-10-08"
+tag: "Siber Güvenlik"
+image: "/images/paytr.png"
+keywords:
+  - "paytr cve"
+  - "paytr vulnerability"
+  - "paytr vuln"
+  - "paytr whmcs"
+  - "paytr payment gateway vulnerability"
+  - "CVE-2026-16272"
+  - "CVE-2026-16025"
+  - "CVE-2026-16037"
+  - "paytr timing attack"
+  - "paytr client ip spoofing"
+  - "efe kirbas paytr"
+  - "efe k"
+---
+
+## Genel Bakış
+
+**PayTR Sanal POS iFrame API** WHMCS ödeme modülü (v9.0.0) üzerinde gerçekleştirdiğim güvenlik incelemesi sırasında **3 güvenlik zafiyeti** tespit edip sorumlu bildirim kapsamında üreticiye ilettim. Bu bulgular resmi olarak doğrulanıp **Efe KIRBAŞ** adına CVE kimlikleri atandı:
+
+| # | Zafiyet | CVE | CWE | CVSS | Araştırmacı |
+|---|---------|-----|-----|------|-------------|
+| 1 | İstemci IP Sahteciliği | CVE-2026-16272 | CWE-348 | 9.1 (Kritik) | Efe KIRBAŞ |
+| 2 | Hatalı Ödeme Tutarı Doğrulaması | CVE-2026-16025 | CWE-1284 | 7.5 (Yüksek) | Efe KIRBAŞ |
+| 3 | Zamanlama Saldırısı ile Geri Bildirim Kimlik Doğrulama Aşımı | CVE-2026-16037 | CWE-208 | 7.5 (Yüksek) | Efe KIRBAŞ |
+
+---
+
+## CVE-2026-16272: İstemci IP Sahteciliği
+
+**Dosya:** `paytr.php`  
+**Fonksiyon:** `getUserIp()`  
+**Parametre:** `HTTP_CLIENT_IP` / `HTTP_X_FORWARDED_FOR`
+
+### Açıklama
+
+`getUserIp()` fonksiyonu, istemci IP adresini belirlerken `HTTP_CLIENT_IP` ve `HTTP_X_FORWARDED_FOR` başlıklarını kontrol eder. Bu başlıklar istemci tarafından serbestçe değiştirilebildiği için bir saldırgan, jeton (token) oluşturma isteğindeki `user_ip` parametresini manipüle edebilir. Jeton üretimi bu değeri HMAC-SHA256 hesabına dahil ettiğinden dolandırıcılık (fraud) tespiti ve IP doğrulama mekanizmaları aşılabilir.
+
+![IP Sahteciliği](/images/cve-2026-16272.jpg)
+
+### Etki
+
+Dolandırıcılık önleme ve IP doğrulama kontrolleri aşılır; jeton üretimi saldırganın belirlediği sahte bir IP adresiyle gerçekleşir.
+
+### Çözüm
+
+```php
+// Yalnızca REMOTE_ADDR değerini kullanın
+$ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+```
+
+---
+
+## CVE-2026-16025: Hatalı Ödeme Tutarı Doğrulaması
+
+**Dosya:** `callback/paytr.php`  
+**Fonksiyon:** `callback()`  
+**Parametre:** `total_amount` (POST)
+
+### Açıklama
+
+Ödeme geri bildirimi (callback) işleyicisi HMAC-SHA256 imzasını doğrular ancak gelen `total_amount` değerini WHMCS fatura tutarıyla **karşılaştırmaz**. `addInvoicePayment()` fonksiyonu boş bir tutar parametresiyle çağrıldığı için WHMCS, fiilen ödenen tutara bakmaksızın faturayı tamamen ödenmiş olarak işaretler.
+
+![Ödeme Tutarının Doğrulanmaması](/images/cve-2026-16025.jpg)
+
+### Etki
+
+Saldırgan, kısmi ödeme ya da sıfır tutar ile bir faturayı tamamen ödenmiş durumuna getirerek doğrudan maddi zarara yol açabilir.
+
+### Çözüm
+
+```php
+$invoice = localAPI('GetInvoice', ['invoiceid' => $invoice_id]);
+if ((float)$total_amount < (float)$invoice['total']) {
+    logTransaction($gatewayModuleName, $total_amount, 'Partial payment detected');
+    exit;
+}
+addInvoicePayment($invoice_id, $merchant_oid, $total_amount, '', $gatewayModuleName);
+```
+
+---
+
+## CVE-2026-16037: Zamanlama Saldırısı ile Geri Bildirim Kimlik Doğrulama Aşımı
+
+**Dosya:** `callback/paytr.php`  
+**Fonksiyon:** `callback()`  
+**Parametre:** `hash` (POST)
+
+### Açıklama
+
+Geri bildirim işleyicisi, gelen HMAC-SHA256 imzasını PHP’nin standart eşitlik operatörü (`!=`) ile doğrular. Standart metin karşılaştırması ilk eşleşmeyen baytta sonlandığı için doğru tahmin edilen karakter sayısıyla orantılı, ölçülebilir işlem süresi farkları oluşur. Saldırgan yüksek frekanslı otomatik isteklerle istatistiksel zamanlama analizi yaparak geçerli imzayı karakter karakter çıkarabilir ve geri bildirim kimlik doğrulamasını tamamen aşabilir.
+
+![Zamanlama Saldırısı](/images/cve-2026-16037.jpg)
+
+### Zamanlama Analizi
+
+| Gönderilen hash | Eşleşen karakter | Yanıt süresi |
+|-----------------|------------------|--------------|
+| AAAAAAAAAA... | 0 karakter | 0.31ms |
+| dG9wYXR0... | 3 karakter | 0.38ms |
+| dG9wYXR0dG8... | 8 karakter | 0.46ms |
+| dG9wYXR0dG8hdHR... | 15 karakter | 0.59ms |
+| dG9wYXR0dG8hdHRY2s= | TAM | 0.71ms ✓ |
+
+### Etki
+
+Saldırgan, zamanlama yan kanalı üzerinden hash imzasını elde ederek geçerli ödeme onayı geri bildirimleri üretebilir ve mağaza bilgilerine sahip olmadan faturaları yetkisiz şekilde kapatabilir.
+
+### Çözüm
+
+```php
+// Zamanlama saldırılarını önlemek için sabit zamanlı karşılaştırma kullanın
+if (!hash_equals($expected_md5, $md5_hash)) {
+    http_response_code(400);
+    exit 'INVALID HASH';
+}
+```
+
+---
+
+## Zaman Çizelgesi ve Koordineli Bildirim
+
+| Tarih | Olay |
+|-------|------|
+| 11 Temmuz 2026 | Zafiyetler Efe KIRBAŞ tarafından keşfedildi |
+| 12 Ağustos 2026 | Koordineli bildirim kapsamında üreticiye (PayTR) raporlandı |
+| 9 Eylül 2026 | Efe KIRBAŞ adına 3 CVE atandı (CVE-2026-16272, CVE-2026-16025, CVE-2026-16037) |
+| 9 Eylül 2026 | PayTR tarafından v9.0.3 güvenlik yaması yayınlandı |
+
+---
+
+## Sonuç
+
+Bu analiz, **bir ödeme modülündeki güvenlik kontrollerinin birbirine ne kadar sıkı bağlı olduğunu** gösteriyor:
+
+- **IP Sahteciliği (Kritik 9.1)** → dolandırıcılık tespitinin aşılması
+- **Hatalı Ödeme Tutarı Doğrulaması (Yüksek 7.5)** → faturanın tamamen ödenmiş işaretlenmesi
+- **Zamanlama Saldırısı (Yüksek 7.5)** → HMAC özetinin çıkarılması ve kimlik doğrulama aşımı
+
+**Her biri tek başına tehlikelidir; bir araya geldiklerinde ise eksiksiz bir ödeme doğrulama aşımı zinciri oluştururlar.**
+
+---
+
+## Kaynaklar
+
+- [CVE-2026-16272 — İstemci IP Sahteciliği](https://nvd.nist.gov/vuln/detail/CVE-2026-16272)
+- [CVE-2026-16025 — Hatalı Ödeme Doğrulaması](https://nvd.nist.gov/vuln/detail/CVE-2026-16025)
+- [CVE-2026-16037 — Zamanlama Saldırısı ile Geri Bildirim Kimlik Doğrulama Aşımı](https://nvd.nist.gov/vuln/detail/CVE-2026-16037)
+- [USOM / TR-CERT Güvenlik Bildirimi (TR-26-1034)](https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1034)
+- [PayTR Sanal POS iFrame API](https://www.paytr.com/)
+- [WHMCS](https://www.whmcs.com/)

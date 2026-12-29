@@ -84,6 +84,9 @@ const nextConfig = (phase) => ({
         process.env.NEXT_DIST_DIR ||
         (phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next'),
     poweredByHeader: false,
+    outputFileTracingIncludes: {
+        '/*': ['./src/content/articles/**/*'],
+    },
     async headers() {
         return [
             {

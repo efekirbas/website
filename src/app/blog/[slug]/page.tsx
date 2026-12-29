@@ -7,10 +7,7 @@ import { getAllArticleSlugs, getArticle } from "@/lib/articles";
 import { sanitizeUrl } from "@/lib/utils";
 import { getArticleJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import { getServerLocale } from "@/lib/i18n/server";
-import {
-  getDictionary,
-  getLocalizedArticleListing,
-} from "@/lib/i18n/dictionary";
+import { getDictionary } from "@/lib/i18n/dictionary";
 import MdxContent from "@/components/MdxContent";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
@@ -27,11 +24,12 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const locale = await getServerLocale();
+  const article = getArticle(slug, locale);
 
   if (!article) {
     return {
-      title: "Article Not Found",
+      title: locale === "tr" ? "Yazı Bulunamadı" : "Article Not Found",
     };
   }
 
@@ -88,23 +86,13 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const locale = await getServerLocale();
+  const dict = getDictionary(locale);
+  const article = getArticle(slug, locale);
 
   if (!article) {
     notFound();
   }
-
-  const locale = await getServerLocale();
-  const dict = getDictionary(locale);
-  const localizedListing = getLocalizedArticleListing(
-    article.slug,
-    {
-      title: article.title,
-      description: article.description,
-      tag: article.tag,
-    },
-    locale,
-  );
 
   const rawReadingTime = readingDuration(article.content, {
     wordsPerMinute: 100,
@@ -125,7 +113,7 @@ export default async function Page({
     },
   ).format(new Date(article.publishedAt));
 
-  const displayTag = localizedListing.tag ?? article.tag;
+  const displayTag = article.tag;
   const articleJsonLd = getArticleJsonLd(article);
 
   return (

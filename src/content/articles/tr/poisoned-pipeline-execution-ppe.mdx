@@ -1,0 +1,26 @@
+---
+title: "Zehirlenmiş İş Hattı Yürütme — Poisoned Pipeline Execution (PPE)"
+summary: "CI/CD süreçlerinde Poisoned Pipeline Execution (PPE) zafiyeti ve korunma yöntemleri."
+publishedAt: "2026-07-20"
+tag: "Siber Güvenlik"
+link: "https://gallipoli.xyz/blog/poisoned-pipeline-execution-ppe"
+image: "/images/ppe.png"
+keywords:
+  - "poisoned pipeline execution"
+  - "ppe vulnerability"
+  - "cicd security"
+  - "gitlab-ci security"
+  - "jenkinsfile attack"
+  - "pipeline poisoning"
+  - "efe kirbas"
+  - "efe k"
+---
+
+## CI/CD Süreçlerindeki Gizli Tehlike: PPE
+Yazılım geliştirme süreçlerinde Sürekli Entegrasyon ve Sürekli Dağıtım (CI/CD) hatları, kodu üretim ortamına taşıyan en kritik köprüdür. Ancak bu köprünün güvenliği çoğu zaman göz ardı edilir. Poisoned Pipeline Execution (PPE), saldırganların `.gitlab-ci.yml` veya `Jenkinsfile` gibi CI/CD yapılandırma dosyalarına zararlı komutlar enjekte ederek derleme sunucularını ve dolayısıyla üretim ortamını ele geçirmesine yol açan ciddi bir zafiyettir.
+
+## Saldırı Senaryosu ve Analiz
+Yazımda, düşük yetkili bir saldırganın bir depoya gönderdiği Pull Request (PR) üzerinden otomatik test aşamasında iş hattını nasıl zehirleyip yüksek yetkili ortamlara erişebildiğini pratik örneklerle ele aldım. Ortam değişkenlerinin (secret ve anahtarların) sızdırılması, PPE saldırılarının en yaygın sonuçlarından biridir.
+
+## Nasıl Korunabiliriz?
+İş hatlarını güvence altına almak için manuel onay mekanizmaları, runner izolasyonu, En Az Yetki İlkesi (PoLP) ve gizli veri yönetimi pratiklerinin CI/CD süreçlerine nasıl entegre edileceğini ayrıntılı biçimde anlattım. Tüm detaylar için orijinal yazıya göz atabilirsiniz.

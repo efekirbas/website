@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import type { Locale } from "@/lib/i18n/config";
 
 export interface Article {
   slug: string;
@@ -24,6 +25,52 @@ export interface Article {
 
 const articlesDirectory = path.join(process.cwd(), "src", "content", "articles");
 
+function resolveArticleFile(dir: string, slug: string): string | null {
+  const fullPathMdx = path.join(dir, `${slug}.mdx`);
+  const fullPathMd = path.join(dir, `${slug}.md`);
+  const resolvedDir = path.resolve(dir);
+
+  const candidate = fs.existsSync(fullPathMdx)
+    ? fullPathMdx
+    : fs.existsSync(fullPathMd)
+      ? fullPathMd
+      : null;
+
+  if (!candidate || !path.resolve(candidate).startsWith(resolvedDir)) {
+    return null;
+  }
+
+  return candidate;
+}
+
+function parseArticleFile(slug: string, fullPath: string): Article {
+  const fileContents = fs.readFileSync(fullPath, "utf8");
+  const { data, content } = matter(fileContents);
+
+  const publishedAt = data.publishedAt || "2026-01-01";
+  const image = data.image || "";
+
+  return {
+    slug,
+    title: data.title || slug,
+    description: data.summary || data.description || "",
+    cover: {
+      url: image,
+      width: 1200,
+      height: 630,
+    },
+    publishedAt,
+    tag: data.tag,
+    link: data.link,
+    keywords: Array.isArray(data.keywords) ? data.keywords : [],
+    content,
+    sys: {
+      firstPublishedAt: publishedAt,
+      publishedAt,
+    },
+  };
+}
+
 export function getAllArticleSlugs(): { slug: string }[] {
   if (!fs.existsSync(articlesDirectory)) {
     return [];
@@ -36,43 +83,11 @@ export function getAllArticleSlugs(): { slug: string }[] {
     }));
 }
 
-export function getAllArticles(): Article[] {
-  if (!fs.existsSync(articlesDirectory)) {
-    return [];
-  }
-
-  const fileNames = fs.readdirSync(articlesDirectory);
-  const articles: Article[] = fileNames
-    .filter((fileName) => fileName.endsWith(".mdx") || fileName.endsWith(".md"))
-    .map((fileName) => {
-      const slug = fileName.replace(/\.mdx?$/, "");
-      const fullPath = path.join(articlesDirectory, fileName);
-      const fileContents = fs.readFileSync(fullPath, "utf8");
-      const { data, content } = matter(fileContents);
-
-      const publishedAt = data.publishedAt || "2026-01-01";
-      const image = data.image || "";
-
-      return {
-        slug,
-        title: data.title || slug,
-        description: data.summary || data.description || "",
-        cover: {
-          url: image,
-          width: 1200,
-          height: 630,
-        },
-        publishedAt,
-        tag: data.tag,
-        link: data.link,
-        keywords: Array.isArray(data.keywords) ? data.keywords : [],
-        content,
-        sys: {
-          firstPublishedAt: publishedAt,
-          publishedAt,
-        },
-      };
-    })
+export function getAllArticles(locale: Locale = "en"): Article[] {
+  const slugs = getAllArticleSlugs();
+  const articles = slugs
+    .map(({ slug }) => getArticle(slug, locale))
+    .filter((article): article is Article => article !== null)
     .sort(
       (a, b) =>
         new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
@@ -81,51 +96,29 @@ export function getAllArticles(): Article[] {
   return articles;
 }
 
-export function getArticle(slug: string): Article | null {
+export function getArticle(
+  slug: string,
+  locale: Locale = "en",
+): Article | null {
   if (!slug || typeof slug !== "string" || !/^[a-zA-Z0-9_\-]+$/.test(slug)) {
     return null;
   }
 
   try {
-    const fullPathMdx = path.join(articlesDirectory, `${slug}.mdx`);
-    const fullPathMd = path.join(articlesDirectory, `${slug}.md`);
+    if (locale === "tr") {
+      const trDir = path.join(articlesDirectory, "tr");
+      const localizedPath = resolveArticleFile(trDir, slug);
+      if (localizedPath) {
+        return parseArticleFile(slug, localizedPath);
+      }
+    }
 
-    const resolvedArticlesDir = path.resolve(articlesDirectory);
-    const fullPath = fs.existsSync(fullPathMdx)
-      ? fullPathMdx
-      : fs.existsSync(fullPathMd)
-        ? fullPathMd
-        : null;
-
-    if (!fullPath || !path.resolve(fullPath).startsWith(resolvedArticlesDir)) {
+    const basePath = resolveArticleFile(articlesDirectory, slug);
+    if (!basePath) {
       return null;
     }
 
-    const fileContents = fs.readFileSync(fullPath, "utf8");
-    const { data, content } = matter(fileContents);
-
-    const publishedAt = data.publishedAt || "2026-01-01";
-    const image = data.image || "";
-
-    return {
-      slug,
-      title: data.title || slug,
-      description: data.summary || data.description || "",
-      cover: {
-        url: image,
-        width: 1200,
-        height: 630,
-      },
-      publishedAt,
-      tag: data.tag,
-      link: data.link,
-      keywords: Array.isArray(data.keywords) ? data.keywords : [],
-      content,
-      sys: {
-        firstPublishedAt: publishedAt,
-        publishedAt,
-      },
-    };
+    return parseArticleFile(slug, basePath);
   } catch (error) {
     return null;
   }

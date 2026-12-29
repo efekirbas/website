@@ -1,0 +1,560 @@
+---
+title: "HAVELSAN — 3 CVE: Liman Render Engine (CVE-2026-77707, CVE-2026-77703) ve Sef AI Platformu (CVE-2026-80443)"
+summary: "HAVELSAN Liman Render Engine (CVE-2026-77707, CVE-2026-77703) ve Sef AI Platformu (CVE-2026-80443) üzerinde Efe KIRBAŞ tarafından tespit edilip bildirilen 3 CVE kayıtlı zafiyetin güvenlik analizi."
+publishedAt: "2026-10-10"
+tag: "Siber Güvenlik"
+image: "/images/havelsan.jpg"
+keywords:
+  - "havelsan cve"
+  - "havelsan vulnerability"
+  - "havelsan vuln"
+  - "havelsan liman vulnerability"
+  - "havelsan sef ai vulnerability"
+  - "liman render engine"
+  - "CVE-2026-77707"
+  - "CVE-2026-77703"
+  - "CVE-2026-80443"
+  - "tls certificate validation bypass"
+  - "ssh host key verification bypass"
+  - "efe kirbas havelsan"
+  - "efe k"
+---
+
+## Genel Bakış
+
+HAVELSAN’ın **Liman Render Engine** (2 zafiyet) ve **Sef AI Platformu** (1 zafiyet) ürünleri üzerinde gerçekleştirdiğim güvenlik incelemesinde **3 güvenlik zafiyeti** tespit edip sorumlu bildirim kapsamında üreticiye raporladım. Bu bulgular resmi olarak doğrulanıp **Efe KIRBAŞ** adına CVE kimlikleri atandı:
+
+| # | Ürün | Zafiyet | CVE | CWE | CVSS | Araştırmacı |
+|---|------|---------|-----|-----|------|-------------|
+| 1 | Liman Render Engine | Keycloak Bağlantılarında TLS Sertifika Doğrulamasının Devre Dışı Olması | CVE-2026-77707 | CWE-295 | 5.9 (Orta) | Efe KIRBAŞ |
+| 2 | Liman Render Engine | SSH Sunucu Anahtarı Doğrulama Aşımı | CVE-2026-77703 | CWE-322 | 5.9 (Orta) | Efe KIRBAŞ |
+| 3 | Sef AI Platformu | API Araç Çalıştırıcısında Güvensiz TLS Sertifika Doğrulaması | CVE-2026-80443 | CWE-295 | 7.4 (Yüksek) | Efe KIRBAŞ |
+
+---
+
+## CVE-2026-77707: Keycloak Bağlantılarında TLS Sertifika Doğrulamasının Devre Dışı Olması
+
+**Ürün:** Liman Render Engine ([github.com/limanmys/fiber-render-engine](https://github.com/limanmys/fiber-render-engine))  
+**Dosya:** `internal/auth/keycloak.go` (Satır 41–50, L44-46)  
+**Parametre:** `client.SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true})`  
+**Zafiyet Türü:** CWE-295 (Hatalı Sertifika Doğrulaması) / CWE-297 (Alan Adı Uyumsuzluğuyla Hatalı Sertifika Doğrulaması)  
+**CVSS:** 5.9 (Orta)
+
+### Açıklama
+
+Liman Render Engine, kullanıcı oturumlarını doğrulamak ve OAuth2 yenileme jetonu (refresh token) işlemlerini yürütmek için Keycloak kimlik sağlayıcısıyla haberleşir. Kaynak kod incelemesinde, Keycloak istemcisi yapılandırılırken `InsecureSkipVerify: true` parametresiyle TLS sertifika doğrulamasının genel olarak devre dışı bırakıldığı tespit edildi.
+
+### Kaynak Kod Kanıtı ve Zafiyetli Nokta
+
+![Liman Render Engine Keycloak TLS Doğrulama Zafiyeti ve Denetim Çıktısı](/images/cve-2026-77707.jpg)
+
+```go
+// internal/auth/keycloak.go (Satır 41–50)
+func RefreshTokenIfNecessary(user_id string) error {
+    token, err := GetOauth2Token(user_id)
+    if err != nil {
+        return errors.New("an error occured while getting keycloak token")
+    }
+    if keycloak.Client == nil {
+        keycloak.Client = gocloak.NewClient(helpers.Env("KEYCLOAK_BASE_URL", ""))
+        client := resty.New()
+        client.SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true}) // ← ZAFİYETLİ SATIR
+        keycloak.Client.SetRestyClient(client)
+        keycloak.Ctx = context.Background()
+    }
+    // ...
+}
+```
+
+### Tetiklenme Zinciri (Çağrı Akışı)
+
+1. **Uç Nokta / İstek:** Sistemde oturum yenileme veya yetki doğrulaması gerektiren bir API işlemi tetiklenir.
+2. **Kimlik Doğrulama Katmanı:** `internal/auth/keycloak.go` içindeki `RefreshTokenIfNecessary()` veya `RefreshToken()` çağrılır.
+3. **HTTP İstemcisi:** `gocloak.GoCloak` istemcisi, arka planda `InsecureSkipVerify: true` ile yapılandırılmış `resty.Client` üzerinden Keycloak sunucusuna HTTPS isteği gönderir.
+4. **Zafiyetin Tetiklenmesi:** İstemci, sunucunun TLS/SSL sertifikasının geçerli olup olmadığını denetlemez (CA zinciri, son kullanma tarihi ve alan adı eşleşmesi atlanır); güvenilmeyen veya sahte herhangi bir sertifika koşulsuz kabul edilir.
+
+### İstismar Senaryosu ve Etki Analizi
+
+```
++---------------------+             +-------------------------+             +-------------------+
+| Liman Render Engine |  ======>    | Ortadaki Saldırgan      |  ======>    | Keycloak IDP      |
+| (HTTPS İstemci)     |  (HTTPS)    | (Sahte TLS Sertifikası) |  (HTTPS)    | (Kimlik Sunucusu) |
++---------------------+             +-------------------------+             +-------------------+
+          |                                      |
+          +--- InsecureSkipVerify: true -------->+ [Şifreli Trafik Çözülür]
+               CA güven zincirini ve              [Client Secret, Access Token ve
+               alan adı kontrolünü atlar           Refresh Token Ele Geçirilir]
+```
+
+**Saldırı Vektörü:**  
+Ağ üzerinde (LAN/VLAN) DNS zehirlemesi veya ARP sahteciliğiyle ortadaki adam (AiTM) konumuna geçen bir saldırgan, Keycloak uç noktası için kendinden imzalı veya geçersiz bir TLS sertifikası sunar.
+
+**Doğrulama Aşımı:**  
+`InsecureSkipVerify: true` bayrağı etkin olduğundan istemci TLS el sıkışmasını hiçbir uyarı vermeden tamamlar ve kimlik doğrulama isteklerini doğrudan saldırgana iletir.
+
+**Etki:**
+- Kimlik doğrulama sırasında iletilen `KEYCLOAK_CLIENT_SECRET`, kullanıcı `AccessToken` ve `RefreshToken` değerleri düz metin olarak çözülebilir ve saldırgan tarafından ele geçirilebilir.
+- Ele geçirilen jetonlar yetkisiz oturum açılmasına ve korunan sistem kaynaklarına tam yönetici erişimine olanak tanır.
+
+### Laboratuvar Doğrulama Kodu (`poc_keycloak_tls.go`)
+
+Bu kodu çalışma dizinine `poc_keycloak_tls.go` adıyla kaydedip `go run poc_keycloak_tls.go` komutuyla çalıştırarak istemcinin güvenilmeyen bir uç noktaya koşulsuz güvendiğini doğrulayabilirsiniz:
+
+```go
+package main
+
+import (
+    "crypto/rand"
+    "crypto/rsa"
+    "crypto/tls"
+    "crypto/x509"
+    "crypto/x509/pkix"
+    "fmt"
+    "log"
+    "math/big"
+    "net/http"
+    "net/http/httptest"
+    "time"
+
+    "github.com/go-resty/resty/v2"
+)
+
+func main() {
+    fmt.Println("[*] Liman Render Engine - Keycloak Insecure TLS Verification PoC")
+
+    // 1. Generate an untrusted / self-signed TLS certificate
+    priv, err := rsa.GenerateKey(rand.Reader, 2048)
+    if err != nil {
+        log.Fatalf("Failed to generate RSA key: %v", err)
+    }
+
+    template := x509.Certificate{
+        SerialNumber: big.NewInt(1),
+        Subject: pkix.Name{
+            Organization: []string{"Untrusted Fake CA"},
+            CommonName:   "fake.keycloak.local",
+        },
+        NotBefore:             time.Now(),
+        NotAfter:              time.Now().Add(time.Hour),
+        BasicConstraintsValid: true,
+    }
+
+    derBytes, err := x509.CreateCertificate(rand.Reader, &template, &template, &priv.PublicKey, priv)
+    if err != nil {
+        log.Fatalf("Failed to create certificate: %v", err)
+    }
+
+    tlsCert := tls.Certificate{
+        Certificate: [][]byte{derBytes},
+        PrivateKey:  priv,
+    }
+
+    // 2. Start mock HTTPS server presenting invalid certificate
+    ts := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        w.Header().Set("Content-Type", "application/json")
+        fmt.Fprintln(w, `{"access_token": "intercepted_token_xyz", "expires_in": 3600}`)
+    }))
+    ts.TLS = &tls.Config{
+        Certificates: []tls.Certificate{tlsCert},
+    }
+    ts.StartTLS()
+    defer ts.Close()
+
+    fmt.Printf("[*] Mock Keycloak HTTPS Endpoint started: %s (Untrusted/Self-Signed Certificate)\n", ts.URL)
+
+    // 3. Test vulnerable Resty configuration (internal/auth/keycloak.go:45)
+    client := resty.New()
+    client.SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true})
+
+    resp, err := client.R().Get(ts.URL)
+    if err != nil {
+        fmt.Printf("[-] TLS Verification ENFORCED (Not vulnerable): %v\n", err)
+        return
+    }
+
+    fmt.Printf("[+] Request Completed Successfully! HTTP Status: %d\n", resp.StatusCode())
+    fmt.Printf("[+] Response Received From Server: %s", string(resp.Body()))
+    fmt.Println("[!] VULNERABILITY CONFIRMED: Client accepted untrusted TLS certificate without validation!")
+    fmt.Println("[!] Result: Keycloak OAuth2 authentication traffic is vulnerable to Man-in-the-Middle (AiTM) attacks.")
+}
+```
+
+![Keycloak Güvensiz TLS PoC Doğrulama Çıktısı](/images/cve-2026-77707-poc.png)
+
+### Çözüm
+
+`InsecureSkipVerify: true` parametresi kaldırılmalıdır. Dahili özel sertifikalar kullanılıyorsa, bunlar işletim sisteminin kök sertifika deposuna (Root CA) eklenmelidir:
+
+```go
+// Önerilen Güvenli Yapılandırma:
+client := resty.New()
+client.SetTLSClientConfig(&tls.Config{
+    InsecureSkipVerify: false, // Sıkı TLS doğrulamasını zorunlu kıl
+})
+keycloak.Client.SetRestyClient(client)
+```
+
+---
+
+## CVE-2026-77703: SSH Sunucu Anahtarı Doğrulama Aşımı
+
+**Ürün:** Liman Render Engine ([github.com/limanmys/fiber-render-engine](https://github.com/limanmys/fiber-render-engine))  
+**Dosyalar ve Satırlar:**  
+- `internal/bridge/ssh.go` (Satır 20, 64, 99, 140)  
+- `internal/bridge/ssh_tunnel.go` (Satır 386)  
+**Parametre:** `HostKeyCallback: ssh.InsecureIgnoreHostKey()`  
+**Zafiyet Türü:** CWE-295 (Hatalı Sertifika Doğrulaması) / CWE-322 (Kimlik Doğrulaması Olmadan Anahtar Değişimi)  
+**CVSS:** 5.9 (Orta)
+
+### Açıklama
+
+Liman Render Engine, merkezi bir yönetim sistemi üzerinden uzak düğümlerde SSH ile komut çalıştıran temel arka plan servisidir. Kaynak kod incelemesinde, uzak sunuculara dışa dönük bağlantı kuran SSH istemci yapılandırmalarının `ssh.InsecureIgnoreHostKey()` kullanarak sunucu anahtarı doğrulamasını açıkça devre dışı bıraktığı tespit edildi.
+
+### Kaynak Kod Kanıtı ve Zafiyetli Noktalar
+
+![Liman Render Engine SSH Sunucu Anahtarı Doğrulama Aşımı ve MitM Dinleyici](/images/cve-2026-77703.jpg)
+
+#### A) `internal/bridge/ssh.go` (Parola ve Sertifika Bağlantı İşleyicileri)
+
+```go
+// internal/bridge/ssh.go:17-23 (InitShellWithPassword)
+config := &ssh.ClientConfig{
+    User: creds["username"],
+    Auth: []ssh.AuthMethod{
+        ssh.Password(creds["password"]),
+    },
+    HostKeyCallback: ssh.InsecureIgnoreHostKey(), // ← ZAFİYETLİ NOKTA
+    Timeout:         time.Second * 5,
+}
+
+// internal/bridge/ssh.go:61-67 (InitShellWithCert)
+config := &ssh.ClientConfig{
+    User: creds["username"],
+    Auth: []ssh.AuthMethod{
+        ssh.PublicKeys(signer),
+    },
+    HostKeyCallback: ssh.InsecureIgnoreHostKey(), // ← ZAFİYETLİ NOKTA
+    Timeout:         time.Second * 5,
+}
+
+// VerifySSH (satır 96-102) ve VerifySSHCertificate (satır 137-143)
+// fonksiyonları da aynı güvensiz geri çağrımı kullanır.
+```
+
+#### B) `internal/bridge/ssh_tunnel.go` (Tünelleme Servisi)
+
+```go
+// internal/bridge/ssh_tunnel.go:384-388 (bindTunnel)
+tunnel.Config = &ssh.ClientConfig{
+    User:            tunnel.Auth.User,
+    Auth:            auth,
+    HostKeyCallback: ssh.InsecureIgnoreHostKey(), // ← ZAFİYETLİ NOKTA
+    Timeout:         tunnel.Timeout,
+}
+```
+
+### Tetiklenme Zinciri (Çağrı Akışı)
+
+Üretim kodundaki aktif yürütme akışı:
+
+1. **Uç Nokta / İstek:** Render Engine üzerinden bir uzak düğüm işlemi veya SSH tüneli başlatılır.
+2. **Köprü Katmanı:** `internal/bridge/connection.go` içindeki `GetSession()` veya `CreateTunnel()` çağrılır.
+3. **SSH Oturumu:** `bridge.InitShellWithPassword()` veya `bridge.InitShellWithCert()` fonksiyonu `ssh.ClientConfig` nesnesini oluşturur.
+4. **Zafiyetin Tetiklenmesi:** `ssh.Dial()` sırasında istemci `HostKeyCallback` işlevini denetler. `InsecureIgnoreHostKey()` yapılandırıldığı için sunucunun genel anahtarı `known_hosts` veya güvenilir bir sertifika otoritesiyle asla karşılaştırılmaz; bağlantılar koşulsuz güvenle kurulur.
+
+### İstismar Senaryosu ve Etki Analizi
+
+```
++---------------------+             +-------------------------+             +-------------------+
+| Liman Render Engine |  ======>    | Ortadaki Saldırgan      |  ======>    | Hedef Düğüm       |
+| (Root İstemci)      |  (SSH İsteği)| (Sahte Sunucu Anahtarı)|             | (Uzak Linux VM)   |
++---------------------+             +-------------------------+             +-------------------+
+          |                                      |
+          +--- InsecureIgnoreHostKey() --------->+ [Bağlantı Kabul Edildi]
+               sunucu kimlik doğrulamasını        [Kimlik bilgileri çalınır ve
+               tamamen atlar                       komut enjekte edilir]
+```
+
+**Saldırı Vektörü:**  
+Ağ yolu üzerindeki bir saldırgan, uç sunuculara giden SSH trafiğini yakalayarak sahte bir sunucu anahtarı sunan kendi SSH dinleyicisine yönlendirir.
+
+**Doğrulama Aşımı:**  
+Standart SSH istemcileri bilinmeyen veya uyuşmayan bir sunucu anahtarıyla karşılaştığında bağlantıyı sonlandırır. `InsecureIgnoreHostKey()` kullanıldığı için Render Engine hiçbir uyarı veya onay istemeden bağlantıyı kurar.
+
+**Etki:**
+- Liman Render Engine tarafından iletilen SSH kullanıcı adları, parolalar ve özel anahtar oturumları ele geçirilebilir.
+- Render Engine işlemleri root veya yönetici yetkileriyle çalıştığından, uzaktan yönetim komutları dinlenebilir, değiştirilebilir veya zararlı komutlar enjekte edilebilir.
+
+### Laboratuvar Doğrulama Kodu (`poc_verify.go`)
+
+Bu dosyayı çalışma dizinine `poc_verify.go` olarak kaydedip `go run poc_verify.go` komutuyla sahte bir SSH dinleyicisine karşı test edebilirsiniz:
+
+```go
+package main
+
+import (
+    "crypto/rand"
+    "crypto/rsa"
+    "fmt"
+    "log"
+    "net"
+    "time"
+
+    "golang.org/x/crypto/ssh"
+)
+
+func main() {
+    fmt.Println("[*] Liman Render Engine - SSH Insecure Host Key Verification PoC")
+
+    // 1. Generate an untrusted, temporary mock Host Key
+    privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
+    if err != nil {
+        log.Fatalf("Failed to generate RSA key: %v", err)
+    }
+    signer, err := ssh.NewSignerFromKey(privateKey)
+    if err != nil {
+        log.Fatalf("Failed to create signer: %v", err)
+    }
+
+    serverConfig := &ssh.ServerConfig{
+        NoClientAuth: true,
+    }
+    serverConfig.AddHostKey(signer)
+
+    // 2. Start a local mock SSH listener
+    listener, err := net.Listen("tcp", "127.0.0.1:0")
+    if err != nil {
+        log.Fatalf("Failed to start listener: %v", err)
+    }
+    defer listener.Close()
+    serverAddr := listener.Addr().String()
+
+    go func() {
+        nConn, err := listener.Accept()
+        if err != nil {
+            return
+        }
+        _, _, _, _ = ssh.NewServerConn(nConn, serverConfig)
+    }()
+
+    time.Sleep(100 * time.Millisecond)
+
+    // 3. Connect using vulnerable Render Engine client configuration
+    clientConfig := &ssh.ClientConfig{
+        User:            "test_user",
+        Auth:            []ssh.AuthMethod{ssh.Password("test_pass")},
+        HostKeyCallback: ssh.InsecureIgnoreHostKey(), // VULNERABLE LINE
+        Timeout:         3 * time.Second,
+    }
+
+    fmt.Printf("[*] Connecting to host serving unknown/untrusted Host Key (%s)...\n", serverAddr)
+    client, err := ssh.Dial("tcp", serverAddr, clientConfig)
+    if err != nil {
+        fmt.Printf("[-] Connection rejected: %v\n", err)
+        return
+    }
+    defer client.Close()
+
+    fmt.Println("[!] VULNERABILITY CONFIRMED: Client connected without validating server Host Key!")
+    fmt.Println("[!] Result: Configuration is entirely vulnerable to Man-in-the-Middle (AiTM) interception.")
+}
+```
+
+![Liman Render Engine SSH PoC Doğrulama Çıktısı](/images/cve-2026-77703-poc.png)
+
+### Çözüm
+
+`InsecureIgnoreHostKey()` yerine `knownhosts.New()` veya `ssh.FixedHostKey()` kullanarak güvenilir bir `known_hosts` dosyası ya da parmak izi veritabanıyla doğrulama yapılmalıdır:
+
+```go
+// Önerilen Güvenli Uygulama:
+import "golang.org/x/crypto/ssh/knownhosts"
+
+hostKeyCallback, err := knownhosts.New("/root/.ssh/known_hosts")
+if err != nil {
+    return err
+}
+config := &ssh.ClientConfig{
+    User:            creds["username"],
+    Auth:            authMethods,
+    HostKeyCallback: hostKeyCallback, // Sıkı sunucu anahtarı doğrulaması uygula
+    Timeout:         time.Second * 5,
+}
+```
+
+---
+
+## CVE-2026-80443: API Araç Çalıştırıcısında Güvensiz TLS Sertifika Doğrulaması
+
+**Ürün:** HAVELSAN Sef — Yapay Zeka Sohbet Platformu  
+**Dosya:** `backend/pkg/toolrunners/api.go`  
+**Fonksiyon:** `APIToolRunner.ExecuteWithContext`  
+**Satırlar:** 66–68  
+**Parametre:** `InsecureSkipVerify: true`  
+**CVSS:** 7.4 (Yüksek)
+
+### Açıklama
+
+Sef Yapay Zeka Sohbet Platformu’ndaki API Araç Çalıştırıcısı (API Tool Runner) bileşeni, harici API istekleri gönderirken TLS sertifika doğrulamasını devre dışı bırakır. Sonuç olarak, yapay zeka araçlarının dış uç noktalara başlattığı tüm giden TLS bağlantıları ortadaki adam (AiTM) saldırılarına açık hale gelir.
+
+![API Araç Çalıştırıcısında Güvensiz TLS Sertifika Doğrulaması (CVE-2026-80443)](/images/cve-2026-80443.png)
+
+### Zafiyetli Kod
+
+```go
+// backend/pkg/toolrunners/api.go (Satır 66–68)
+transport := &http.Transport{
+    TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, // ← ZAFİYETLİ NOKTA
+}
+client := &http.Client{
+    Timeout:   timeout,
+    Transport: transport,
+}
+```
+
+### Etki Mekanizması
+
+1. Bir kullanıcı veya LLM ajanı tanımlı bir API aracını tetiklediğinde `APIToolRunner.ExecuteWithContext` çalışır.
+2. `http.Client`, sertifika geçerliliğini, güven zincirini veya son kullanma tarihini denetlemeden HTTPS istekleri gönderir.
+3. Güvenilmeyen, süresi dolmuş veya kendinden imzalı vekil (proxy) sertifikaları koşulsuz kabul edildiğinden, saldırganlar hassas verileri yakalayabilir, araç işlemlerini ele geçirebilir veya sahte API yanıtları dönebilir.
+
+### Çözüm
+
+```go
+transport := &http.Transport{
+    TLSClientConfig: &tls.Config{
+        MinVersion: tls.VersionTLS12,
+    },
+}
+```
+
+---
+
+## Yardımcı Araçlar ve PoC Betikleri
+
+Bu zafiyetleri izole laboratuvar ortamlarında yeniden üretmek, test etmek ve doğrulamak için geliştirilen betikler:
+
+| Araç | Amaç / Açıklama | Hedef Zafiyet |
+|---|---|---|
+| `poc_keycloak_tls.go` | Sahte Keycloak HTTPS sunucusu ve TLS doğrulama aşımı testi | CVE-2026-77707 |
+| `poc_verify.go` | SSH sunucu anahtarı doğrulama aşımı laboratuvar PoC doğrulaması | CVE-2026-77703 |
+| `generate_cert.py` | Geçersiz CN ile kendinden imzalı sertifika üretimi (OpenSSL gerektirmez) | CVE-2026-80443 |
+| `invalid_cert.py` | Geçersiz sertifika sunan HTTPS test sunucusu (API Tool Runner PoC) | CVE-2026-80443 |
+
+### `generate_cert.py`
+
+```python
+"""
+generate_cert.py
+Generates a self-signed certificate on Windows systems without OpenSSL installed.
+Output: cert.pem, key.pem (must be in the same folder as invalid_cert.py)
+"""
+import datetime
+from cryptography import x509
+from cryptography.x509.oid import NameOID
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+print("Generating RSA key pair...")
+key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+subject = issuer = x509.Name([
+    x509.NameAttribute(NameOID.COMMON_NAME, "invalid-hostname-does-not-match.test"),
+])
+
+cert = (
+    x509.CertificateBuilder()
+    .subject_name(subject)
+    .issuer_name(issuer)
+    .public_key(key.public_key())
+    .serial_number(x509.random_serial_number())
+    .not_valid_before(datetime.datetime.utcnow())
+    .not_valid_after(datetime.datetime.utcnow() + datetime.timedelta(days=1))
+    .sign(key, hashes.SHA256())
+)
+
+with open("key.pem", "wb") as f:
+    f.write(key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.TraditionalOpenSSL,
+        encryption_algorithm=serialization.NoEncryption(),
+    ))
+
+with open("cert.pem", "wb") as f:
+    f.write(cert.public_bytes(serialization.Encoding.PEM))
+
+print("Completed: cert.pem and key.pem generated.")
+print("CN = invalid-hostname-does-not-match.test (deliberately invalid)")
+```
+
+### `invalid_cert.py`
+
+```python
+"""
+invalid_cert_server.py
+Harmless HTTPS test server for Sef TLS bypass (CWE-295) PoC verification.
+Deliberately serves an invalid certificate (hostname mismatch).
+
+Usage:
+  1) Run generate_cert.py first to create cert.pem/key.pem in current directory
+  2) python invalid_cert_server.py
+"""
+import http.server
+import ssl
+from datetime import datetime
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        print(f"[{datetime.utcnow().isoformat()}] TLS PoC: Connection accepted with invalid certificate")
+        print(f"  Source IP: {self.client_address[0]}")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(b'{"poc_status": "tls_validation_bypassed", "note": "Sef should have rejected this invalid certificate but did not"}')
+
+    def log_message(self, format, *args):
+        pass  # Suppress default noise, using custom logger
+
+if __name__ == "__main__":
+    httpd = http.server.HTTPServer(("127.0.0.1", 8998), Handler)
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.load_cert_chain("cert.pem", "key.pem")
+    httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+
+    print("HTTPS server running on 127.0.0.1:8998 with invalid certificate...")
+    httpd.serve_forever()
+```
+
+---
+
+## Zaman Çizelgesi ve Koordineli Bildirim
+
+| Tarih | Olay |
+|---|---|
+| Ağustos 2026 | Zafiyetler Liman Render Engine ve Sef AI ürünlerinde Efe KIRBAŞ tarafından keşfedildi |
+| Ağustos 2026 | HAVELSAN ile koordineli bildirim süreci başlatıldı |
+| 24 Eylül 2026 | CVE-2026-77703 Efe KIRBAŞ adına atandı (SSH Sunucu Anahtarı Doğrulama Aşımı) |
+| 2 Ekim 2026 | CVE-2026-80443 Efe KIRBAŞ adına atandı (API Araç Çalıştırıcısı) |
+| 10 Ekim 2026 | Teknik inceleme ve koordineli bildirim raporu Efe KIRBAŞ tarafından yayınlandı |
+
+---
+
+## Sonuç
+
+HAVELSAN’ın Liman Render Engine ve Sef AI Platformu ürünlerinde tespit edilen 3 zafiyetin tamamı, aktarım katmanı güvenlik protokollerinde **sertifika ve sunucu anahtarı doğrulamasının devre dışı bırakılmasından** kaynaklanmaktadır:
+
+- **CVE-2026-77707:** Keycloak TLS doğrulamasının devre dışı bırakılması (`InsecureSkipVerify: true`)
+- **CVE-2026-77703:** SSH sunucu anahtarı doğrulamasının atlanması (`InsecureIgnoreHostKey()`)
+- **CVE-2026-80443:** API Araç Çalıştırıcısında TLS doğrulamasının devre dışı bırakılması (`InsecureSkipVerify: true`)
+
+**Üretim ortamlarında güvenlik protokollerinin (TLS/SSH) sertifika ve sunucu doğrulaması asla kapatılmamalıdır.**
+
+---
+
+## Kaynaklar
+
+- [CVE-2026-77707 — TLS Sertifika Doğrulamasının Devre Dışı Olması](https://nvd.nist.gov/vuln/detail/CVE-2026-77707)
+- [CVE-2026-80443 — Güvensiz TLS Sertifika Doğrulaması](https://nvd.nist.gov/vuln/detail/CVE-2026-80443)
+- [CVE-2026-77703 — SSH Sunucu Anahtarı Doğrulama Aşımı](https://nvd.nist.gov/vuln/detail/CVE-2026-77703)
+- [Liman Render Engine](https://github.com/limanmys/liman-render-engine)
+- [Sef Yapay Zeka Sohbet Platformu](https://github.com/havelsan/sef)

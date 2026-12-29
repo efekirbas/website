@@ -1,0 +1,274 @@
+---
+title: "@wiro-ai/wiro-mcp upload_file Aracında Kısıtlamasız URL İsteği (SSRF)"
+summary: "Efe KIRBAŞ tarafından @wiro-ai/wiro-mcp (v1.3.0) paketinin upload_file aracında keşfedilen kısıtlamasız URL çekme zafiyetinin teknik analizi ve v1.3.1 sürümündeki çözümü."
+publishedAt: "2026-10-17"
+tag: "Siber Güvenlik"
+image: "/images/wiro-mcp-cover.png"
+keywords:
+  - "CVE-2026-134553"
+  - "cve-2026-134553"
+  - "wiro vuln"
+  - "wiro vulnerability"
+  - "wiro ai vulnerability"
+  - "wiro ai mcp"
+  - "wiro mcp ssrf"
+  - "wiro-mcp vulnerability"
+  - "unrestricted url fetch"
+  - "model context protocol security"
+  - "mcp server security"
+  - "efe kirbas wiro"
+  - "efe k"
+---
+
+## Genel Bakış
+
+[Wiro AI](https://wiro.ai) için geliştirilen resmi Model Context Protocol (MCP) sunucusu **Wiro-MCP** üzerinde gerçekleştirdiğim güvenlik incelemesinde, `upload_file` aracında kısıtlamasız bir URL çekme (SSRF) zafiyeti tespit ettim.
+
+Araç, gelen keyfi URL parametresinin ağ şemasını, protokolünü veya hedef IP adresini doğrulamadan doğrudan içeriğini indiriyordu. Resmi CVE kaydında (**CVE-2026-134553**) zafiyet **Orta Önem Derecesi (CVSS 5.3)** olarak puanlanırken; Wiro AI ekibi `@wiro-ai/wiro-mcp` paketinin kullanıcının kendi makinesinde ve kendi kimlik bilgileriyle yerel olarak çalışması sebebiyle bulguyu **Düşük Önem Derecesi** olarak değerlendirdi.
+
+| Özellik | Ayrıntılar |
+|---|---|
+| **CVE Kimliği** | [CVE-2026-134553](https://www.cve.org/CVERecord?id=CVE-2026-134553) |
+| **Hedef Proje** | Wiro-MCP ([github.com/wiroai/Wiro-MCP](https://github.com/wiroai/Wiro-MCP)) |
+| **Paket** | `@wiro-ai/wiro-mcp` (npm) |
+| **Etkilenen Sürümler** | ≤ 1.3.0 |
+| **Araştırmacı** | Efe KIRBAŞ |
+| **Zafiyetli Araç** | `upload_file` — *"Model girdisi olarak kullanmak üzere URL'den dosya yükle"* |
+| **Zafiyet Sınıfı** | CWE-918: Sunucu Taraflı İstek Sahteciliği (SSRF) / Kısıtlamasız URL İsteği |
+| **Bildirilen Ekip** | Wiro AI Ekibi |
+| **Önem Derecesi** | **Orta (CVSS 5.3 — CVE Kaydı)** / **Düşük (Üretici Değerlendirmesi)** |
+| **Durum** | **v1.3.1 ile Yamalandı / Kamuya Açıklandı** |
+
+---
+
+## Çalışma Modeli ve Önem Derecesi
+
+`@wiro-ai/wiro-mcp` paketi **kullanıcının kendi yerel makinesinde** çalışır (örneğin Claude Desktop, Cursor veya CLI araçları gibi yerel ajan ortamlarında standart G/Ç üzerinden çağrılır) ve kullanıcının mevcut sistem yetkileri ile API anahtarını kullanır.
+
+Resmi CVE kaydı (**CVE-2026-134553**) bu zafiyeti CWE-918 kapsamında **Orta (CVSS 5.3)** olarak derecelendirir. Bununla birlikte MCP sunucusu çok kiracılı bir barındırılan servis yerine yerel ortamda çalıştığından ağ erişimi kullanıcının kendi bilgisayarının zaten ulaşabildiği hedeflerle sınırlıdır. Bu dağıtım modeline dayanarak Wiro AI, konuyu otonom bir model isteminin aracı istenmeyen iç ağ hedeflerine yönlendirebilmesine karşı derinlemesine savunma (defense-in-depth) zayıflığı olarak değerlendirip **Düşük Önem Derecesi** sınıfında ele almıştır.
+
+---
+
+## Koordineli Bildirim ve Üretici Yanıtı
+
+Zafiyeti sorumlu bildirim ilkeleri doğrultusunda **16 Ekim 2026** tarihinde doğrudan Wiro AI mühendislik ekibine ilettim.
+
+Wiro ekibi bulguyu hızla inceleyip doğruladı, paketin kullanıcının yerel makinesinde kendi API anahtarıyla çalıştığını teyit etti ve otonom modellerin istenmeyen hedeflere istek atmasını önlemek için URL doğrulamasının zorunlu kılınması gerektiği konusunda mutabık kaldı.
+
+Wiro aynı gün (**16 Ekim 2026**) npm üzerinde **1.3.1** sürümüyle resmi yamayı yayınladı ve [`ac61f79`](https://github.com/wiroai/Wiro-MCP/commit/ac61f79888fd36fae8e282995847e542c4ef1cbd) commit’i (*"fix: restrict upload_file downloads to public http(s) hosts"*) ile sıkı hedef doğrulaması ve indirme limitleri ekledi.
+
+---
+
+## Etkilenen Bileşenler
+
+Zafiyet iki katmandan kaynaklanıyordu: aşırı esnek girdi şema doğrulaması ve aktarım kısıtlaması olmadan yapılan doğrudan URL isteği.
+
+| Dosya | Fonksiyon / Kapsam | Satırlar | Zafiyetli Nokta |
+|---|---|---|---|
+| `src/tools/upload-file.ts` | `registerUploadFile()` | 8–84 (özellikle 16–18) | Girdi şeması yalnızca `z.string().url()` kullanıyor |
+| `src/client.ts` | `WiroClient.uploadFile()` | 316–350 (özellikle 316–320) | Hedef IP/protokol kontrolü yapılmadan doğrudan `fetch(fileUrl)` çağrılıyor |
+
+---
+
+## Kök Neden Analizi
+
+### Katman 1: Araç Girdi Doğrulaması (`upload-file.ts`)
+
+`src/tools/upload-file.ts` içinde `upload_file` aracının girdi şeması, gelen `url` parametresini yalnızca Zod’un `z.string().url()` kuralıyla doğruluyordu:
+
+![upload-file.ts içinde girdi şeması doğrulaması](/images/wiro1.png)
+
+Yukarıdaki kaynak kodda görüldüğü gibi:
+- **Protokol Beyaz Listesi Yok:** Herhangi bir şema (`file://`, `ftp://`, `gopher://`, `data:` vb.) doğrulanmadan kabul ediliyor.
+- **Özel veya İç IP Filtrelemesi Yok:** Özel ağ adres aralıkları (RFC 1918) ve geri dönüş (loopback) adresleri (`127.0.0.1`, `localhost`) engellenmiyor.
+
+`z.string().url()` yalnızca genel URI sözdizimine (RFC 3986) uygunluğu denetlediğinden, biçimsel olarak geçerli her URL herhangi bir güvenlik kısıtlaması olmadan istemci katmanına aktarılıyordu.
+
+### Katman 2: HTTP Çağrısı ve Dosya Yükleme (`client.ts`)
+
+Şema doğrulamasını geçen URL doğrudan `WiroClient.uploadFile()` metoduna iletiliyordu:
+
+![client.ts içinde kısıtlamasız fetch çağrısı](/images/wiro2-clean.png)
+
+`src/client.ts` içinde görüldüğü üzere:
+- URL, öncesinde IP doğrulaması veya protokol kısıtlaması yapılmadan doğrudan global `fetch()` çağrısına veriliyor.
+- Alınan yanıt gövdesi bir `Blob` nesnesine dönüştürülüp model girdisi olarak `/File/Upload` üzerinden kullanıcının Wiro hesabına yükleniyor.
+- Ortaya çıkan dosya kullanıcının kendi Wiro hesabına yüklense de, otonom bir ajan veya istem enjeksiyonu, makinenin ulaşabildiği iç ağ hedeflerine istenmeyen istekler tetikleyebiliyordu.
+
+---
+
+## İstismar Senaryoları
+
+Aşağıdaki URL yapılarının tamamı `z.string().url()` denetimini geçerek doğrudan `fetch()` çağrısına ulaşıyordu:
+
+### Senaryo A — İç Ağ Keşfi
+
+```json
+{
+  "tool": "upload_file",
+  "arguments": {
+    "url": "http://10.0.0.1:8080/admin"
+  }
+}
+```
+
+* **Etki:** Bir ajan veya istem enjeksiyonu (prompt injection) yükü, yerel makinenin yerel alan ağı (LAN) üzerinden erişebildiği yönlendirilemeyen iç ağ adreslerine (RFC 1918) veya yönlendirici yönetim panellerine HTTP isteği göndermesi için aracı tetikleyebilir.
+
+### Senaryo B — Yerel Dosya Şeması (`file://`)
+
+```json
+{
+  "tool": "upload_file",
+  "arguments": {
+    "url": "file:///etc/passwd"
+  }
+}
+```
+
+* **Gözlem:** `file://` şemaları `z.string().url()` şema kontrolünü geçse de, Node.js’in yerleşik `fetch()` uygulaması varsayılan olarak `file://` şemasını desteklemez ve çalıştırma anında protokol hatası fırlatır. Wiro mühendislik ekibinin doğrulamasında da teyit edildiği üzere standart Node.js ortamlarında `file://` üzerinden doğrudan yerel dosya okuma gerçekleşmez.
+
+---
+
+## Kavram Kanıtı (PoC) Doğrulaması
+
+Genel URL biçim doğrulamasının tek başına yetersiz kaldığını ve ağ/IP düzeyinde denetim gerektiğini göstermek için bağımsız bir Python simülasyon betiği (`poc_ssrf_validation.py`) değerlendirildi:
+
+```python
+"""
+PoC - SSRF Doğrulama Simülasyonu
+Paket: @wiro-ai/wiro-mcp v1.3.0
+Dosya: src/tools/upload-file.ts
+
+Bu script, z.string().url() doğrulamasının tehlikeli URL'leri
+kabul ettiğini simüle eder. Zod (JS) doğrulaması yerine
+Python'da aynı URL format kontrolü simülasyonu yapılır.
+"""
+
+from urllib.parse import urlparse
+
+malicious_urls = [
+    "http://127.0.0.1:8080/",
+    "http://localhost:3000/admin",
+    "http://10.0.0.1/internal-api",
+    "http://192.168.1.1/router-admin",
+    "http://172.16.0.1/secret",
+    "file:///etc/passwd",
+    "http://[::1]:8080/",
+]
+
+def is_valid_url(url: str) -> bool:
+    """z.string().url() davranışını simüle eder - sadece format kontrolü yapar."""
+    try:
+        result = urlparse(url)
+        return bool(result.scheme and result.netloc) or result.scheme == "file"
+    except Exception:
+        return False
+
+print("=" * 60)
+print("  Mevcut z.string().url() Doğrulaması (Simülasyon)")
+print("  Paket: @wiro-ai/wiro-mcp - upload-file.ts")
+print("=" * 60)
+print()
+
+for url in malicious_urls:
+    accepted = is_valid_url(url)
+    status = "KABUL (TEHLİKELİ)" if accepted else "REDDEDİLDİ"
+    symbol = "[+]" if accepted else "[-]"
+    print(f"  {symbol} {status}  ->  {url}")
+
+print()
+print("-" * 60)
+print("  SONUÇ: Format kontrolünden tüm iç adresler geçiyor.")
+print("  z.string().url() sadece sözdizimi kontrolü yapar,")
+print("  protokol veya IP adresi kısıtlaması uygulamaz.")
+print("-" * 60)
+print()
+
+# ---- Kavramsal filtreleme mantığı (Simülasyon) ----
+BLOCKED_PATTERNS = [
+    "localhost",
+    "127.", "10.", "0.",
+    "192.168.", "169.254.",
+    "::1",
+]
+
+BLOCKED_PREFIXES_172 = range(16, 32)
+
+def is_safe_url(url: str) -> bool:
+    """Kavramsal IP kontrol mantığı simülasyonu."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        return False
+    hostname = parsed.hostname or ""
+    hostname = hostname.lower().strip("[]")
+    for pattern in BLOCKED_PATTERNS:
+        if hostname.startswith(pattern) or hostname == pattern:
+            return False
+    if hostname.startswith("172."):
+        parts = hostname.split(".")
+        if len(parts) >= 2:
+            try:
+                second = int(parts[1])
+                if second in BLOCKED_PREFIXES_172:
+                    return False
+            except ValueError:
+                pass
+    return True
+
+print("=" * 60)
+print("  Kavramsal Filtreleme Simülasyonu")
+print("=" * 60)
+print()
+
+for url in malicious_urls:
+    accepted = is_safe_url(url)
+    status = "KABUL" if accepted else "ENGELLENDİ"
+    symbol = "[+]" if accepted else "[X]"
+    print(f"  {symbol} {status}  ->  {url}")
+
+print()
+print("-" * 60)
+print("  SONUÇ: Özel ve yerel ağ adresleri filtrelendi.")
+print("-" * 60)
+```
+
+### Çalıştırma Çıktısı:
+
+![PoC URL Doğrulama Çıktısı](/images/poc-validation-output.png)
+
+### Temel Gözlemler:
+1. **Biçim Doğrulamasının Sınırı:** Simülasyon, metin tabanlı biçim doğrulayıcıların (`z.string().url()` gibi) yalnızca URI yapısını denetlediğini; iç IP adresleri ile yerel ağ hedeflerini geçerli URL saydığını açıkça ortaya koyuyor.
+2. **v1.3.1’deki Resmi Çözüm:** Wiro AI basit metin ayrıştırmasına güvenmek yerine, soket düzeyinde DNS sorgulaması yapan ve her yönlendirme adımını manuel olarak denetleyen güçlü bir ağ katmanı koruması (`src/utils/remote-file.ts`) geliştirdi.
+
+---
+
+## v1.3.1 Çözümü ve Uygulama Detayları
+
+Wiro AI, **1.3.1** sürümünde `src/utils/remote-file.ts` dosyasını ve `fetchPublicFile()` fonksiyonunu ekleyerek sorunu kökten giderdi:
+
+- **Protokol Kısıtlaması:** Yalnızca `http:` ve `https:` şemaları kabul edilir.
+- **Soket Düzeyinde DNS Doğrulaması:** Hedef IP adresleri doğrudan soketin DNS çözümleme aşamasında doğrulanarak veri gönderilmeden önce bağlantının gerçek IP adresi kontrol edilir (DNS rebinding saldırılarına karşı koruma sağlar).
+- **Özel IP Filtrelemesi:** Loopback, link-local ve RFC 1918 özel IPv4/IPv6 aralıkları engellenir.
+- **Yönlendirme (Redirect) Takibi:** HTTP yönlendirmeleri manuel yönetilir ve her adımda hedef adres yeniden kontrol edilir (en fazla 5 yönlendirme).
+- **Kaynak Sınırları:** Azami indirme boyutu (200 MB) ve zaman aşımı (120 saniye) kısıtları zorunlu kılındı.
+
+---
+
+## Bildirim Zaman Çizelgesi
+
+* **16 Ekim 2026:** Zafiyet koordineli bildirim kapsamında Wiro AI mühendislik ekibine raporlandı.
+* **16 Ekim 2026:** Wiro AI ekibi raporu doğruladı, yerel çalışma modelini netleştirdi ve aynı gün npm üzerinde **1.3.1** sürümüyle resmi yamayı yayınladı.
+* **Ekim 2026:** Koordineli bildirim süreci tamamlandı ve üretici incelemesinin ardından teknik analiz yayınlandı.
+
+---
+
+## Kaynaklar
+
+* **CVE Kaydı:** [cve.org üzerinde CVE-2026-134553](https://www.cve.org/CVERecord?id=CVE-2026-134553)
+* **Depo:** [github.com/wiroai/Wiro-MCP](https://github.com/wiroai/Wiro-MCP)
+* **Sürüm v1.3.1:** [Wiro-MCP Sürüm v1.3.1](https://github.com/wiroai/Wiro-MCP/releases/tag/v1.3.1)
+* **Yama Commit’i:** [fix: restrict upload_file downloads to public http(s) hosts (ac61f79)](https://github.com/wiroai/Wiro-MCP/commit/ac61f79888fd36fae8e282995847e542c4ef1cbd)
+* **Sürüm Yükseltme Commit’i:** [Bump version to 1.3.1 (cd120ef)](https://github.com/wiroai/Wiro-MCP/commit/cd120efc3e577164e5c58d56a82939b718ebeb9d)
+* **NPM Paketi:** [@wiro-ai/wiro-mcp](https://www.npmjs.com/package/@wiro-ai/wiro-mcp)
+* **CWE Tanımı:** [CWE-918: Sunucu Taraflı İstek Sahteciliği (SSRF)](https://cwe.mitre.org/data/definitions/918.html)
+* **Model Context Protocol Şartnamesi:** [modelcontextprotocol.io](https://modelcontextprotocol.io)
