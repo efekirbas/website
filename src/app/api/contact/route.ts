@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { kv } from "@vercel/kv";
 import { createHash } from "crypto";
+import { getServerLocale } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/config";
 
 const contactSchema = z.object({
   name: z
@@ -42,19 +44,30 @@ const IP_PATTERN = /^[a-fA-F0-9:.]{3,45}$/;
 const URL_PATTERN = /https?:\/\/\S+|www\.\S+/gi;
 const REPEATED_CHAR_PATTERN = /([^\s\-=_*#`])\1{9,}/u;
 
-function validateMessageQuality(subject: string, message: string): string | null {
+function validateMessageQuality(
+  subject: string,
+  message: string,
+  locale: Locale,
+): string | null {
+  const isTr = locale === "tr";
   const subjectAlnum = subject.match(/[\p{L}\p{N}]/gu) ?? [];
   if (subjectAlnum.length < 2 || REPEATED_CHAR_PATTERN.test(subject)) {
-    return "Please enter a valid subject.";
+    return isTr
+      ? "Lütfen geçerli bir konu girin."
+      : "Please enter a valid subject.";
   }
 
   const urls = message.match(URL_PATTERN) ?? [];
   if (urls.length > MAX_URLS_IN_MESSAGE) {
-    return "Too many links in your message.";
+    return isTr
+      ? "Mesajınızda çok fazla bağlantı var."
+      : "Too many links in your message.";
   }
 
   if (REPEATED_CHAR_PATTERN.test(message)) {
-    return "Please enter a meaningful message.";
+    return isTr
+      ? "Lütfen anlamlı bir mesaj yazın."
+      : "Please enter a meaningful message.";
   }
 
   const textWithoutUrls = message.replace(URL_PATTERN, " ").trim();
@@ -62,14 +75,18 @@ function validateMessageQuality(subject: string, message: string): string | null
     .split(/\s+/)
     .filter((word) => /[\p{L}\p{N}]/u.test(word));
   if (words.length < 2) {
-    return "Please write a brief, meaningful message (at least 2 words).";
+    return isTr
+      ? "Lütfen en az 2 kelimelik anlamlı bir mesaj yazın."
+      : "Please write a brief, meaningful message (at least 2 words).";
   }
 
   const distinctChars = new Set(
     (textWithoutUrls.toLowerCase().match(/[\p{L}\p{N}]/gu) ?? []),
   );
   if (distinctChars.size < 4) {
-    return "Please enter a meaningful message.";
+    return isTr
+      ? "Lütfen anlamlı bir mesaj yazın."
+      : "Please enter a meaningful message.";
   }
 
   return null;
@@ -222,6 +239,9 @@ async function checkRateLimit(ip: string): Promise<boolean> {
 }
 
 export async function POST(request: Request) {
+  const locale = await getServerLocale();
+  const isTr = locale === "tr";
+
   try {
     if (!isAllowedOrigin(request)) {
       return NextResponse.json(
@@ -241,7 +261,11 @@ export async function POST(request: Request) {
     const contentLength = request.headers.get("content-length");
     if (contentLength && parseInt(contentLength, 10) > 32768) {
       return NextResponse.json(
-        { error: "Payload too large" },
+        {
+          error: isTr
+            ? "İstek boyutu çok büyük."
+            : "Payload too large",
+        },
         { status: 413, headers: NO_STORE_HEADERS },
       );
     }
@@ -250,7 +274,11 @@ export async function POST(request: Request) {
 
     if (await checkRateLimit(clientIp)) {
       return NextResponse.json(
-        { error: "Too many requests. Please try again later." },
+        {
+          error: isTr
+            ? "Çok fazla istek gönderdiniz. Lütfen daha sonra tekrar deneyin."
+            : "Too many requests. Please try again later.",
+        },
         { status: 429, headers: NO_STORE_HEADERS },
       );
     }
@@ -258,7 +286,11 @@ export async function POST(request: Request) {
     const rawBody = await request.text();
     if (rawBody.length > 32768) {
       return NextResponse.json(
-        { error: "Payload too large" },
+        {
+          error: isTr
+            ? "İstek boyutu çok büyük."
+            : "Payload too large",
+        },
         { status: 413, headers: NO_STORE_HEADERS },
       );
     }
@@ -278,7 +310,9 @@ export async function POST(request: Request) {
     if (!validationResult.success) {
       return NextResponse.json(
         {
-          error: "Validation failed",
+          error: isTr
+            ? "Lütfen form alanlarını kontrol edin."
+            : "Validation failed",
           details: validationResult.error.flatten().fieldErrors,
         },
         { status: 400, headers: NO_STORE_HEADERS },
@@ -298,7 +332,11 @@ export async function POST(request: Request) {
     const elapsedMs = Date.now() - startedAt;
     if (elapsedMs < MIN_FILL_TIME_MS || elapsedMs > MAX_FILL_AGE_MS) {
       return NextResponse.json(
-        { error: "Submission rejected. Please wait a moment and try again." },
+        {
+          error: isTr
+            ? "Gönderim reddedildi. Lütfen kısa bir süre bekleyip tekrar deneyin."
+            : "Submission rejected. Please wait a moment and try again.",
+        },
         { status: 400, headers: NO_STORE_HEADERS },
       );
     }
@@ -306,6 +344,7 @@ export async function POST(request: Request) {
     const qualityError = validateMessageQuality(
       formData.subject,
       formData.message,
+      locale,
     );
     if (qualityError) {
       return NextResponse.json(
@@ -322,7 +361,11 @@ export async function POST(request: Request) {
       )
     ) {
       return NextResponse.json(
-        { error: "This message was already sent recently." },
+        {
+          error: isTr
+            ? "Bu mesajı yakın zamanda zaten gönderdiniz."
+            : "This message was already sent recently.",
+        },
         { status: 409, headers: NO_STORE_HEADERS },
       );
     }
@@ -331,7 +374,11 @@ export async function POST(request: Request) {
 
     if (!emailResult.success) {
       return NextResponse.json(
-        { error: "Failed to send email" },
+        {
+          error: isTr
+            ? "E-posta gönderilemedi. Lütfen tekrar deneyin."
+            : "Failed to send email",
+        },
         { status: 500, headers: NO_STORE_HEADERS },
       );
     }
@@ -346,7 +393,11 @@ export async function POST(request: Request) {
       error instanceof Error ? error.message : "Unknown error",
     );
     return NextResponse.json(
-      { error: "Internal server error" },
+      {
+        error: isTr
+          ? "Sunucu hatası oluştu. Lütfen tekrar deneyin."
+          : "Internal server error",
+      },
       { status: 500, headers: NO_STORE_HEADERS },
     );
   }

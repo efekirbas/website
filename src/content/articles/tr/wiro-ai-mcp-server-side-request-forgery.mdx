@@ -80,7 +80,7 @@ Zafiyet iki katmandan kaynaklanıyordu: aşırı esnek girdi şema doğrulaması
 
 Yukarıdaki kaynak kodda görüldüğü gibi:
 - **Protokol Beyaz Listesi Yok:** Herhangi bir şema (`file://`, `ftp://`, `gopher://`, `data:` vb.) doğrulanmadan kabul ediliyor.
-- **Özel veya İç IP Filtrelemesi Yok:** Özel ağ adres aralıkları (RFC 1918) ve geri dönüş (loopback) adresleri (`127.0.0.1`, `localhost`) engellenmiyor.
+- **Özel veya İç IP Filtrelemesi Yok:** Özel ağ adres aralıkları (RFC 1918) ve loopback adresleri (`127.0.0.1`, `localhost`) engellenmiyor.
 
 `z.string().url()` yalnızca genel URI sözdizimine (RFC 3986) uygunluğu denetlediğinden, biçimsel olarak geçerli her URL herhangi bir güvenlik kısıtlaması olmadan istemci katmanına aktarılıyordu.
 
@@ -250,7 +250,7 @@ Wiro AI, **1.3.1** sürümünde `src/utils/remote-file.ts` dosyasını ve `fetch
 - **Soket Düzeyinde DNS Doğrulaması:** Hedef IP adresleri doğrudan soketin DNS çözümleme aşamasında doğrulanarak veri gönderilmeden önce bağlantının gerçek IP adresi kontrol edilir (DNS rebinding saldırılarına karşı koruma sağlar).
 - **Özel IP Filtrelemesi:** Loopback, link-local ve RFC 1918 özel IPv4/IPv6 aralıkları engellenir.
 - **Yönlendirme (Redirect) Takibi:** HTTP yönlendirmeleri manuel yönetilir ve her adımda hedef adres yeniden kontrol edilir (en fazla 5 yönlendirme).
-- **Kaynak Sınırları:** Azami indirme boyutu (200 MB) ve zaman aşımı (120 saniye) kısıtları zorunlu kılındı.
+- **Kaynak Sınırları:** Maksimum indirme boyutu (200 MB) ve zaman aşımı (120 saniye) kısıtları zorunlu kılındı.
 
 ---
 
@@ -271,4 +271,4 @@ Wiro AI, **1.3.1** sürümünde `src/utils/remote-file.ts` dosyasını ve `fetch
 * **Sürüm Yükseltme Commit’i:** [Bump version to 1.3.1 (cd120ef)](https://github.com/wiroai/Wiro-MCP/commit/cd120efc3e577164e5c58d56a82939b718ebeb9d)
 * **NPM Paketi:** [@wiro-ai/wiro-mcp](https://www.npmjs.com/package/@wiro-ai/wiro-mcp)
 * **CWE Tanımı:** [CWE-918: Sunucu Taraflı İstek Sahteciliği (SSRF)](https://cwe.mitre.org/data/definitions/918.html)
-* **Model Context Protocol Şartnamesi:** [modelcontextprotocol.io](https://modelcontextprotocol.io)
+* **Model Context Protocol Spesifikasyonu:** [modelcontextprotocol.io](https://modelcontextprotocol.io)

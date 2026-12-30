@@ -207,9 +207,17 @@ export const repoDescriptionsTr: Record<string, string> = {
   clicord: "Discord'u terminal üzerinden kullanın",
   "old-portfolio-website": "Eski portfolyo web sitem",
   githubunfollowers: "GitHub'da sizi geri takip etmeyenleri görün",
+  xunfollowers: "X'te sizi geri takip etmeyenleri görün",
+  stellarpulse:
+    "Stellar Soroban akıllı sözleşmeleri, Next.js arayüzü ve Freighter Wallet entegrasyonuyla geliştirilmiş merkeziyetsiz kitle fonlama platformu.",
   "discord-scam-detector":
     "Discord dolandırıcılık bağlantılarını tespit eden araç",
   website: "Kişisel portfolyo ve güvenlik araştırmaları web sitem (efek.me)",
+};
+
+export const repoDescriptionsEn: Record<string, string> = {
+  "obs-asistan":
+    "Python-based automation, data extraction, and Excel/HTML reporting tool for university Student Information Systems (OBS)",
 };
 
 const dictionaries: Record<Locale, Dictionary> = {
@@ -419,7 +427,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     cveGraph: {
       ariaLabel: "Etkileşimli 3D CVE Grafiği",
       title: "CVE Grafiği",
-      stats: (cves, vendors) => `${cves} CVE · ${vendors} Üretici`,
+      stats: (cves, vendors) => `${cves} CVE · ${vendors} Kurum`,
       loading: "3D grafik yükleniyor...",
       reset: "Sıfırla",
       resetTitle: "Görünümü sıfırla",
@@ -450,7 +458,7 @@ const dictionaries: Record<Locale, Dictionary> = {
         "Vulnerability Research": "Zafiyet Araştırması",
         "Reverse Engineering": "Tersine Mühendislik",
         Pentesting: "Sızma Testi",
-        "Cloud & AI": "Bulut & YZ",
+        "Cloud & AI": "Bulut & AI",
       },
     },
     repositories: {
@@ -595,6 +603,9 @@ export function getLocalizedRepoDescription(
   description: string,
   locale: Locale,
 ): string {
-  if (locale !== "tr") return description;
-  return repoDescriptionsTr[name.toLowerCase()] ?? description;
+  const key = name.toLowerCase();
+  if (locale === "tr") {
+    return repoDescriptionsTr[key] ?? description;
+  }
+  return repoDescriptionsEn[key] ?? description;
 }

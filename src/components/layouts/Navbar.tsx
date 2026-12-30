@@ -68,7 +68,7 @@ export default function Navbar({ socials }: { socials: Social[] }) {
         </Link>
         {!isHome && <span>/{segment}</span>}
       </div>
-      <div className="flex flex-row gap-1.5 sm:gap-2">
+      <div className="flex shrink-0 flex-row gap-1.5 sm:gap-2">
         <LanguageSwitcher full={full} />
         <ThemeSwitcher full={full} />
         <CommandMenu full={full} socials={socials} />

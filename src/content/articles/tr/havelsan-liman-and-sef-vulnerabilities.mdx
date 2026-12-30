@@ -416,7 +416,7 @@ client := &http.Client{
 
 1. Bir kullanıcı veya LLM ajanı tanımlı bir API aracını tetiklediğinde `APIToolRunner.ExecuteWithContext` çalışır.
 2. `http.Client`, sertifika geçerliliğini, güven zincirini veya son kullanma tarihini denetlemeden HTTPS istekleri gönderir.
-3. Doğrulanmamış, süresi dolmuş veya kendinden imzalı vekil (proxy) sertifikaları koşulsuz kabul edildiğinden, saldırganlar hassas verileri yakalayabilir, araç işlemlerini ele geçirebilir veya sahte API yanıtları dönebilir.
+3. Doğrulanmamış, süresi dolmuş veya kendinden imzalı proxy sertifikaları koşulsuz kabul edildiğinden, saldırganlar hassas verileri yakalayabilir, araç işlemlerini ele geçirebilir veya sahte API yanıtları dönebilir.
 
 ### Çözüm
 
