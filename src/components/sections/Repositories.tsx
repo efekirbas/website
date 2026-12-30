@@ -1,105 +1,41 @@
 import React from "react";
 import Repository from "@/components/cards/Repository";
-import { fallbackRepositories } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { kv } from "@vercel/kv";
+import { getGitHubRepositories } from "@/lib/github";
 import { getServerLocale } from "@/lib/i18n/server";
 import {
   getDictionary,
   getLocalizedRepoDescription,
 } from "@/lib/i18n/dictionary";
 
-const FEATURED_REPO_NAMES = [
-  "guns.lol-username-checker",
-  "discord-badge-manager",
-  "discord-voice-joiner",
-  "discord-dm-cleaner",
-];
+const HOMEPAGE_REPO_COUNT = 4;
 
 export default async function Repositories({
   fullPage = false,
 }: {
   fullPage?: boolean;
 }) {
-  let repositories: any[] = [];
-  const CACHE_KEY = "github_repositories_v3";
-  const CACHE_DURATION = 3600;
-  const hasKv = Boolean(
-    process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN,
-  );
+  const repositories = await getGitHubRepositories();
 
-  try {
-    const cachedRepos = hasKv ? await kv.get<any[]>(CACHE_KEY) : null;
-
-    if (cachedRepos && Array.isArray(cachedRepos) && cachedRepos.length > 0) {
-      repositories = cachedRepos;
-    } else {
-      const rawGithubUser = process.env.NEXT_PUBLIC_GITHUB?.trim();
-      const githubUser =
-        rawGithubUser &&
-        rawGithubUser !== "GITHUB_USERNAME" &&
-        /^[a-zA-Z0-9-]{1,39}$/.test(rawGithubUser)
-          ? rawGithubUser
-          : "efekirbas";
-      const response = await fetch(
-        `https://api.github.com/users/${encodeURIComponent(githubUser)}/repos?per_page=100`,
-        {
-          cache: "force-cache",
-          signal: AbortSignal.timeout(4000),
-        },
-      );
-
-      if (response.ok) {
-        const data = await response.json();
-        if (Array.isArray(data)) {
-          repositories = data;
-          if (hasKv) {
-            await kv.set(CACHE_KEY, repositories, {
-              ex: CACHE_DURATION,
-            });
-          }
-        } else {
-          repositories = fallbackRepositories;
-        }
-      } else {
-        repositories = fallbackRepositories;
+  const sortedRepos = repositories
+    .filter((repo) => !repo.fork)
+    .sort((a, b) => {
+      if (b.stargazers_count !== a.stargazers_count) {
+        return b.stargazers_count - a.stargazers_count;
       }
-    }
-  } catch (error) {
-    console.error("Error fetching repositories:", error);
-    repositories = fallbackRepositories;
-  }
-
-  // Ensure our 4 featured repos are always prioritized with live data or fallback
-  const fallbackMap = new Map(
-    fallbackRepositories.map((repo) => [repo.name.toLowerCase(), repo]),
-  );
-
-  for (const repo of repositories) {
-    const key = repo.name?.toLowerCase();
-    if (fallbackMap.has(key)) {
-      fallbackMap.set(key, repo);
-    }
-  }
-
-  const featuredRepos = FEATURED_REPO_NAMES.map((name) =>
-    fallbackMap.get(name.toLowerCase()),
-  ).filter(Boolean);
-
-  const featuredNamesSet = new Set(
-    FEATURED_REPO_NAMES.map((n) => n.toLowerCase()),
-  );
-  const otherRepos = repositories
-    .filter(
-      (repo) => !repo.fork && !featuredNamesSet.has(repo.name?.toLowerCase()),
-    )
-    .sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
+      if (b.forks !== a.forks) {
+        return b.forks - a.forks;
+      }
+      const aTime = a.pushed_at ? Date.parse(a.pushed_at) : 0;
+      const bTime = b.pushed_at ? Date.parse(b.pushed_at) : 0;
+      return bTime - aTime;
+    });
 
   const displayedRepositories = fullPage
-    ? [...featuredRepos, ...otherRepos]
-    : featuredRepos;
+    ? sortedRepos
+    : sortedRepos.slice(0, HOMEPAGE_REPO_COUNT);
   const locale = await getServerLocale();
   const dict = getDictionary(locale);
 
@@ -131,9 +67,9 @@ export default async function Repositories({
         </div>
       )}
 
-      {displayedRepositories.map((repo: any, index: number) => (
+      {displayedRepositories.map((repo) => (
         <Repository
-          key={index}
+          key={repo.name}
           archivedLabel={dict.repositories.archived}
           repo={{
             ...repo,

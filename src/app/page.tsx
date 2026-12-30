@@ -13,7 +13,7 @@ import BlogPosts from "@/components/sections/BlogPosts";
 import Contact from "@/components/sections/Contact";
 import { getHomePageJsonLd, serializeJsonLd } from "@/lib/structured-data";
 
-export const revalidate = 900;
+export const dynamic = "force-dynamic";
 
 export default function Page() {
   const homeJsonLd = getHomePageJsonLd();

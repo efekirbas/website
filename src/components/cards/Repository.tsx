@@ -11,8 +11,8 @@ export default function Repository({
   repo: {
     html_url: string;
     name: string;
-    description: string;
-    stargazers_count: string;
+    description?: string | null;
+    stargazers_count: number | string;
     forks: number;
     archived: boolean;
   };
