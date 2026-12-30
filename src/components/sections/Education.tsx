@@ -5,6 +5,16 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 
 const localEducation = [
   {
+    id: "anadolu",
+    image: {
+      url: "/images/anadolu.png",
+      width: 554,
+      height: 554,
+    },
+    href: "https://www.anadolu.edu.tr",
+    whiteBg: true,
+  },
+  {
     id: "bilecik",
     image: {
       url: "/images/bilecikseyhedebali.jpg",
@@ -12,16 +22,6 @@ const localEducation = [
       height: 900,
     },
     href: "https://bilecik.edu.tr",
-    whiteBg: true,
-  },
-  {
-    id: "dundar-ucar",
-    image: {
-      url: "/images/dundarucarmtal.jpg",
-      width: 447,
-      height: 447,
-    },
-    href: "https://dundarucarmtandl.meb.k12.tr",
     whiteBg: true,
   },
 ];

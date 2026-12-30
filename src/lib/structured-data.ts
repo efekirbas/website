@@ -56,13 +56,13 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
         alumniOf: [
           {
             "@type": "CollegeOrUniversity",
-            name: "Bilecik Şeyh Edebali University",
-            url: "https://bilecik.edu.tr",
+            name: "Anadolu University",
+            url: "https://www.anadolu.edu.tr",
           },
           {
-            "@type": "HighSchool",
-            name: "Dündar Uçar MTAL",
-            url: "https://dundarucarmtandl.meb.k12.tr",
+            "@type": "CollegeOrUniversity",
+            name: "Bilecik Şeyh Edebali University",
+            url: "https://bilecik.edu.tr",
           },
         ],
         hasCredential: {

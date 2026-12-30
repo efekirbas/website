@@ -318,16 +318,16 @@ const dictionaries: Record<Locale, Dictionary> = {
       sectionTitle: "Education",
       empty: "There is nothing to see.",
       schools: {
+        anadolu: "Anadolu University",
         bilecik: "Bilecik Şeyh Edebali University",
-        "dundar-ucar": "Dündar Uçar MTAL",
       },
       degrees: {
+        anadolu: "Associate Degree, AI-Assisted Coding",
         bilecik: "Associate Degree, Computer Programming",
-        "dundar-ucar": "Information Technologies / Software Development",
       },
       periods: {
+        anadolu: "2026 – Present",
         bilecik: "2025 – Present",
-        "dundar-ucar": "2022 – 2025",
       },
     },
     certificates: {
@@ -508,13 +508,13 @@ const dictionaries: Record<Locale, Dictionary> = {
     experiences: {
       sectionTitle: "Deneyim",
       empty: "Henüz içerik yok.",
-      present: "GÜNCEL",
+      present: "DEVAM EDİYOR",
       roles: {
         "Cybersecurity Student": "Siber Güvenlik Öğrencisi",
         "IT Field Support Intern": "BT Saha Destek Stajyeri",
       },
       periods: {
-        "siber-vatan": "Kas 2025 – Güncel",
+        "siber-vatan": "Kas 2025 – Devam ediyor",
         medipol: "Eyl 2024 – Haz 2025",
       },
       summaries: {
@@ -528,16 +528,16 @@ const dictionaries: Record<Locale, Dictionary> = {
       sectionTitle: "Eğitim",
       empty: "Henüz içerik yok.",
       schools: {
+        anadolu: "Anadolu Üniversitesi",
         bilecik: "Bilecik Şeyh Edebali Üniversitesi",
-        "dundar-ucar": "Dündar Uçar MTAL",
       },
       degrees: {
+        anadolu: "Yapay Zeka Destekli Kodlama (Önlisans)",
         bilecik: "Bilgisayar Programcılığı (Önlisans)",
-        "dundar-ucar": "Bilişim Teknolojileri / Yazılım Geliştirme",
       },
       periods: {
-        bilecik: "2025 – Güncel",
-        "dundar-ucar": "2022 – 2025",
+        anadolu: "2026 – Devam ediyor",
+        bilecik: "2025 – Devam ediyor",
       },
     },
     certificates: {
