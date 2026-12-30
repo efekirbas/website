@@ -16,11 +16,11 @@ keywords:
   - "efe k"
 ---
 
-## The Hidden Danger in CI/CD Processes: PPE
-In software development processes, Continuous Integration and Continuous Deployment (CI/CD) pipelines are the most critical bridge for moving code to production. However, the security of this bridge is often overlooked. Poisoned Pipeline Execution (PPE) is a dangerous vulnerability that allows attackers to inject malicious commands into CI/CD pipeline configuration files (e.g., .gitlab-ci.yml, Jenkinsfile) to compromise build servers and, consequently, the production environment.
+## What is PPE?
+Poisoned Pipeline Execution (PPE) happens when an attacker can modify CI/CD pipeline definitions (such as `.gitlab-ci.yml` or `Jenkinsfile`) and run arbitrary commands on build runners, exposing secrets or compromising downstream builds.
 
-## Attack Scenario and Analysis
-In my article, I demonstrated with practical examples how an attacker with low privileges submits a Pull Request (PR) to a repository, poisons the pipeline during the automated testing phase of this PR, and gains access to privileged environments. Leaking environment variables is one of the most common consequences of PPE.
+## Attack Flow
+In the writeup, I show how a low-privileged contributor can open a pull request that alters pipeline steps during automated checks and dumps environment variables and CI secrets.
 
-## How to Protect Ourselves?
-To protect pipelines, I detailed how to integrate manual trigger mechanisms, runner isolation, the Principle of Least Privilege (PoLP), and secrets management practices in CI/CD processes. You can click the link for the full details.
+## Mitigations
+The full post covers runner isolation, protected branches, manual approval gates for untrusted PRs, least-privilege tokens, and secret scoping.

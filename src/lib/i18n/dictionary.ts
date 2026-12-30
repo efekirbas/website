@@ -175,14 +175,14 @@ export const cveTranslationsTr: Record<
       "Ödeme callback doğrulaması, gelen HMAC-SHA256 imzalarını sabit zamanlı olmayan eşitlik operatörüyle karşılaştırır. Yanıt sürelerindeki milisaniyelik farkları ölçen bir saldırgan, zamanlama saldırısıyla geçerli imzayı adım adım çıkarabilir.",
   },
   "CVE-2026-16025": {
-    title: "Hatalı Ödeme Callback Doğrulaması",
+    title: "Hatalı Ödeme Tutarı Doğrulaması",
     description:
-      "Ödeme callback işleyicisi, siparişi tamamlamadan önce sıkı parametre tür denetimi ve durum doğrulaması yapmaz; bu durum özel hazırlanmış isteklerle yetkisiz sipariş onayına yol açar.",
+      "Ödeme callback işleyicisi HMAC-SHA256 imzasını doğrular ancak total_amount değerini WHMCS fatura tutarıyla karşılaştırmaz; kısmi veya sıfır tutarla fatura tamamen ödenmiş işaretlenebilir.",
   },
   "CVE-2026-80443": {
     title: "API Tool Runner'da Güvensiz TLS Sertifika Doğrulaması",
     description:
-      "Yapay zeka ajanlarının dış API çağrılarını yürüten bileşen, REST uç noktalarına giden HTTPS isteklerinde sertifika doğrulamasını devre dışı bırakarak hassas istekleri ortadaki adam (MITM) saldırılarına açık bırakır.",
+      "Sef'in API Tool Runner bileşeni dış HTTPS isteklerinde InsecureSkipVerify: true kullanarak sertifika doğrulamasını kapatır ve API trafiğini ortadaki adam (MITM) saldırılarına açık bırakır.",
   },
   "CVE-2026-124465": {
     title: "Batch Consumer Çökmesiyle Hizmet Reddi (DoS)",
@@ -422,7 +422,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       envMessage: "Nice try. No leaked secrets or .env files here.",
       wpMessage: "WordPress? On a Next.js portfolio? Save your wordlist.",
       adminMessage:
-        "No admin panel here — just static pages and a hardened contact form.",
+        "No admin panel here, just static pages and a contact form.",
       flagMessage: "Warm, but not here. Check DevTools or run curl -I efek.me.",
       defaultMessage:
         "This route doesn't exist. If you're fuzzing, check DevTools or the HTTP response headers instead.",
@@ -632,7 +632,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       wpMessage:
         "Next.js portfolyosunda WordPress mi? Wordlist'ini boşa harcama.",
       adminMessage:
-        "Burada yönetim paneli yok — sadece statik sayfalar ve güvenli bir iletişim formu.",
+        "Burada yönetim paneli yok, sadece statik sayfalar ve bir iletişim formu var.",
       flagMessage:
         "Yaklaştın ama burada değil. DevTools'a bak ya da curl -I efek.me çalıştır.",
       defaultMessage:

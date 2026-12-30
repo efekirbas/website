@@ -15,11 +15,11 @@ keywords:
   - "efe k"
 ---
 
-## Identity and Access Management (IAM) in the Cloud
-The heart of security on AWS (Amazon Web Services) is the IAM (Identity and Access Management) service. A vast majority of data breaches in cloud environments stem from misconfigured IAM permissions rather than software vulnerabilities. In this article, I examine common IAM mistakes made on AWS.
+## AWS IAM Security
+Most AWS incidents come down to loose IAM permissions rather than software bugs. In this writeup, I break down the IAM misconfigurations that show up most often in real accounts.
 
-## Critical Configuration Errors
-Among the scenarios I reviewed are: Overly Permissive roles, active use of Root accounts, lack of MFA (Multi-Factor Authentication), Privilege Escalation risks caused by the '*' (wildcard) character used in Policies, and the leaking of active Access Keys that have not been used for a long time.
+## Common Misconfigurations
+I walk through overly permissive roles, everyday use of root accounts, missing MFA, wildcard (`*`) policies that allow privilege escalation, and stale access keys left active.
 
-## Best Practices
-You can read the rest of the article to learn how to detect these vulnerabilities in cloud environments with tools like Pacu and AWS Inspector, and how to implement AWS IAM Best Practices. A comprehensive guide for anyone interested in cloud security.
+## Detection & Hardening
+The full post covers how to audit these issues with Pacu and AWS Inspector and tighten IAM policies down to least privilege.

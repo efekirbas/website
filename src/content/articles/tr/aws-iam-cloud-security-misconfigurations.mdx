@@ -15,11 +15,11 @@ keywords:
   - "efe k"
 ---
 
-## Bulutta Kimlik ve Erişim Yönetimi (IAM)
-AWS (Amazon Web Services) güvenliğinin kalbi IAM (Kimlik ve Erişim Yönetimi) servisidir. Bulut ortamlarındaki veri ihlallerinin büyük çoğunluğu yazılım zafiyetlerinden değil, hatalı yapılandırılmış IAM izinlerinden kaynaklanır. Bu yazıda AWS üzerinde sık yapılan IAM hatalarını inceliyorum.
+## AWS IAM Güvenliği
+AWS tarafındaki veri ihlallerinin çoğu yazılım zafiyetlerinden çok gevşek bırakılmış IAM izinlerinden kaynaklanıyor. Bu yazıda gerçek hesaplarda en sık karşılaşılan IAM yanlış yapılandırmalarını ele alıyorum.
 
-## Kritik Yapılandırma Hataları
-Ele aldığım senaryolar arasında gereğinden fazla yetkiye sahip roller, kök (Root) hesabın günlük işlerde aktif kullanımı, çok faktörlü kimlik doğrulamanın (MFA) eksikliği, politikalarda kullanılan `*` (joker) karakterinin doğurduğu yetki yükseltme riskleri ve uzun süredir kullanılmayan aktif erişim anahtarlarının (Access Key) sızması yer alıyor.
+## Sık Görülen Hatalar
+Gereğinden fazla yetkili roller, kök (root) hesabın günlük işlerde kullanılması, MFA eksikliği, yetki yükseltmeye yol açan joker (`*`) politikaları ve aktif bırakılmış eski erişim anahtarlarını inceledim.
 
-## En İyi Uygulamalar
-Pacu ve AWS Inspector gibi araçlarla bu zafiyetlerin bulut ortamlarında nasıl tespit edileceğini ve AWS IAM güvenlik standartlarının nasıl uygulanacağını öğrenmek için yazının tamamını okuyabilirsiniz. Bulut güvenliğine ilgi duyan herkes için kapsamlı bir rehber niteliğindedir.
+## Tespit ve Sıkılaştırma
+Yazının devamında bu hataların Pacu ve AWS Inspector ile nasıl tespit edileceğini ve en az yetki ilkesiyle nasıl düzeltileceğini bulabilirsiniz.

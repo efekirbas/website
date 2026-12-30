@@ -302,7 +302,7 @@ export function CommandMenu({
             }}
             className={cn(
               "text-muted transition-colors duration-300 dark:hover:text-white",
-              !full && "backdrop-blur-2xl dark:bg-primary/30",
+              !full && "dark:bg-primary/90",
             )}
             size="icon"
           >

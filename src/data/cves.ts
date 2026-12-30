@@ -48,9 +48,9 @@ export const cveList: CveItem[] = [
     severity: "HIGH",
     cvss: "7.5",
     cwe: "CWE-1284",
-    title: "Improper Payment Callback Validation",
+    title: "Improper Payment Amount Validation",
     description:
-      "The callback processing logic fails to enforce strict parameter type checks and state verification prior to finalizing order completion, allowing crafted payloads to trigger unauthorized order completion.",
+      "The payment callback validates the HMAC-SHA256 signature but never compares total_amount against the WHMCS invoice total, allowing an invoice to be marked fully paid with a partial or zero payment.",
     cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-16025",
     writeupUrl: "/blog/paytr-whmcs-payment-gateway-vulnerabilities",
     year: "2026",
@@ -64,7 +64,7 @@ export const cveList: CveItem[] = [
     cwe: "CWE-295",
     title: "Insecure TLS Certificate Validation in API Tool Runner",
     description:
-      "The autonomous agent tool execution pipeline disables certificate authority validation when issuing outbound HTTPS requests to REST endpoints, exposing sensitive tool invocations to MITM interception.",
+      "Sef's API tool runner sets InsecureSkipVerify: true on outbound HTTPS requests, disabling TLS certificate checks and exposing API calls to MITM interception.",
     cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-80443",
     writeupUrl: "/blog/havelsan-liman-and-sef-vulnerabilities",
     year: "2026",
