@@ -53,6 +53,18 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
           name: "Türkiye",
         },
         knowsLanguage: ["tr", "en"],
+        alumniOf: [
+          {
+            "@type": "CollegeOrUniversity",
+            name: "Bilecik Şeyh Edebali University",
+            url: "https://bilecik.edu.tr",
+          },
+          {
+            "@type": "HighSchool",
+            name: "Dündar Uçar MTAL",
+            url: "https://dundarucarmtandl.meb.k12.tr",
+          },
+        ],
         hasCredential: {
           "@type": "EducationalOccupationalCredential",
           name: "Certified Associate Penetration Tester (CAPT)",

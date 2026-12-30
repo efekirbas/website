@@ -1,5 +1,6 @@
 import React from "react";
 import Certificates from "@/components/sections/Certificates";
+import Education from "@/components/sections/Education";
 import Experiences from "@/components/sections/Experiences";
 import Head from "@/components/sections/Head";
 import SocialMedia from "@/components/sections/SocialMedia";
@@ -41,6 +42,9 @@ export default function Page() {
       </div>
       <div className="grid w-full grid-cols-1 gap-x-5 gap-y-5 xl:grid-cols-2 xl:gap-y-10">
         <Experiences />
+        <Education />
+      </div>
+      <div className="grid w-full grid-cols-1">
         <Certificates />
       </div>
       <div className="grid w-full grid-cols-1">

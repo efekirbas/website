@@ -69,6 +69,15 @@ export interface Dictionary {
     empty: string;
     present: string;
     roles: Record<string, string>;
+    periods: Record<string, string>;
+    summaries: Record<string, string>;
+  };
+  education: {
+    sectionTitle: string;
+    empty: string;
+    schools: Record<string, string>;
+    degrees: Record<string, string>;
+    periods: Record<string, string>;
   };
   certificates: {
     sectionTitle: string;
@@ -294,6 +303,32 @@ const dictionaries: Record<Locale, Dictionary> = {
       empty: "There is nothing to see.",
       present: "PRESENT",
       roles: {},
+      periods: {
+        "siber-vatan": "Nov 2025 – Present",
+        medipol: "Sep 2024 – Jun 2025",
+      },
+      summaries: {
+        "siber-vatan":
+          "Top 40 in Bilecik CTF · Ethical Hacking, CTF & Reverse Engineering",
+        medipol:
+          "Network monitoring, hardware setup, troubleshooting & end-user support",
+      },
+    },
+    education: {
+      sectionTitle: "Education",
+      empty: "There is nothing to see.",
+      schools: {
+        bilecik: "Bilecik Şeyh Edebali University",
+        "dundar-ucar": "Dündar Uçar MTAL",
+      },
+      degrees: {
+        bilecik: "Associate Degree, Computer Programming",
+        "dundar-ucar": "Information Technologies / Software Development",
+      },
+      periods: {
+        bilecik: "2025 – Present",
+        "dundar-ucar": "2022 – 2025",
+      },
     },
     certificates: {
       sectionTitle: "Certificates",
@@ -475,7 +510,34 @@ const dictionaries: Record<Locale, Dictionary> = {
       empty: "Henüz içerik yok.",
       present: "GÜNCEL",
       roles: {
+        "Cybersecurity Student": "Siber Güvenlik Öğrencisi",
         "IT Field Support Intern": "BT Saha Destek Stajyeri",
+      },
+      periods: {
+        "siber-vatan": "Kas 2025 – Güncel",
+        medipol: "Eyl 2024 – Haz 2025",
+      },
+      summaries: {
+        "siber-vatan":
+          "Bilecik CTF sınavında ilk 40 · Beyaz Şapkalı Hacker, CTF ve Tersine Mühendislik",
+        medipol:
+          "Ağ takibi, donanım kurulumu, arıza giderme ve son kullanıcı desteği",
+      },
+    },
+    education: {
+      sectionTitle: "Eğitim",
+      empty: "Henüz içerik yok.",
+      schools: {
+        bilecik: "Bilecik Şeyh Edebali Üniversitesi",
+        "dundar-ucar": "Dündar Uçar MTAL",
+      },
+      degrees: {
+        bilecik: "Bilgisayar Programcılığı (Önlisans)",
+        "dundar-ucar": "Bilişim Teknolojileri / Yazılım Geliştirme",
+      },
+      periods: {
+        bilecik: "2025 – Güncel",
+        "dundar-ucar": "2022 – 2025",
       },
     },
     certificates: {
