@@ -98,7 +98,7 @@ export default function AvatarEasterEgg() {
         type="button"
         onClick={handleAvatarClick}
         aria-label={dict.hero.avatarAria}
-        className="cursor-pointer rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="cursor-pointer rounded-full transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         <Image
           draggable={false}
@@ -108,7 +108,7 @@ export default function AvatarEasterEgg() {
           height={250}
           priority={true}
           quality={100}
-          className="size-40 select-none rounded-full border bg-gradient-to-br to-primary object-cover drop-shadow-2xl dark:from-accent/40"
+          className="size-40 select-none rounded-full border bg-secondary object-cover shadow-sm transition-colors duration-150 hover:border-foreground/30 dark:shadow-none"
         />
       </button>
 

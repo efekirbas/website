@@ -24,9 +24,12 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
       />
-      <div className="relative w-full rounded-lg border bg-card px-5 py-10 drop-shadow-2xl">
+      <section
+        aria-label="Introduction"
+        className="relative w-full rounded-lg border bg-card p-6 shadow-sm dark:shadow-none sm:px-8 sm:py-10"
+      >
         <Head />
-      </div>
+      </section>
       <div className="grid w-full grid-cols-1">
         <Cves />
       </div>

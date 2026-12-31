@@ -17,27 +17,28 @@ export default function Anime({
   };
   episodesLabel?: string;
 }) {
-  const content = (
-    <div className="flex h-16 w-full cursor-pointer items-center justify-between rounded-lg border px-5 drop-shadow-xl transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70">
-      <div className="flex flex-row items-center gap-2">
-        <Image
-          draggable={false}
-          src={anime.animeImagePath}
-          width={120}
-          height={120}
-          className="aspect-square size-10 flex-1 rounded-sm bg-secondary object-cover"
-          alt={anime.animeTitle}
-        />
-        <div className="flex flex-col">
-          <span className="line-clamp-1 w-full text-sm">
-            {anime.animeTitle}
-          </span>
-          <span className="text-sm text-muted">
-            {anime.numWatchedEpisodes}/
-            {anime.animeNumEpisodes ? anime.animeNumEpisodes : "~"}{" "}
-            {episodesLabel}
-          </span>
-        </div>
+  const cardClasses =
+    "flex min-h-[4rem] w-full items-center justify-between rounded-md border bg-secondary/20 px-4 py-2.5 dark:bg-primary/40";
+
+  const innerContent = (
+    <div className="flex min-w-0 flex-row items-center gap-3">
+      <Image
+        draggable={false}
+        src={anime.animeImagePath}
+        width={120}
+        height={120}
+        className="aspect-square size-10 shrink-0 rounded-sm bg-secondary object-cover"
+        alt={anime.animeTitle}
+      />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="line-clamp-1 text-sm font-medium text-foreground">
+          {anime.animeTitle}
+        </span>
+        <span className="font-mono text-xs tabular-nums text-muted">
+          {anime.numWatchedEpisodes}/
+          {anime.animeNumEpisodes ? anime.animeNumEpisodes : "~"}{" "}
+          {episodesLabel}
+        </span>
       </div>
     </div>
   );
@@ -53,12 +54,17 @@ export default function Anime({
 
     if (safeHref !== "#") {
       return (
-        <Link href={safeHref} target="_blank" rel="noopener noreferrer">
-          {content}
+        <Link
+          href={safeHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${cardClasses} cursor-pointer transition-colors duration-150 hover:border-foreground/25 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:hover:bg-primary/70`}
+        >
+          {innerContent}
         </Link>
       );
     }
   }
 
-  return content;
+  return <div className={cardClasses}>{innerContent}</div>;
 }

@@ -296,17 +296,21 @@ export function CommandMenu({
       <HoverCard openDelay={250} closeDelay={250}>
         <HoverCardTrigger asChild>
           <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Open command menu"
             onClick={() => {
               openedViaKeyboardRef.current = false;
               handleOpenChange(true);
             }}
             className={cn(
-              "text-muted transition-colors duration-300 dark:hover:text-white",
+              "text-muted hover:text-foreground",
               !full && "dark:bg-primary/90",
             )}
-            size="icon"
           >
-            <Menu className="size-5" />
+            <Menu className="size-4" />
+            <span className="sr-only">Open command menu</span>
           </Button>
         </HoverCardTrigger>
         <HoverCardContent>

@@ -7,6 +7,7 @@ export interface Dictionary {
     role: string;
     taglinePrefix: string;
     contactButton: string;
+    writeupsButton: string;
     internshipCallout: string;
     avatarAlt: string;
     avatarAria: string;
@@ -44,6 +45,7 @@ export interface Dictionary {
   blog: {
     sectionTitle: string;
     viewMore: string;
+    allArticles: string;
     empty: string;
     byAuthor: string;
     readOriginal: string;
@@ -236,6 +238,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       role: "Security Researcher from Türkiye.",
       taglinePrefix: "Finding flaws with",
       contactButton: "Contact",
+      writeupsButton: "Writeups",
       internshipCallout: "open to cybersecurity internships",
       avatarAlt: "Efe KIRBAŞ @efek — Security Researcher",
       avatarAria: "Efe KIRBAŞ profile photo",
@@ -278,6 +281,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     blog: {
       sectionTitle: "Recently Posted Articles",
       viewMore: "View More",
+      allArticles: "All articles",
       empty: "There is nothing to see.",
       byAuthor: "By",
       readOriginal: "Read Original Article",
@@ -292,7 +296,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     repositories: {
       sectionTitle: "Repositories",
       viewMore: "View More",
-      archived: "ARCHIVED",
+      archived: "Archived",
     },
     social: {
       sectionTitle: "Social Media",
@@ -301,7 +305,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     experiences: {
       sectionTitle: "Experiences",
       empty: "There is nothing to see.",
-      present: "PRESENT",
+      present: "Present",
       roles: {},
       periods: {
         "siber-vatan": "Nov 2025 – Present",
@@ -393,7 +397,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       scrollToTop: "Scroll to top",
     },
     commandMenu: {
-      placeholder: "Type a command or search...",
+      placeholder: "Search commands, pages, or socials",
       empty: "No results found.",
       socialHeading: "Social",
       terminalHeading: "Terminal",
@@ -438,6 +442,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       role: "Güvenlik araştırmacısıyım.",
       taglinePrefix: "Açıkları",
       contactButton: "İletişim",
+      writeupsButton: "Yazılar",
       internshipCallout: "siber güvenlik stajlarına açığım",
       avatarAlt: "Efe KIRBAŞ @efek — Güvenlik Araştırmacısı",
       avatarAria: "Efe KIRBAŞ profil fotoğrafı",
@@ -480,6 +485,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     blog: {
       sectionTitle: "Son Yazılar",
       viewMore: "Tümünü Gör",
+      allArticles: "Tüm yazılar",
       empty: "Henüz içerik yok.",
       byAuthor: "Yazar:",
       readOriginal: "Orijinal Yazıyı Oku",
@@ -499,7 +505,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     repositories: {
       sectionTitle: "Projeler",
       viewMore: "Tümünü Gör",
-      archived: "ARŞİVLENDİ",
+      archived: "Arşiv",
     },
     social: {
       sectionTitle: "Sosyal Medya",
@@ -508,7 +514,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     experiences: {
       sectionTitle: "Deneyim",
       empty: "Henüz içerik yok.",
-      present: "DEVAM EDİYOR",
+      present: "Devam ediyor",
       roles: {
         "Cybersecurity Student": "Siber Güvenlik Öğrencisi",
         "IT Field Support Intern": "BT Saha Destek Stajyeri",
@@ -603,7 +609,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       scrollToTop: "Yukarı çık",
     },
     commandMenu: {
-      placeholder: "Komut yazın veya arayın...",
+      placeholder: "Komut, sayfa veya sosyal medya ara",
       empty: "Sonuç bulunamadı.",
       socialHeading: "Sosyal Medya",
       terminalHeading: "Terminal",

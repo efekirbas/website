@@ -39,7 +39,7 @@ function Video({ src, caption, poster, children, ...props }: any) {
         playsInline
         preload="metadata"
         poster={safePoster !== "#" ? safePoster : undefined}
-        className="w-full rounded-lg border border-border bg-black/60"
+        className="w-full rounded-md border border-border bg-black/60"
         {...safeProps}
       >
         {children}
@@ -58,7 +58,7 @@ function CustomLink({ href = "", children, ...props }: any) {
     (safeHref.startsWith("/") && !safeHref.startsWith("//")) ||
     safeHref.startsWith("#");
   const linkClasses =
-    "break-words text-blue-500 dark:text-sky-400 font-medium underline underline-offset-4 decoration-blue-500/40 hover:decoration-blue-500 dark:hover:text-sky-300 transition-colors";
+    "break-words rounded-sm text-blue-500 dark:text-sky-400 font-medium underline underline-offset-4 decoration-blue-500/40 hover:decoration-blue-500 dark:hover:text-sky-300 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
   if (isInternal) {
     return (
       <a href={safeHref} className={linkClasses} {...safeProps}>
@@ -82,7 +82,7 @@ function CustomLink({ href = "", children, ...props }: any) {
 function CustomTable({ children, ...props }: any) {
   const safeProps = filterSafeProps(props);
   return (
-    <div className="my-6 w-full max-w-full overflow-x-auto rounded-lg border border-border bg-card/40">
+    <div className="my-6 w-full max-w-full overflow-x-auto rounded-md border border-border bg-card/40">
       <table
         className="m-0 w-full min-w-[460px] border-collapse text-left text-xs sm:text-sm [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2"
         {...safeProps}
@@ -97,7 +97,7 @@ function CustomPre({ children, className = "", ...props }: any) {
   const safeProps = filterSafeProps(props);
   return (
     <pre
-      className={`max-w-full overflow-x-auto rounded-lg ${className}`.trim()}
+      className={`max-w-full overflow-x-auto rounded-md ${className}`.trim()}
       {...safeProps}
     >
       {children}
@@ -113,7 +113,7 @@ function CustomImage({ src, alt, ...props }: any) {
     <img
       src={safeSrc}
       alt={alt || "Article image"}
-      className="my-6 h-auto w-full max-w-full rounded-lg border border-border object-cover"
+      className="my-6 h-auto w-full max-w-full rounded-md border border-border object-cover"
       loading="lazy"
       {...safeProps}
     />

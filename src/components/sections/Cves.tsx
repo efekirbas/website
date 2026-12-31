@@ -13,22 +13,29 @@ export default async function Cves() {
   const dict = getDictionary(locale);
 
   return (
-    <div className="flex w-full flex-col gap-4 rounded-lg border bg-card p-5 drop-shadow-2xl">
-      {/* Header */}
+    <section
+      id="cves"
+      aria-labelledby="cves-heading"
+      className="flex w-full flex-col gap-4 rounded-lg border bg-card p-5 shadow-sm dark:shadow-none"
+    >
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
-          <h2 className="flex items-center">
+          <h2 id="cves-heading" className="flex items-center">
             <CveLogoEasterEgg />
           </h2>
-          <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-emerald-600/90">
-            {dict.cves.publishedCount(cveList.length)}
+          <span className="inline-flex items-center gap-1.5 rounded-sm border bg-secondary/40 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-foreground/85 dark:bg-primary/50">
+            <span
+              className="size-1.5 rounded-full bg-emerald-500"
+              aria-hidden="true"
+            />
+            <span>{dict.cves.publishedCount(cveList.length)}</span>
           </span>
         </div>
         <Button
           asChild
           size="sm"
           variant="outline"
-          className="h-6 px-2.5 text-xs text-muted transition-colors duration-200 hover:border-foreground/25 hover:text-foreground"
+          className="h-7 px-2.5 text-xs text-muted hover:text-foreground"
         >
           <Link href="/cve-graph" className="inline-flex items-center gap-1.5">
             <Network className="size-3.5" />
@@ -37,7 +44,6 @@ export default async function Cves() {
         </Button>
       </div>
 
-      {/* Grid of CVE Cards */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {cveList.map((cve) => (
           <CveCard
@@ -48,6 +54,6 @@ export default async function Cves() {
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

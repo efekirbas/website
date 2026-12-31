@@ -1,12 +1,13 @@
 "use client";
 import React, { useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useAnimationKey } from "@/lib/animation-key";
 
 let hasHydratedOnce = false;
 
 export default function Template({ children }: { children: React.ReactNode }) {
   const animationKey = useAnimationKey();
+  const prefersReducedMotion = useReducedMotion();
   const shouldAnimateInitial = hasHydratedOnce;
 
   useEffect(() => {
@@ -15,9 +16,19 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
   return (
     <motion.main
-      initial={shouldAnimateInitial ? { opacity: 0, y: 8 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
+      initial={
+        shouldAnimateInitial
+          ? prefersReducedMotion
+            ? { opacity: 0 }
+            : { opacity: 0, transform: "translateY(6px)" }
+          : false
+      }
+      animate={
+        prefersReducedMotion
+          ? { opacity: 1 }
+          : { opacity: 1, transform: "translateY(0px)" }
+      }
+      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
       key={animationKey}
       className="relative mx-auto flex max-w-6xl flex-col items-center justify-center gap-5 pb-20 pt-5 sm:pb-16"
     >

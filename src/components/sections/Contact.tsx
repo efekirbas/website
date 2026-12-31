@@ -12,6 +12,7 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -97,17 +98,19 @@ export default function Contact() {
   };
 
   return (
-    <div
+    <section
       id="contact"
-      className="col-span-2 grid w-full grid-cols-1 justify-center gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl xl:col-span-4 xl:grid-cols-2"
+      aria-labelledby="contact-heading"
+      className="grid w-full grid-cols-1 gap-6 rounded-lg border bg-card p-5 shadow-sm dark:shadow-none xl:grid-cols-[1fr_1.15fr] xl:gap-8"
     >
       <div className="flex flex-col gap-2">
-        <div className="flex flex-row items-center gap-2">
-          <span className="text-xl font-medium xl:text-3xl">
-            {dict.contact.heading}
-          </span>
-        </div>
-        <p className="text-base text-muted xl:text-lg">
+        <h2
+          id="contact-heading"
+          className="text-xl font-semibold tracking-tight sm:text-2xl"
+        >
+          {dict.contact.heading}
+        </h2>
+        <p className="max-w-md text-sm leading-relaxed text-muted sm:text-base">
           {dict.contact.description}
         </p>
       </div>
@@ -117,7 +120,7 @@ export default function Contact() {
           onSubmit={(e) => {
             void form.handleSubmit(onSubmit)(e);
           }}
-          className="relative flex flex-col gap-4"
+          className="relative flex flex-col gap-3"
         >
           {/* Hidden honeypot field for automated bots */}
           <div
@@ -132,12 +135,15 @@ export default function Contact() {
             />
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex flex-col gap-1.5 space-y-0">
+                  <FormLabel className="sr-only">
+                    {dict.contact.namePlaceholder}
+                  </FormLabel>
                   <FormControl>
                     <Input placeholder={dict.contact.namePlaceholder} {...field} />
                   </FormControl>
@@ -149,7 +155,10 @@ export default function Contact() {
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex flex-col gap-1.5 space-y-0">
+                  <FormLabel className="sr-only">
+                    {dict.contact.emailPlaceholder}
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="email"
@@ -167,7 +176,10 @@ export default function Contact() {
             control={form.control}
             name="subject"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="flex flex-col gap-1.5 space-y-0">
+                <FormLabel className="sr-only">
+                  {dict.contact.subjectPlaceholder}
+                </FormLabel>
                 <FormControl>
                   <Input
                     placeholder={dict.contact.subjectPlaceholder}
@@ -183,11 +195,14 @@ export default function Contact() {
             control={form.control}
             name="message"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="flex flex-col gap-1.5 space-y-0">
+                <FormLabel className="sr-only">
+                  {dict.contact.messagePlaceholder}
+                </FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder={dict.contact.messagePlaceholder}
-                    className="max-h-[240px] min-h-[120px] resize-none"
+                    className="max-h-[240px] min-h-[108px] resize-none"
                     {...field}
                   />
                 </FormControl>
@@ -199,7 +214,7 @@ export default function Contact() {
           <Button
             type="submit"
             disabled={form.formState.isSubmitting}
-            className="w-full md:w-auto"
+            className="w-full md:w-auto md:self-start"
           >
             {form.formState.isSubmitting
               ? dict.contact.sendingButton
@@ -207,6 +222,6 @@ export default function Contact() {
           </Button>
         </form>
       </Form>
-    </div>
+    </section>
   );
 }

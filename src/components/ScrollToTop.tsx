@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ChevronUp } from "lucide-react";
 import { useLenis } from "lenis/react";
@@ -8,19 +8,17 @@ import { useLanguage } from "@/components/LanguageProvider";
 
 const ScrollToTop = () => {
   const lenis = useLenis();
+  const prefersReducedMotion = useReducedMotion();
   const { dict } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
 
-  const toggleVisibility = () => {
-    if (window.scrollY > 300) {
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
-    }
-  };
-
   useEffect(() => {
-    window.addEventListener("scroll", toggleVisibility);
+    const toggleVisibility = () => {
+      setIsVisible(window.scrollY > 300);
+    };
+
+    toggleVisibility();
+    window.addEventListener("scroll", toggleVisibility, { passive: true });
     return () => {
       window.removeEventListener("scroll", toggleVisibility);
     };
@@ -32,7 +30,7 @@ const ScrollToTop = () => {
     } else {
       window.scrollTo({
         top: 0,
-        behavior: "smooth",
+        behavior: prefersReducedMotion ? "auto" : "smooth",
       });
     }
   };
@@ -42,19 +40,32 @@ const ScrollToTop = () => {
       {isVisible && (
         <motion.div
           className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6"
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0 }}
-          transition={{ duration: 0.2 }}
+          initial={
+            prefersReducedMotion
+              ? { opacity: 0 }
+              : { opacity: 0, scale: 0.9, y: 6 }
+          }
+          animate={
+            prefersReducedMotion
+              ? { opacity: 1 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          exit={
+            prefersReducedMotion
+              ? { opacity: 0 }
+              : { opacity: 0, scale: 0.9, y: 6 }
+          }
+          transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
         >
           <Button
+            type="button"
             variant="secondary"
             size="icon"
-            className="h-10 w-10 rounded-full border shadow-lg"
+            className="size-10 rounded-full shadow-sm dark:shadow-none"
             onClick={scrollToTop}
             aria-label={dict.nav.scrollToTop}
           >
-            <ChevronUp className="h-6 w-6" />
+            <ChevronUp className="size-5" />
           </Button>
         </motion.div>
       )}

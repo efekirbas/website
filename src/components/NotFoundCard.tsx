@@ -62,11 +62,14 @@ export default function NotFoundCard() {
   const message = getReconMessage(pathname, dict.notFound);
 
   return (
-    <div className="flex w-full flex-col items-center justify-center gap-3 rounded-lg border bg-card px-5 py-14 text-center drop-shadow-2xl">
-      <span className="rounded-[6px] border border-border bg-accent px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted">
+    <section
+      aria-label="Page not found"
+      className="flex w-full flex-col items-center justify-center gap-3 rounded-lg border bg-card px-5 py-14 text-center shadow-sm dark:shadow-none"
+    >
+      <span className="rounded-sm border border-border bg-accent px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-muted">
         HTTP 404
       </span>
-      <h1 className="font-mono text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
+      <h1 className="font-mono text-5xl font-bold tracking-tight tabular-nums text-foreground sm:text-6xl">
         404
       </h1>
       <h2 className="text-xl font-semibold sm:text-2xl">
@@ -81,6 +84,6 @@ export default function NotFoundCard() {
           <Link href="/blog">{dict.notFound.readWriteups}</Link>
         </Button>
       </div>
-    </div>
+    </section>
   );
 }

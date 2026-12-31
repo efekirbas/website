@@ -46,11 +46,19 @@ export default async function Experiences() {
   );
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
+    <section
+      aria-labelledby="experiences-heading"
+      className="flex w-full flex-col gap-3 rounded-lg border bg-card p-5 shadow-sm dark:shadow-none"
+    >
       <div className="flex w-full flex-row items-center justify-between">
-        <span className="text-muted">{dict.experiences.sectionTitle}</span>
+        <h2
+          id="experiences-heading"
+          className="text-sm font-medium text-muted"
+        >
+          {dict.experiences.sectionTitle}
+        </h2>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-1 flex-col gap-2">
         {experiences.length > 0 ? (
           experiences.map((experience) => (
             <Experience
@@ -71,6 +79,6 @@ export default async function Experiences() {
           </span>
         )}
       </div>
-    </div>
+    </section>
   );
 }

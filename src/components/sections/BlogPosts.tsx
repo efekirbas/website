@@ -18,32 +18,33 @@ export default async function BlogPosts({
   const displayedArticles = fullPage ? articles : articles.slice(0, 4);
 
   return (
-    <div
+    <section
+      aria-labelledby={fullPage ? undefined : "blog-heading"}
       className={cn(
-        "flex w-full flex-col gap-3 drop-shadow-2xl",
-        !fullPage && "rounded-lg border bg-card p-5",
+        "flex w-full flex-col gap-3",
+        !fullPage && "rounded-lg border bg-card p-5 shadow-sm dark:shadow-none",
       )}
     >
       {!fullPage && (
-        <div className="flex w-full flex-row items-center justify-between">
-          <span className="text-muted">{dict.blog.sectionTitle}</span>
+        <div className="flex w-full flex-row items-center justify-between gap-2">
+          <h2 id="blog-heading" className="text-sm font-medium text-muted">
+            {dict.blog.sectionTitle}
+          </h2>
           <Button
             asChild
             size="sm"
             variant="outline"
-            className="h-6 px-2.5 text-xs text-muted transition-colors duration-200 hover:border-foreground/25 hover:text-foreground"
+            className="h-7 px-2.5 text-xs text-muted hover:text-foreground"
           >
-            <Link href="/blog" className="flex flex-row items-center gap-1">
-              {dict.blog.viewMore}
-            </Link>
+            <Link href="/blog">{dict.blog.viewMore}</Link>
           </Button>
         </div>
       )}
 
       <div className="flex flex-col gap-2">
         {displayedArticles.length > 0 ? (
-          displayedArticles.map((article, index) => (
-            <Blog fullPage={fullPage} article={article} key={index} />
+          displayedArticles.map((article) => (
+            <Blog fullPage={fullPage} article={article} key={article.slug} />
           ))
         ) : (
           <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
@@ -51,6 +52,6 @@ export default async function BlogPosts({
           </span>
         )}
       </div>
-    </div>
+    </section>
   );
 }

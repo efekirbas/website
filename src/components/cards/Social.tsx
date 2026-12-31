@@ -35,14 +35,19 @@ export default function Social({
       href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-5 drop-shadow-xl transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70"
+      className="group flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-md border bg-secondary/20 px-4 transition-colors duration-150 hover:border-foreground/25 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-primary/40 dark:hover:bg-primary/70"
     >
       <div className="flex flex-row items-center gap-2.5">
-        <Icon icon={social.icon} className="size-5 shrink-0" />
-        <span className="text-sm font-medium">{social.name}</span>
+        <Icon
+          icon={social.icon}
+          className="size-4 shrink-0 text-muted transition-colors duration-150 group-hover:text-foreground"
+        />
+        <span className="text-sm font-medium text-foreground">
+          {social.name}
+        </span>
       </div>
       {handle && (
-        <span className="truncate text-xs text-muted transition-colors duration-200 group-hover:text-foreground sm:text-sm">
+        <span className="truncate font-mono text-xs text-muted transition-colors duration-150 group-hover:text-foreground">
           {handle}
         </span>
       )}

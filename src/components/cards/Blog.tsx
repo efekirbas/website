@@ -19,15 +19,26 @@ export default function Blog({
   return (
     <Link
       href={`/blog/${article.slug}`}
-      className="flex h-20 w-full cursor-pointer flex-col items-start justify-center gap-1 rounded-lg border px-4 drop-shadow-xl transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5 xl:h-16 xl:gap-0"
+      className="flex min-h-[4rem] w-full cursor-pointer flex-col items-start justify-center gap-1 rounded-md border bg-secondary/20 px-4 py-2.5 transition-colors duration-150 hover:border-foreground/25 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-primary/40 dark:hover:bg-primary/70"
     >
       <div className="flex w-full items-center justify-between gap-3">
-        <span className="line-clamp-1 min-w-0 flex-1 text-sm">{article.title}</span>
-        <span className="shrink-0 text-xs text-muted sm:text-[13px]">
-          {moment(article.sys.firstPublishedAt).format("DD/MM/YYYY")}
+        <span className="line-clamp-1 min-w-0 flex-1 text-sm font-medium text-foreground">
+          {article.title}
         </span>
+        <time
+          dateTime={article.sys.firstPublishedAt}
+          className="shrink-0 font-mono text-xs tabular-nums text-muted"
+        >
+          {moment(article.sys.firstPublishedAt).format("DD/MM/YYYY")}
+        </time>
       </div>
-      <span className="line-clamp-1 w-full text-xs text-muted">
+      <span
+        className={
+          fullPage
+            ? "line-clamp-2 w-full text-xs leading-relaxed text-muted"
+            : "line-clamp-1 w-full text-xs text-muted"
+        }
+      >
         {article.description}
       </span>
     </Link>

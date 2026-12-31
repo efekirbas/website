@@ -31,11 +31,16 @@ export default async function Education() {
   const dict = getDictionary(locale);
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
+    <section
+      aria-labelledby="education-heading"
+      className="flex w-full flex-col gap-3 rounded-lg border bg-card p-5 shadow-sm dark:shadow-none"
+    >
       <div className="flex w-full flex-row items-center justify-between">
-        <span className="text-muted">{dict.education.sectionTitle}</span>
+        <h2 id="education-heading" className="text-sm font-medium text-muted">
+          {dict.education.sectionTitle}
+        </h2>
       </div>
-      <div className="flex flex-1 flex-col gap-3">
+      <div className="flex flex-1 flex-col gap-2">
         {localEducation.length > 0 ? (
           localEducation.map((edu) => (
             <EducationCard
@@ -54,6 +59,6 @@ export default async function Education() {
           </span>
         )}
       </div>
-    </div>
+    </section>
   );
 }

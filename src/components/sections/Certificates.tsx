@@ -23,14 +23,25 @@ export default async function Certificates() {
   const certificates = localCertificates;
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
+    <section
+      aria-labelledby="certificates-heading"
+      className="flex w-full flex-col gap-3 rounded-lg border bg-card p-5 shadow-sm dark:shadow-none"
+    >
       <div className="flex w-full flex-row items-center justify-between">
-        <span className="text-muted">{dict.certificates.sectionTitle}</span>
+        <h2
+          id="certificates-heading"
+          className="text-sm font-medium text-muted"
+        >
+          {dict.certificates.sectionTitle}
+        </h2>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2">
         {certificates.length > 0 ? (
           certificates.map((certificate, index) => (
-            <Certificate certificate={certificate} key={index} />
+            <Certificate
+              certificate={certificate}
+              key={certificate.title || index}
+            />
           ))
         ) : (
           <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
@@ -38,6 +49,6 @@ export default async function Certificates() {
           </span>
         )}
       </div>
-    </div>
+    </section>
   );
 }

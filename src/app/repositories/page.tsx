@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="flex w-full min-w-0 flex-col items-center justify-center gap-2 rounded-lg border bg-card px-3 py-4 drop-shadow-2xl sm:px-5">
+    <div className="flex w-full min-w-0 flex-col items-center justify-center gap-2 rounded-lg border bg-card p-5 shadow-sm dark:shadow-none">
       <Repositories fullPage={true} />
     </div>
   );

@@ -58,7 +58,7 @@ export default function CveGraphView() {
   return (
     <section
       aria-label={dict.cveGraph.ariaLabel}
-      className="relative h-[calc(100svh-8.5rem)] max-h-[780px] min-h-[500px] w-full overflow-hidden rounded-lg border bg-card drop-shadow-2xl"
+      className="relative h-[calc(100svh-8.5rem)] max-h-[780px] min-h-[500px] w-full overflow-hidden rounded-lg border bg-card shadow-sm dark:shadow-none"
     >
       {/* Top HUD */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-card via-card/60 to-transparent px-4 py-3.5 sm:px-5">
@@ -67,7 +67,7 @@ export default function CveGraphView() {
             <Network className="size-3.5 text-muted" />
             {dict.cveGraph.title}
           </h1>
-          <span className="font-mono text-[11px] text-muted">
+          <span className="font-mono text-[11px] tabular-nums text-muted">
             {dict.cveGraph.stats(cveList.length, vendorCount)}
           </span>
         </div>
@@ -90,7 +90,7 @@ export default function CveGraphView() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1 rounded-md border bg-background/80 px-2.5 py-1 font-mono text-[11px] text-muted backdrop-blur-md transition-colors duration-200 hover:border-foreground/25 hover:text-foreground"
+            className="inline-flex items-center gap-1 rounded-sm border bg-background/80 px-2.5 py-1 font-mono text-[11px] text-muted backdrop-blur-md transition-colors duration-150 hover:border-foreground/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             title={dict.cveGraph.resetTitle}
           >
             <RotateCcw className="size-3" />
@@ -147,23 +147,23 @@ export default function CveGraphView() {
       {/* Bottom HUD: Selected CVE Detail or Quick Jump Pills */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card via-card/70 to-transparent p-3.5 sm:p-5">
         {localizedSelectedCve ? (
-          <div className="pointer-events-auto mx-auto max-w-2xl rounded-lg border bg-background/95 p-3.5 shadow-xl backdrop-blur-md">
+          <div className="pointer-events-auto mx-auto max-w-2xl rounded-md border bg-background/95 p-3.5 shadow-lg backdrop-blur-md">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-sm font-bold text-foreground">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-foreground">
                     {localizedSelectedCve.id}
                   </span>
                   <span
                     className={cn(
-                      "rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide",
+                      "rounded-sm px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums",
                       severityBadgeClass[localizedSelectedCve.severity],
                     )}
                   >
                     {dict.cves.severity[localizedSelectedCve.severity]}{" "}
                     {localizedSelectedCve.cvss}
                   </span>
-                  <span className="rounded bg-accent px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                  <span className="rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[11px] text-foreground/80">
                     {localizedSelectedCve.cwe}
                   </span>
                 </div>
@@ -178,7 +178,7 @@ export default function CveGraphView() {
                 type="button"
                 onClick={() => setSelectedCve(null)}
                 aria-label={dict.cveGraph.closeDetails}
-                className="rounded-md p-1 text-muted transition-colors hover:bg-accent hover:text-foreground"
+                className="rounded-sm p-1 text-muted transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <X className="size-4" />
               </button>
@@ -188,7 +188,7 @@ export default function CveGraphView() {
               {localizedSelectedCve.writeupUrl && (
                 <Link
                   href={localizedSelectedCve.writeupUrl}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors duration-200 hover:text-foreground"
+                  className="inline-flex items-center gap-1 rounded-sm px-1 py-0.5 text-xs font-medium text-muted transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <FileText className="size-3.5" />
                   <span>{dict.cves.writeup}</span>
@@ -198,10 +198,10 @@ export default function CveGraphView() {
                 href={localizedSelectedCve.cveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group/ext inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors duration-200 hover:text-foreground"
+                className="group/ext inline-flex items-center gap-1 rounded-sm px-1 py-0.5 text-xs font-medium text-muted transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <span>cve.org</span>
-                <ExternalLink className="size-3.5 transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
+                <ExternalLink className="size-3.5 transition-transform duration-150 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/ext:translate-x-0 motion-reduce:group-hover/ext:translate-y-0" />
               </a>
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function CveGraphView() {
                   key={cve.id}
                   type="button"
                   onClick={() => setSelectedCve(cve)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border bg-background/80 px-2 py-1 font-mono text-[11px] text-foreground/85 backdrop-blur-md transition-colors duration-200 hover:border-foreground/25 hover:bg-background hover:text-foreground"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border bg-background/80 px-2 py-1 font-mono text-[11px] tabular-nums text-foreground/85 backdrop-blur-md transition-colors duration-150 hover:border-foreground/25 hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <span
                     className={cn(

@@ -120,7 +120,11 @@ export default async function RootLayout({
   ]);
   const rootJsonLd = getRootGraphJsonLd(socials);
   return (
-    <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+    >
       <body>
         <script
           type="application/ld+json"

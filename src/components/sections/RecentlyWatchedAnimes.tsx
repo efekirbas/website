@@ -2,6 +2,7 @@ import React from "react";
 import Anime from "@/components/cards/Anime";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionary";
+import { cn } from "@/lib/utils";
 
 interface MalWatchlistRawItem {
   anime_title?: string;
@@ -145,13 +146,21 @@ export default async function RecentlyWatchedAnimes() {
   const dict = getDictionary(locale);
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
+    <section
+      aria-labelledby="animes-heading"
+      className="flex w-full flex-col gap-3 rounded-lg border bg-card p-5 shadow-sm dark:shadow-none"
+    >
       <div className="flex w-full flex-row items-center justify-between">
-        <span className="flex flex-row items-center gap-2 text-muted">
+        <h2 id="animes-heading" className="text-sm font-medium text-muted">
           {dict.animes.sectionTitle}
-        </span>
+        </h2>
       </div>
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-2",
+          animeList.length > 1 && "md:grid-cols-2",
+        )}
+      >
         {animeList.length > 0 ? (
           animeList.map((anime, index) => (
             <Anime
@@ -166,6 +175,6 @@ export default async function RecentlyWatchedAnimes() {
           </span>
         )}
       </div>
-    </div>
+    </section>
   );
 }

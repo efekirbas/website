@@ -12,11 +12,14 @@ export default async function SocialMedia() {
   const dict = getDictionary(locale);
 
   return (
-    <div className="col-span-1 flex w-full flex-col gap-3 rounded-lg border bg-card px-5 py-5 drop-shadow-2xl">
-      <div className="flex w-full flex-row items-center justify-between">
-        <span className="flex flex-row items-center gap-2 text-muted">
+    <section
+      aria-labelledby="socials-heading"
+      className="col-span-1 flex w-full flex-col gap-3 rounded-lg border bg-card p-5 shadow-sm dark:shadow-none"
+    >
+      <div className="flex min-h-7 w-full flex-row items-center justify-between">
+        <h2 id="socials-heading" className="text-sm font-medium text-muted">
           {dict.social.sectionTitle}
-        </span>
+        </h2>
       </div>
       <div className="flex flex-col gap-2">
         {socials.length > 0 ? (
@@ -33,7 +36,7 @@ export default async function SocialMedia() {
               },
             )
             .map((social: any, index: number) => (
-              <Social social={social} key={index} />
+              <Social social={social} key={social.name || index} />
             ))
         ) : (
           <span className="flex h-20 items-center justify-center text-sm text-muted-foreground">
@@ -41,6 +44,6 @@ export default async function SocialMedia() {
           </span>
         )}
       </div>
-    </div>
+    </section>
   );
 }

@@ -11,12 +11,13 @@ export default function LanguageSwitcher({ full }: { full: boolean }) {
   return (
     <Button
       type="button"
+      variant="outline"
       size="icon"
       onClick={toggleLocale}
       aria-label={dict.nav.switchLanguageAria}
       title={dict.nav.switchLanguageTitle}
       className={cn(
-        "font-mono text-xs uppercase tracking-wide text-muted transition-colors duration-300 dark:hover:text-white",
+        "font-mono text-xs uppercase text-muted hover:text-foreground",
         !full && "dark:bg-primary/90",
       )}
     >

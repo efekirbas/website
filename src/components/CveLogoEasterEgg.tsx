@@ -71,8 +71,8 @@ export default function CveLogoEasterEgg() {
         height={62}
         draggable={false}
         className={cn(
-          "h-5 w-auto select-none transition-all duration-200 group-hover:scale-[1.04] group-active:scale-95",
-          orangeMode && "drop-shadow-[0_0_10px_rgba(245,158,11,0.8)]",
+          "h-5 w-auto select-none transition-[transform,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03] group-active:scale-95 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-active:scale-100",
+          orangeMode && "drop-shadow-[0_0_8px_rgba(245,158,11,0.75)]",
         )}
       />
     </button>

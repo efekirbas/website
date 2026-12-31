@@ -1,26 +1,29 @@
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 
 /** @type {import('next').NextConfig} */
-const contentSecurityPolicy = [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://cdn.myanimelist.net https://images.ctfassets.net",
-    "font-src 'self' data:",
-    "media-src 'self'",
-    "connect-src 'self' https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com https://vitals.vercel-insights.com https://va.vercel-scripts.com",
-    "worker-src 'self'",
-    "manifest-src 'self'",
-    "child-src 'none'",
-    "frame-src 'none'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
-].join('; ');
+function buildContentSecurityPolicy(isDev) {
+    return [
+        "default-src 'self'",
+        `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob: https://cdn.myanimelist.net https://images.ctfassets.net",
+        "font-src 'self' data:",
+        "media-src 'self'",
+        "connect-src 'self' https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+        "worker-src 'self'",
+        "manifest-src 'self'",
+        "child-src 'none'",
+        "frame-src 'none'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+        ...(!isDev ? ["upgrade-insecure-requests"] : []),
+    ].join('; ');
+}
 
-const securityHeaders = [
+function buildSecurityHeaders(isDev) {
+    return [
     {
         key: 'X-DNS-Prefetch-Control',
         value: 'on',
@@ -63,13 +66,14 @@ const securityHeaders = [
     },
     {
         key: 'Content-Security-Policy',
-        value: contentSecurityPolicy,
+        value: buildContentSecurityPolicy(isDev),
     },
     {
         key: 'X-Flag',
         value: 'efek{n1c3_r3c0n_ch3ck_my_cv3s}',
     },
 ];
+}
 
 const apiSecurityHeaders = [
     {
@@ -82,10 +86,13 @@ const apiSecurityHeaders = [
     },
 ];
 
-const nextConfig = (phase) => ({
+const nextConfig = (phase) => {
+    const isDev = phase === PHASE_DEVELOPMENT_SERVER;
+
+    return {
     distDir:
         process.env.NEXT_DIST_DIR ||
-        (phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next'),
+        (isDev ? '.next-dev' : '.next'),
     poweredByHeader: false,
     outputFileTracingIncludes: {
         '/*': ['./src/content/articles/**/*'],
@@ -94,7 +101,7 @@ const nextConfig = (phase) => ({
         return [
             {
                 source: '/(.*)',
-                headers: securityHeaders,
+                headers: buildSecurityHeaders(isDev),
             },
             {
                 source: '/api/:path*',
@@ -114,6 +121,7 @@ const nextConfig = (phase) => ({
             },
         ],
     },
-});
+    };
+};
 
 export default nextConfig;

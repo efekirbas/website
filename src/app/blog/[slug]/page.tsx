@@ -10,7 +10,7 @@ import { getServerLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import MdxContent from "@/components/MdxContent";
 import { Button } from "@/components/ui/button";
-import { ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 
 export async function generateStaticParams() {
@@ -117,13 +117,20 @@ export default async function Page({
   const articleJsonLd = getArticleJsonLd(article);
 
   return (
-    <article className="flex w-full min-w-0 flex-col items-center justify-center rounded-lg border bg-card px-4 py-5 drop-shadow-2xl sm:px-6 sm:py-7">
+    <article className="flex w-full min-w-0 flex-col items-center justify-center rounded-lg border bg-card px-4 py-5 shadow-sm dark:shadow-none sm:px-6 sm:py-7">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
       />
-      <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-5 sm:gap-6">
+      <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-5 sm:gap-6">
         <header className="flex w-full min-w-0 flex-col gap-2.5">
+          <Link
+            href="/blog"
+            className="inline-flex w-fit items-center gap-1.5 rounded-sm px-1 py-0.5 text-xs text-muted transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            <ArrowLeft className="size-3.5" />
+            <span>{dict.blog.allArticles}</span>
+          </Link>
           <h1 className="break-words text-2xl font-semibold leading-tight tracking-tight md:text-3xl lg:text-4xl">
             {article.title}
           </h1>
@@ -133,19 +140,21 @@ export default async function Page({
               <Link
                 href="/"
                 rel="author"
-                className="font-medium text-foreground/90 underline-offset-4 hover:underline"
+                className="rounded-sm font-medium text-foreground/90 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 Efe KIRBAŞ
               </Link>
             </span>
             <span>•</span>
-            <time dateTime={article.publishedAt}>{formattedDate}</time>
+            <time dateTime={article.publishedAt} className="tabular-nums">
+              {formattedDate}
+            </time>
             <span>•</span>
-            <span>{readingTime}</span>
+            <span className="tabular-nums">{readingTime}</span>
             {displayTag && (
               <>
                 <span>•</span>
-                <span className="rounded-full border border-border bg-secondary/60 px-2.5 py-0.5 text-xs font-medium text-foreground/80">
+                <span className="rounded-sm border border-border bg-secondary/60 px-2 py-0.5 text-xs font-medium text-foreground/80">
                   {displayTag}
                 </span>
               </>
@@ -154,14 +163,14 @@ export default async function Page({
         </header>
 
         {article.cover?.url && (
-          <div className="relative aspect-video max-h-[200px] w-full overflow-hidden rounded-lg border border-border sm:max-h-[260px] md:max-h-[300px]">
+          <div className="w-full overflow-hidden rounded-md border border-border">
             <Image
               src={article.cover.url}
               width={article.cover.width}
               height={article.cover.height}
               alt={article.title}
               priority={true}
-              className="h-full w-full object-cover"
+              className="block h-auto max-h-[240px] w-full object-cover sm:max-h-[320px] md:max-h-[390px]"
             />
           </div>
         )}

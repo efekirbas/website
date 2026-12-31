@@ -26,12 +26,12 @@ export default function EducationCard({
       href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex min-h-20 w-full flex-1 cursor-pointer items-center justify-between rounded-lg border px-4 py-3.5 drop-shadow-xl transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/80 dark:bg-primary dark:hover:bg-primary/70 sm:px-5"
+      className="flex min-h-20 w-full flex-1 cursor-pointer items-center justify-between rounded-md border bg-secondary/20 px-4 py-3.5 transition-colors duration-150 hover:border-foreground/25 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-primary/40 dark:hover:bg-primary/70"
     >
       <div className="flex w-full min-w-0 flex-row items-center gap-3">
         <Avatar
           className={cn(
-            "size-[3.2rem] shrink-0 overflow-hidden rounded-md border border-border",
+            "size-12 shrink-0 overflow-hidden rounded-sm border border-border",
             item.whiteBg && "bg-white",
           )}
         >
@@ -39,21 +39,21 @@ export default function EducationCard({
             draggable={false}
             src={item.image.url}
             className={cn(
-              "rounded-md",
+              "rounded-sm",
               item.whiteBg ? "object-contain p-0.5" : "object-cover",
             )}
             alt={item.school}
           />
-          <AvatarFallback className="uppercase">
+          <AvatarFallback className="rounded-sm uppercase">
             {item.school.slice(0, 2)}
           </AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-            <span className="text-sm font-medium leading-tight sm:text-base">
+            <span className="text-sm font-medium leading-tight text-foreground sm:text-base">
               {item.school}
             </span>
-            <span className="shrink-0 font-mono text-[11px] text-muted">
+            <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted">
               {item.period}
             </span>
           </div>

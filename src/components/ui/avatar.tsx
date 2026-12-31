@@ -27,7 +27,6 @@ const AvatarImage = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AvatarPrimitive.Image
     ref={ref}
-    quality={100}
     className={cn("aspect-square h-full w-full", className)}
     {...props}
   />
@@ -41,7 +40,7 @@ const AvatarFallback = React.forwardRef<
   <AvatarPrimitive.Fallback
     ref={ref}
     className={cn(
-      "flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-accent to-primary font-semibold",
+      "flex h-full w-full items-center justify-center rounded-full bg-secondary font-medium text-secondary-foreground",
       className,
     )}
     {...props}

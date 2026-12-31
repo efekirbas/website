@@ -45,7 +45,7 @@ export default function InternshipCallout() {
         viewBox="0 0 80 30"
         fill="none"
         aria-hidden="true"
-        className="text-foreground/80 transition-all duration-200 ease-out group-hover:-translate-x-0.5 group-hover:translate-y-1 group-hover:text-foreground motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0 dark:text-white/85 dark:group-hover:text-white"
+        className="text-foreground/80 transition-[transform,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-x-0.5 group-hover:translate-y-1 group-hover:text-foreground motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0 dark:text-white/85 dark:group-hover:text-white"
       >
         <motion.path
           d="M54 2 C50 12, 38 16, 32 26"
