@@ -48,7 +48,7 @@ export default function InternshipCallout() {
         className="text-foreground/80 transition-[transform,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-x-0.5 group-hover:translate-y-1 group-hover:text-foreground motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0 dark:text-white/85 dark:group-hover:text-white"
       >
         <motion.path
-          d="M54 2 C50 12, 38 16, 32 26"
+          d="M62 2 C58 12, 46 16, 40 26"
           stroke="currentColor"
           strokeWidth="1.6"
           strokeLinecap="round"
@@ -72,7 +72,7 @@ export default function InternshipCallout() {
           }
         />
         <motion.path
-          d="M32.1 18.5 L32 26 L38.6 22.4"
+          d="M40.1 18.5 L40 26 L46.6 22.4"
           stroke="currentColor"
           strokeWidth="1.6"
           strokeLinecap="round"
