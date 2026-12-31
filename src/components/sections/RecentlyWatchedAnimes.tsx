@@ -24,6 +24,51 @@ interface WatchlistAnime {
 }
 
 const MAL_USERNAME_PATTERN = /^[a-zA-Z0-9_-]{1,32}$/;
+const ALLOWED_MAL_IMAGE_HOSTS = new Set(["cdn.myanimelist.net"]);
+const ALLOWED_MAL_LINK_HOSTS = new Set(["myanimelist.net", "www.myanimelist.net"]);
+
+function sanitizeMalImageUrl(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  try {
+    const parsed = new URL(raw.trim());
+    if (
+      parsed.protocol === "https:" &&
+      ALLOWED_MAL_IMAGE_HOSTS.has(parsed.hostname.toLowerCase())
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+function sanitizeMalAnimeUrl(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || /[\x00-\x1F\x7F]/.test(trimmed)) return undefined;
+
+  if (
+    trimmed.startsWith("/") &&
+    !trimmed.startsWith("//") &&
+    !trimmed.startsWith("/\\")
+  ) {
+    return `https://myanimelist.net${trimmed}`;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === "https:" &&
+      ALLOWED_MAL_LINK_HOSTS.has(parsed.hostname.toLowerCase())
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
 
 async function fetchWatchList(username: string): Promise<WatchlistAnime[]> {
   if (!MAL_USERNAME_PATTERN.test(username)) {
@@ -55,8 +100,7 @@ async function fetchWatchList(username: string): Promise<WatchlistAnime[]> {
     )
     .map((item) => ({
       animeTitle: typeof item.anime_title === "string" ? item.anime_title : "",
-      animeImagePath:
-        typeof item.anime_image_path === "string" ? item.anime_image_path : "",
+      animeImagePath: sanitizeMalImageUrl(item.anime_image_path),
       score: typeof item.score === "number" ? item.score : 0,
       numWatchedEpisodes:
         typeof item.num_watched_episodes === "number"
@@ -66,10 +110,13 @@ async function fetchWatchList(username: string): Promise<WatchlistAnime[]> {
         typeof item.anime_num_episodes === "number"
           ? item.anime_num_episodes
           : 0,
-      animeUrl: typeof item.anime_url === "string" ? item.anime_url : undefined,
+      animeUrl: sanitizeMalAnimeUrl(item.anime_url),
       updatedAt: typeof item.updated_at === "number" ? item.updated_at : 0,
     }))
-    .filter((item) => item.animeTitle && item.numWatchedEpisodes > 0)
+    .filter(
+      (item) =>
+        item.animeTitle && item.animeImagePath && item.numWatchedEpisodes > 0,
+    )
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, 4);
 }

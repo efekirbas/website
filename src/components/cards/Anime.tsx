@@ -43,20 +43,21 @@ export default function Anime({
   );
 
   if (anime.animeUrl) {
-    const rawUrl = anime.animeUrl.startsWith("/") && !anime.animeUrl.startsWith("//")
-      ? `https://myanimelist.net${anime.animeUrl}`
-      : anime.animeUrl;
+    const rawUrl =
+      anime.animeUrl.startsWith("/") &&
+      !anime.animeUrl.startsWith("//") &&
+      !anime.animeUrl.startsWith("/\\")
+        ? `https://myanimelist.net${anime.animeUrl}`
+        : anime.animeUrl;
     const safeHref = sanitizeUrl(rawUrl);
 
-    return (
-      <Link
-        href={safeHref}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {content}
-      </Link>
-    );
+    if (safeHref !== "#") {
+      return (
+        <Link href={safeHref} target="_blank" rel="noopener noreferrer">
+          {content}
+        </Link>
+      );
+    }
   }
 
   return content;

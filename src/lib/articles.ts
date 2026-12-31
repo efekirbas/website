@@ -36,7 +36,16 @@ function resolveArticleFile(dir: string, slug: string): string | null {
       ? fullPathMd
       : null;
 
-  if (!candidate || !path.resolve(candidate).startsWith(resolvedDir)) {
+  if (!candidate) {
+    return null;
+  }
+
+  const relativePath = path.relative(resolvedDir, path.resolve(candidate));
+  if (
+    !relativePath ||
+    relativePath.startsWith("..") ||
+    path.isAbsolute(relativePath)
+  ) {
     return null;
   }
 
@@ -100,7 +109,11 @@ export function getArticle(
   slug: string,
   locale: Locale = "en",
 ): Article | null {
-  if (!slug || typeof slug !== "string" || !/^[a-zA-Z0-9_\-]+$/.test(slug)) {
+  if (
+    !slug ||
+    typeof slug !== "string" ||
+    !/^[a-zA-Z0-9_-]{1,120}$/.test(slug)
+  ) {
     return null;
   }
 

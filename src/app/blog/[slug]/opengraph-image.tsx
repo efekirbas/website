@@ -18,7 +18,8 @@ export default async function Image({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const seoData = (await getPostSeo(slug)) ?? {};
+  const safeSlug = /^[a-zA-Z0-9_-]{1,120}$/.test(slug) ? slug : "";
+  const seoData = safeSlug ? (await getPostSeo(safeSlug)) ?? {} : {};
   const { title, description, imageTitle, imageDescription } =
     seoData?.seo ?? {};
 

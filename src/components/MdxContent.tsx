@@ -3,14 +3,22 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { sanitizeUrl } from "@/lib/utils";
 
+const BLOCKED_MDX_PROPS = new Set([
+  "dangerouslysetinnerhtml",
+  "srcdoc",
+  "formaction",
+  "xlinkhref",
+  "style",
+  "__proto__",
+  "constructor",
+  "prototype",
+]);
+
 function filterSafeProps(props: Record<string, unknown>) {
   const safe: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(props)) {
-    if (
-      key === "dangerouslySetInnerHTML" ||
-      /^on[A-Z]/.test(key) ||
-      key.toLowerCase().startsWith("on")
-    ) {
+    const lower = key.toLowerCase();
+    if (BLOCKED_MDX_PROPS.has(lower) || lower.startsWith("on")) {
       continue;
     }
     safe[key] = value;

@@ -14,6 +14,11 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#039;");
 }
 
+const BIDI_AND_CONTROL_SINGLE_LINE =
+  /[\x00-\x1F\x7F-\x9F\u200E\u200F\u202A-\u202E\u2066-\u2069]+/g;
+const BIDI_AND_CONTROL_MULTILINE =
+  /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\u200E\u200F\u202A-\u202E\u2066-\u2069]+/g;
+
 export async function sendEmail(data: EmailData) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const toEmail = process.env.CONTACT_TO_EMAIL?.trim();
@@ -26,13 +31,24 @@ export async function sendEmail(data: EmailData) {
   }
 
   const { name, email, subject, message } = data;
-  const sanitizedName = name.replace(/[\x00-\x1F\x7F]+/g, " ").trim();
-  const sanitizedEmail = email.replace(/[\x00-\x1F\x7F]+/g, "").trim();
-  const sanitizedSubject = subject.replace(/[\x00-\x1F\x7F]+/g, " ").trim();
+  const sanitizedName = name.replace(BIDI_AND_CONTROL_SINGLE_LINE, " ").trim();
+  const sanitizedEmail = email.replace(BIDI_AND_CONTROL_SINGLE_LINE, "").trim();
+  const sanitizedSubject = subject
+    .replace(BIDI_AND_CONTROL_SINGLE_LINE, " ")
+    .trim();
+  const sanitizedMessage = message
+    .replace(/\r\n?/g, "\n")
+    .replace(BIDI_AND_CONTROL_MULTILINE, "")
+    .trim();
+
+  if (!sanitizedEmail || /[\s,;<>]/.test(sanitizedEmail)) {
+    return { success: false, error: new Error("Invalid reply-to address") };
+  }
+
   const safeName = escapeHtml(sanitizedName);
   const safeEmail = escapeHtml(sanitizedEmail);
   const safeSubject = escapeHtml(sanitizedSubject);
-  const safeMessage = escapeHtml(message).replace(/\n/g, "<br>");
+  const safeMessage = escapeHtml(sanitizedMessage).replace(/\n/g, "<br>");
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -157,7 +173,7 @@ From: ${sanitizedName} (${sanitizedEmail})
 Subject: ${sanitizedSubject}
 
 Message:
-${message}
+${sanitizedMessage}
 
 ---
 To reply, simply reply to this email.

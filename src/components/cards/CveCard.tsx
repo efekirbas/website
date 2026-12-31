@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ExternalLink, FileText } from "lucide-react";
 import { CveItem } from "@/data/cves";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeUrl } from "@/lib/utils";
 
 const severityConfig = {
   CRITICAL: "bg-rose-500 text-white dark:bg-rose-500/90",
@@ -20,6 +20,10 @@ export default function CveCard({
   writeupLabel?: string;
 }) {
   const badgeClass = severityConfig[cve.severity];
+  const safeWriteupUrl = cve.writeupUrl
+    ? sanitizeUrl(cve.writeupUrl, { allowRelative: true })
+    : null;
+  const safeCveUrl = sanitizeUrl(cve.cveUrl);
 
   return (
     <div className="flex flex-col justify-between rounded-lg border bg-secondary/20 p-4 transition-colors duration-200 hover:border-foreground/25 hover:bg-secondary/40 dark:bg-primary/40 dark:hover:bg-primary/70">
@@ -65,9 +69,9 @@ export default function CveCard({
         </div>
 
         <div className="flex items-center gap-2">
-          {cve.writeupUrl && (
+          {safeWriteupUrl && safeWriteupUrl !== "#" && (
             <Link
-              href={cve.writeupUrl}
+              href={safeWriteupUrl}
               className="inline-flex items-center gap-1 text-xs text-muted transition-colors duration-200 hover:text-black dark:hover:text-white"
             >
               <FileText className="size-3" />
@@ -75,7 +79,7 @@ export default function CveCard({
             </Link>
           )}
           <a
-            href={cve.cveUrl}
+            href={safeCveUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="group/ext inline-flex items-center gap-1 text-xs text-muted transition-colors duration-200 hover:text-black dark:hover:text-white"

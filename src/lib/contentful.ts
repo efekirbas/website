@@ -1,47 +1,57 @@
 import { isDevelopment } from "@/lib/utils";
 import { fallbackSocials } from "@/lib/constants";
 
-async function fetchGraphQL(query: string, preview = isDevelopment) {
-  const spaceId = process.env.CONTENTFUL_SPACE_ID;
+const SAFE_SLUG_PATTERN = /^[a-zA-Z0-9_-]{1,120}$/;
+const SAFE_PAGE_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
+
+async function fetchGraphQL(
+  query: string,
+  variables: Record<string, unknown> = {},
+  preview = isDevelopment,
+) {
+  const spaceId = process.env.CONTENTFUL_SPACE_ID?.trim();
   if (!spaceId || !/^[a-zA-Z0-9_-]+$/.test(spaceId)) {
     return undefined;
   }
-  const token = preview
-    ? process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN
-    : process.env.CONTENTFUL_ACCESS_TOKEN;
+  const token = (
+    preview
+      ? process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN
+      : process.env.CONTENTFUL_ACCESS_TOKEN
+  )?.trim();
   if (!token) {
     return undefined;
   }
 
   try {
     const res = await fetch(
-      `https://graphql.contentful.com/content/v1/spaces/${spaceId}`,
+      `https://graphql.contentful.com/content/v1/spaces/${encodeURIComponent(spaceId)}`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query, variables }),
         signal: AbortSignal.timeout(4000),
       },
     );
     if (!res.ok) return undefined;
     return await res.json();
-  } catch (error) {
+  } catch {
     return undefined;
   }
 }
 
 export async function getAllPostSlugs(preview = isDevelopment) {
   const entries = await fetchGraphQL(
-    `query {
-      blogCollection(preview: ${preview}) {
+    `query AllPostSlugs($preview: Boolean!) {
+      blogCollection(preview: $preview) {
         items {
-            slug
+          slug
         }
       }
     }`,
+    { preview: Boolean(preview) },
     preview,
   );
 
@@ -50,47 +60,49 @@ export async function getAllPostSlugs(preview = isDevelopment) {
 
 export async function getAllPosts(preview = isDevelopment) {
   const entries = await fetchGraphQL(
-    `query {
-      blogCollection(preview: ${preview}) {
+    `query AllPosts($preview: Boolean!) {
+      blogCollection(preview: $preview) {
         items {
-            cover {
-                url
-                width
-                height
-            }
-            slug
-            title
-            description
-            sys {
-                firstPublishedAt
-                publishedAt
-            }
+          cover {
+            url
+            width
+            height
+          }
+          slug
+          title
+          description
+          sys {
+            firstPublishedAt
+            publishedAt
+          }
         }
       }
     }`,
+    { preview: Boolean(preview) },
     preview,
   );
 
   return entries?.data?.blogCollection?.items ?? [];
 }
 
-function sanitizeGraphQLString(str: string): string {
-  return JSON.stringify(str || "");
-}
-
 export async function getPostSeo(slug: string, preview = isDevelopment) {
+  if (!slug || !SAFE_SLUG_PATTERN.test(slug)) {
+    return undefined;
+  }
+
   const entry = await fetchGraphQL(
-    `query {
-      blogCollection(where: { slug: ${sanitizeGraphQLString(slug)} }, preview: ${preview}, limit: 1) {
+    `query PostSeo($slug: String!, $preview: Boolean!) {
+      blogCollection(where: { slug: $slug }, preview: $preview, limit: 1) {
         items {
-            seo
-            sys {
-              firstPublishedAt
-              publishedAt
-            }
+          seo
+          sys {
+            firstPublishedAt
+            publishedAt
+          }
         }
       }
     }`,
+    { slug, preview: Boolean(preview) },
     preview,
   );
 
@@ -98,17 +110,22 @@ export async function getPostSeo(slug: string, preview = isDevelopment) {
 }
 
 export async function getPageSeo(page: string, preview = isDevelopment) {
+  if (!page || !SAFE_PAGE_PATTERN.test(page)) {
+    return undefined;
+  }
+
   const entry = await fetchGraphQL(
-    `query {
-      seoCollection(where: { page: ${sanitizeGraphQLString(page)} }, preview: ${preview}, limit: 1) {
+    `query PageSeo($page: String!, $preview: Boolean!) {
+      seoCollection(where: { page: $page }, preview: $preview, limit: 1) {
         items {
-            title
-            description,
-            imageTitle,
-            imageDescription
+          title
+          description
+          imageTitle
+          imageDescription
         }
       }
     }`,
+    { page, preview: Boolean(preview) },
     preview,
   );
 
@@ -117,49 +134,63 @@ export async function getPageSeo(page: string, preview = isDevelopment) {
 
 export async function getProjects(preview = isDevelopment) {
   const entry = await fetchGraphQL(
-    `query {
-      projectsCollection(preview: ${preview}) {
+    `query Projects($preview: Boolean!) {
+      projectsCollection(preview: $preview) {
         items {
-            image {
-              url
-              width
-              height
-            }
-            title
-            href
-            role
-            deprecated
-            invert
-            sys {
-              publishedAt
-            }
+          image {
+            url
+            width
+            height
+          }
+          title
+          href
+          role
+          deprecated
+          invert
+          sys {
+            publishedAt
+          }
         }
       }
     }`,
+    { preview: Boolean(preview) },
     preview,
   );
   return entry?.data?.projectsCollection?.items ?? [];
 }
 
-const REMOVED_SOCIALS = ["x", "x (twitter)", "twitter", "linkedin"];
+const REMOVED_SOCIALS = new Set(["x", "x (twitter)", "twitter", "linkedin"]);
+const REMOVED_SOCIAL_HOSTS = new Set([
+  "x.com",
+  "www.x.com",
+  "twitter.com",
+  "www.twitter.com",
+  "linkedin.com",
+  "www.linkedin.com",
+]);
+const INSTAGRAM_HOSTS = new Set(["instagram.com", "www.instagram.com"]);
 const INSTAGRAM_URL = "https://www.instagram.com/efekirbas78";
+
+function extractHostname(rawUrl?: string): string {
+  if (!rawUrl) return "";
+  try {
+    return new URL(rawUrl.trim()).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+}
 
 function isActiveSocial(item: { name?: string; url?: string } | null | undefined) {
   if (!item) return false;
   const name = item.name?.trim().toLowerCase() ?? "";
-  const url = item.url?.trim().toLowerCase() ?? "";
-  return (
-    !REMOVED_SOCIALS.includes(name) &&
-    !url.includes("x.com/") &&
-    !url.includes("twitter.com/") &&
-    !url.includes("linkedin.com/")
-  );
+  const hostname = extractHostname(item.url);
+  return !REMOVED_SOCIALS.has(name) && !REMOVED_SOCIAL_HOSTS.has(hostname);
 }
 
 function normalizeSocial<T extends { name?: string; url?: string }>(item: T): T {
   const name = item.name?.trim().toLowerCase() ?? "";
-  const url = item.url?.trim().toLowerCase() ?? "";
-  if (name === "instagram" || url.includes("instagram.com/")) {
+  const hostname = extractHostname(item.url);
+  if (name === "instagram" || INSTAGRAM_HOSTS.has(hostname)) {
     return { ...item, url: INSTAGRAM_URL };
   }
   return item;
@@ -168,25 +199,26 @@ function normalizeSocial<T extends { name?: string; url?: string }>(item: T): T 
 export async function getSocials(preview = isDevelopment) {
   try {
     const entry = await fetchGraphQL(
-      `query {
-        socialsCollection(preview: ${preview}) {
+      `query Socials($preview: Boolean!) {
+        socialsCollection(preview: $preview) {
           items {
-              name
-              url
-              icon
-              sys {
-                publishedAt
-              }
+            name
+            url
+            icon
+            sys {
+              publishedAt
+            }
           }
         }
       }`,
+      { preview: Boolean(preview) },
       preview,
     );
     const items = entry?.data?.socialsCollection?.items;
     if (Array.isArray(items) && items.length > 0) {
       return items.filter(isActiveSocial).map(normalizeSocial);
     }
-  } catch (error) {
+  } catch {
     // fallback
   }
   return fallbackSocials.filter(isActiveSocial).map(normalizeSocial);
@@ -194,28 +226,29 @@ export async function getSocials(preview = isDevelopment) {
 
 export async function getExperiences(preview = isDevelopment) {
   const entry = await fetchGraphQL(
-    `query {
-      experiencesCollection(preview: ${preview}) {
+    `query Experiences($preview: Boolean!) {
+      experiencesCollection(preview: $preview) {
         items {
-            image {
-              url
-              width
-              height
-            }
-            title
-            description
-            present
-            role
-            href
-            startDate
-            endDate
-            invert
-            sys {
-              publishedAt
-            }
+          image {
+            url
+            width
+            height
+          }
+          title
+          description
+          present
+          role
+          href
+          startDate
+          endDate
+          invert
+          sys {
+            publishedAt
+          }
         }
       }
     }`,
+    { preview: Boolean(preview) },
     preview,
   );
   return entry?.data?.experiencesCollection?.items ?? [];
@@ -223,45 +256,51 @@ export async function getExperiences(preview = isDevelopment) {
 
 export async function getTechnologies(preview = isDevelopment) {
   const entry = await fetchGraphQL(
-    `query {
-      technologiesCollection(preview: ${preview}) {
+    `query Technologies($preview: Boolean!) {
+      technologiesCollection(preview: $preview) {
         items {
-            category
-            data
-            sys {
-              firstPublishedAt
-            }
+          category
+          data
+          sys {
+            firstPublishedAt
+          }
         }
       }
     }`,
+    { preview: Boolean(preview) },
     preview,
   );
   return entry?.data?.technologiesCollection?.items ?? [];
 }
 
 export async function getPost(slug: string, preview = isDevelopment) {
+  if (!slug || !SAFE_SLUG_PATTERN.test(slug)) {
+    return undefined;
+  }
+
   const entry = await fetchGraphQL(
-    `query {
-      blogCollection(where: { slug: ${sanitizeGraphQLString(slug)} }, preview: ${preview}, limit: 1) {
+    `query Post($slug: String!, $preview: Boolean!) {
+      blogCollection(where: { slug: $slug }, preview: $preview, limit: 1) {
         items {
-            cover {
-                url
-                width
-                height
-            }
-            slug
-            title
-            description
-            content {
-                json
-            }
-            sys {
-                firstPublishedAt
-                publishedAt
-            }
+          cover {
+            url
+            width
+            height
+          }
+          slug
+          title
+          description
+          content {
+            json
+          }
+          sys {
+            firstPublishedAt
+            publishedAt
+          }
         }
       }
     }`,
+    { slug, preview: Boolean(preview) },
     preview,
   );
 

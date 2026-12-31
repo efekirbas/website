@@ -9,6 +9,9 @@ const contentSecurityPolicy = [
     "font-src 'self' data:",
     "media-src 'self'",
     "connect-src 'self' https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "child-src 'none'",
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -40,7 +43,7 @@ const securityHeaders = [
     },
     {
         key: 'Permissions-Policy',
-        value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+        value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=(), serial=(), hid=(), display-capture=(), browsing-topics=()',
     },
     {
         key: 'X-XSS-Protection',
@@ -52,7 +55,7 @@ const securityHeaders = [
     },
     {
         key: 'Cross-Origin-Opener-Policy',
-        value: 'same-origin-allow-popups',
+        value: 'same-origin',
     },
     {
         key: 'Origin-Agent-Cluster',

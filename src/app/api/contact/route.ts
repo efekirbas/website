@@ -92,6 +92,49 @@ function validateMessageQuality(
   return null;
 }
 
+const MAX_BODY_BYTES = 32768;
+
+async function readBoundedText(
+  request: Request,
+  maxBytes: number,
+): Promise<{ text: string; tooLarge: boolean }> {
+  if (!request.body) {
+    return { text: "", tooLarge: false };
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return { text: "", tooLarge: true };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return {
+    text: new TextDecoder("utf-8", { fatal: false }).decode(merged),
+    tooLarge: false,
+  };
+}
+
 async function isDuplicateMessage(
   email: string,
   subject: string,
@@ -109,10 +152,12 @@ async function isDuplicateMessage(
   );
   if (hasKv) {
     try {
-      const existing = await kv.get(key);
-      if (existing) return true;
-      await kv.set(key, 1, { ex: DEDUPE_WINDOW_SECONDS });
-      return false;
+      // Atomic SET NX EX prevents concurrent identical requests from bypassing dedupe
+      const acquired = await kv.set(key, 1, {
+        nx: true,
+        ex: DEDUPE_WINDOW_SECONDS,
+      });
+      return acquired === null;
     } catch {
       // Fallback to in-memory
     }
@@ -135,7 +180,7 @@ async function isDuplicateMessage(
 
 function extractTrustedClientIp(request: Request): string {
   const candidates = [
-    request.headers.get("x-vercel-forwarded-for"),
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0],
     request.headers.get("x-real-ip"),
     // Use the rightmost entry in X-Forwarded-For appended by the trusted edge proxy
     request.headers.get("x-forwarded-for")?.split(",").at(-1),
@@ -201,6 +246,12 @@ async function isRateLimitedBucket(
       const count = await kv.incr(bucketKey);
       if (count === 1) {
         await kv.expire(bucketKey, windowSeconds);
+      } else if (count > limit) {
+        // Repair keys missing a TTL if a prior expire() call failed
+        const ttl = await kv.ttl(bucketKey);
+        if (ttl === -1) {
+          await kv.expire(bucketKey, windowSeconds);
+        }
       }
       return count > limit;
     } catch {
@@ -258,16 +309,25 @@ export async function POST(request: Request) {
       );
     }
 
-    const contentLength = request.headers.get("content-length");
-    if (contentLength && parseInt(contentLength, 10) > 32768) {
-      return NextResponse.json(
-        {
-          error: isTr
-            ? "İstek boyutu çok büyük."
-            : "Payload too large",
-        },
-        { status: 413, headers: NO_STORE_HEADERS },
-      );
+    const contentLengthHeader = request.headers.get("content-length");
+    if (contentLengthHeader) {
+      const parsedLength = Number(contentLengthHeader);
+      if (!Number.isFinite(parsedLength) || parsedLength < 0) {
+        return NextResponse.json(
+          { error: "Bad Request" },
+          { status: 400, headers: NO_STORE_HEADERS },
+        );
+      }
+      if (parsedLength > MAX_BODY_BYTES) {
+        return NextResponse.json(
+          {
+            error: isTr
+              ? "İstek boyutu çok büyük."
+              : "Payload too large",
+          },
+          { status: 413, headers: NO_STORE_HEADERS },
+        );
+      }
     }
 
     const clientIp = extractTrustedClientIp(request);
@@ -283,8 +343,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const rawBody = await request.text();
-    if (rawBody.length > 32768) {
+    const { text: rawBody, tooLarge } = await readBoundedText(
+      request,
+      MAX_BODY_BYTES,
+    );
+    if (tooLarge) {
       return NextResponse.json(
         {
           error: isTr
@@ -313,7 +376,6 @@ export async function POST(request: Request) {
           error: isTr
             ? "Lütfen form alanlarını kontrol edin."
             : "Validation failed",
-          details: validationResult.error.flatten().fieldErrors,
         },
         { status: 400, headers: NO_STORE_HEADERS },
       );
