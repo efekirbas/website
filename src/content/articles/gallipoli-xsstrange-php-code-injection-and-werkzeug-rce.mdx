@@ -141,7 +141,7 @@ Submitting the derived PIN to `/console?__debugger__=yes&cmd=pinauth` returned `
 
 ![Authenticating to Werkzeug pinauth endpoint and receiving session cookie](/images/xsstrange/07-pinauth.png)
 
-Loading `/console` with that session cookie unlocked the interactive Python interpreter and allowed arbitrary command execution as `uid=1000(appuser)`:
+Authenticating with the derived PIN on `/console` unlocked the interactive Python interpreter and allowed arbitrary command execution as `uid=1000(appuser)`:
 
 ![Unlocked Werkzeug Interactive Console executing shell commands as appuser](/images/xsstrange/08-werkzeug-rce.png)
 

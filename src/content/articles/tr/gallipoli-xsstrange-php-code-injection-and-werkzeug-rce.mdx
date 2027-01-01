@@ -24,7 +24,7 @@ Flask ve PHP ile yazılmış açık kaynaklı XSS alıştırma laboratuvarı [`g
 1. **Kimlik Doğrulamasız PHP Kod Enjeksiyonu (`CWE-94` / `CWE-95`):** `app.py`, gelen HTTP parametrelerini Python'un `json.dumps()` fonksiyonuyla çift tırnaklı PHP string'lerine gömerek PHP kodu üretiyordu; bu da `{${...}}` söz dizimiyle sunucuda doğrudan PHP kodu çalıştırmaya ve `/app/cases` altına dosya yazmaya imkan veriyordu.
 2. **Dışa Açık Werkzeug Etkileşimli Debugger (`CWE-489` / `CWE-94`):** Docker konteyneri Flask uygulamasını `0.0.0.0:5000` (host `:80`) üzerinde varsayılan olarak `debug=True` ile başlatıyor, `/console` etkileşimli konsolunu ve ayrıntılı hata izlerini dışa açıyordu.
 
-Her iki bulgu Gallipoli ekibine bildirildi ve aynı gün [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) ([`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)) ile kapsamlı konteyner sertleştirmeleri eşliğinde kapatıldı.
+Her iki bulgu Gallipoli ekibine bildirildi ve aynı gün [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) ([`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)) ile kapatıldı.
 
 | Özellik | Ayrıntılar |
 |---|---|
@@ -141,15 +141,15 @@ Türetilen PIN `/console?__debugger__=yes&cmd=pinauth` uç noktasına gönderild
 
 ![Werkzeug pinauth doğrulaması ve oturum çerezinin alınması](/images/xsstrange/07-pinauth.png)
 
-Bu çerezle `/console` açıldığında etkileşimli Python konsolu kilit açıldı ve `uid=1000(appuser)` yetkisiyle doğrudan komut çalıştırıldı:
+Türetilen PIN ile `/console` ekranına giriş yapıldığında etkileşimli Python konsolunun kilidi açıldı ve `uid=1000(appuser)` yetkisiyle doğrudan komut çalıştırıldı:
 
 ![Kilidi açılan Werkzeug Interactive Console üzerinde komut çalıştırma](/images/xsstrange/08-werkzeug-rce.png)
 
 ---
 
-## PR #38 (`4b60ce3`) ile Gelen Çözüm ve Sertleştirmeler
+## PR #38 (`4b60ce3`) ile Gelen Çözüm
 
-Gallipoli ekibi [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) ([`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)) ile her iki zafiyeti kapatıp konteyner yapısını sertleştirdi:
+Gallipoli ekibi [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) ([`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)) ile her iki zafiyeti kapatıp konteyner ve dosya izinlerini kısıtladı:
 
 1. **PHP kaynak kodu birleştirmesi kaldırıldı:** Dinamik kod üretimi yerine sabit bir `PHP_PRELUDE` tanımlandı ve istek parametreleri kısıtlı ortam değişkeni üzerinden JSON olarak okunmaya başlandı:
 
@@ -164,7 +164,7 @@ $_SERVER['REQUEST_METHOD'] = getenv('REQUEST_METHOD');
 
 2. **Minimal PHP ortamı ve genişletilmiş `disable_functions`:** `os.environ.copy()` kaldırılarak Flask/Werkzeug değişkenlerinin PHP'ye sızması önlendi; `disable_functions` listesine `pcntl_exec`, `mail`, `putenv` ve `dl` eklendi.
 3. **Flask debug modu varsayılan olarak kapatıldı:** `app.run` satırı `debug=os.environ.get("FLASK_DEBUG") == "1"` şeklinde güncellendi.
-4. **Konteyner ve ağ sertleştirmesi:**
+4. **Konteyner ve ağ izolasyonu:**
    - `Dockerfile`: Uygulama dosyaları `root` sahipliğinde bırakıldı; `appuser` yalnızca `/app/logs` dizinine yazabiliyor (`/app/cases` yazma erişimi kapandı).
    - `docker-compose.yml`: Port yayını yalnızca `127.0.0.1:80:5000` ile sınırlandı; `cases/`, `templates/` ve `src/` salt-okunur (`:ro`) bağlandı.
 
@@ -175,7 +175,7 @@ $_SERVER['REQUEST_METHOD'] = getenv('REQUEST_METHOD');
 | Tarih | Olay |
 |---|---|
 | 1 Ocak 2027 | Her iki zafiyet keşfedildi, Docker ortamında doğrulandı ve Gallipoli ekibine bildirildi |
-| 1 Ocak 2027 | Gallipoli ekibi [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) (`4b60ce3`) ile iki açığı kapatıp konteyneri sertleştirdi |
+| 1 Ocak 2027 | Gallipoli ekibi [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) (`4b60ce3`) ile iki açığı kapattı ve konteyner izinlerini/ağ erişimini kısıtladı |
 | 1 Ocak 2027 | Teknik inceleme `efek.me` üzerinde yayınlandı |
 
 ---
