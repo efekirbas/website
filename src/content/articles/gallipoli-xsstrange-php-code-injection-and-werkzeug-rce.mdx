@@ -78,7 +78,7 @@ Inspecting the returned `phpinfo()` output showed the PHP sandbox settings (`dis
 
 ![disable_functions and open_basedir configuration shown in phpinfo()](/images/xsstrange/02-phpinfo-config.png)
 
-Because `app.py` also passed `os.environ.copy()` directly into the PHP subprocess, the full Flask process environment leaked through `phpinfo()`, including `WERKZEUG_RUN_MAIN=true` and `WERKZEUG_SERVER_FD=3` — immediately revealing that the Flask debug reloader was active:
+Because `app.py` also passed `os.environ.copy()` directly into the PHP subprocess, the full Flask process environment leaked through `phpinfo()`, including `WERKZEUG_RUN_MAIN=true` and `WERKZEUG_SERVER_FD=3`, which confirmed that the Flask debug reloader was active:
 
 ![Leaked QUERY_STRING and WERKZEUG environment variables inside PHP](/images/xsstrange/03-phpinfo-query.png)
 

@@ -42,7 +42,7 @@ When `BatchConfiguration.MessageGroupByteSizeLimit` is enabled, a single Kafka r
 
 In [`batch_consumer.go`](https://github.com/Trendyol/kafka-konsumer/blob/v2.6.17/batch_consumer.go#L204-L264) (v2.6.17), `batchConsumer.consume` (lines 245–264) calls `chunkMessagesOptimized` (lines 204–225) while flushing incoming messages into batches, prior to invoking `BatchConsumeFn` and prior to committing Kafka offsets.
 
-When `chunkByteSize` (`MessageGroupByteSizeLimit`) is set to a positive value, `chunkMessagesOptimized` checks whether appending the next record would exceed the byte limit. If `currentChunk` is empty (meaning the single record on its own is larger than `MessageGroupByteSizeLimit`), the function unconditionally panicked:
+When `chunkByteSize` (`MessageGroupByteSizeLimit`) is set to a positive value, `chunkMessagesOptimized` checks whether appending the next record would exceed the byte limit. If `currentChunk` is empty (meaning the single record on its own is larger than `MessageGroupByteSizeLimit`), the function panicked:
 
 ```go
 // batch_consumer.go (v2.6.17)

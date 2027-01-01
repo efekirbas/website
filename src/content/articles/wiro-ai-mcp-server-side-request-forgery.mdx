@@ -45,7 +45,7 @@ The tool accepts an arbitrary URL parameter and downloads its content without va
 
 The `@wiro-ai/wiro-mcp` package runs **locally on the user's host machine** (e.g., invoked via standard I/O in local agent environments such as Claude Desktop, Cursor, or CLI tooling) and executes under the user's existing system permissions and API key.
 
-The official CVE record (**CVE-2026-134553**) assigns this vulnerability **Medium Severity (CVSS 5.3)** under CWE-918. However, because the MCP server executes locally rather than as a hosted multi-tenant service, the network reach is confined to what the user's local workstation can already access; based on this deployment model, Wiro AI considers the issue **Low Severity** — viewing it as a defense-in-depth weakness where an automated model prompt could instruct the tool to make unintended internal network requests.
+The official CVE record (**CVE-2026-134553**) scores this issue **Medium Severity (CVSS 5.3)** under CWE-918. Because the MCP server runs locally rather than as a hosted multi-tenant service, network reach is limited to destinations the user's workstation can already reach. On that basis, Wiro AI rates it **Low Severity**, treating it as a defense-in-depth issue where a model prompt could direct the tool to unintended internal targets.
 
 ---
 

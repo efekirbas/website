@@ -71,7 +71,7 @@ func RefreshTokenIfNecessary(user_id string) error {
 1. **Uç Nokta / İstek:** Sistemde oturum yenileme veya yetki doğrulaması gerektiren bir API işlemi tetiklenir.
 2. **Kimlik Doğrulama Katmanı:** `internal/auth/keycloak.go` içindeki `RefreshTokenIfNecessary()` veya `RefreshToken()` çağrılır.
 3. **HTTP İstemcisi:** `gocloak.GoCloak` istemcisi, arka planda `InsecureSkipVerify: true` ile yapılandırılmış `resty.Client` üzerinden Keycloak sunucusuna HTTPS isteği gönderir.
-4. **Zafiyetin Tetiklenmesi:** İstemci, sunucunun TLS/SSL sertifikasının geçerli olup olmadığını denetlemez (CA zinciri, son kullanma tarihi ve alan adı eşleşmesi atlanır); doğrulanmamış veya sahte herhangi bir sertifika koşulsuz kabul edilir.
+4. **Zafiyetin Tetiklenmesi:** İstemci, sunucunun TLS/SSL sertifikasının geçerli olup olmadığını denetlemez (CA zinciri, son kullanma tarihi ve alan adı eşleşmesi atlanır); doğrulanmamış veya sahte herhangi bir sertifika doğrudan kabul edilir.
 
 ### İstismar Senaryosu ve Etki Analizi
 
@@ -98,7 +98,7 @@ Ağ üzerinde (LAN/VLAN) DNS zehirlemesi veya ARP sahteciliğiyle ortadaki adam 
 
 ### Laboratuvar Doğrulama Kodu (`poc_keycloak_tls.go`)
 
-Bu kodu çalışma dizinine `poc_keycloak_tls.go` adıyla kaydedip `go run poc_keycloak_tls.go` komutuyla çalıştırarak istemcinin doğrulanmamış bir uç noktaya koşulsuz güvendiğini doğrulayabilirsiniz:
+Bu kodu çalışma dizinine `poc_keycloak_tls.go` adıyla kaydedip `go run poc_keycloak_tls.go` komutuyla çalıştırarak istemcinin doğrulanmamış bir uç noktaya doğrulama yapmadan güvendiğini görebilirsiniz:
 
 ```go
 package main
@@ -260,7 +260,7 @@ tunnel.Config = &ssh.ClientConfig{
 1. **Uç Nokta / İstek:** Render Engine üzerinden bir uzak düğüm işlemi veya SSH tüneli başlatılır.
 2. **Köprü Katmanı:** `internal/bridge/connection.go` içindeki `GetSession()` veya `CreateTunnel()` çağrılır.
 3. **SSH Oturumu:** `bridge.InitShellWithPassword()` veya `bridge.InitShellWithCert()` fonksiyonu `ssh.ClientConfig` nesnesini oluşturur.
-4. **Zafiyetin Tetiklenmesi:** `ssh.Dial()` sırasında istemci `HostKeyCallback` işlevini denetler. `InsecureIgnoreHostKey()` yapılandırıldığı için sunucunun genel anahtarı `known_hosts` veya güvenilir bir sertifika otoritesiyle asla karşılaştırılmaz; bağlantılar koşulsuz güvenle kurulur.
+4. **Zafiyetin Tetiklenmesi:** `ssh.Dial()` sırasında istemci `HostKeyCallback` işlevini denetler. `InsecureIgnoreHostKey()` yapılandırıldığı için sunucunun genel anahtarı `known_hosts` veya güvenilir bir sertifika otoritesiyle asla karşılaştırılmaz; bağlantılar sunucu doğrulaması olmadan kurulur.
 
 ### İstismar Senaryosu ve Etki Analizi
 
@@ -416,7 +416,7 @@ client := &http.Client{
 
 1. Bir kullanıcı veya LLM ajanı tanımlı bir API aracını tetiklediğinde `APIToolRunner.ExecuteWithContext` çalışır.
 2. `http.Client`, sertifika geçerliliğini, güven zincirini veya son kullanma tarihini denetlemeden HTTPS istekleri gönderir.
-3. Doğrulanmamış, süresi dolmuş veya kendinden imzalı proxy sertifikaları koşulsuz kabul edildiğinden, saldırganlar hassas verileri yakalayabilir, araç işlemlerini ele geçirebilir veya sahte API yanıtları dönebilir.
+3. Doğrulanmamış, süresi dolmuş veya kendinden imzalı proxy sertifikaları doğrudan kabul edildiğinden, saldırganlar hassas verileri yakalayabilir, araç işlemlerini ele geçirebilir veya sahte API yanıtları dönebilir.
 
 ### Çözüm
 
@@ -536,18 +536,6 @@ if __name__ == "__main__":
 | 24 Eylül 2026 | CVE-2026-77703 Efe KIRBAŞ adına atandı (SSH Sunucu Anahtarı Doğrulama Aşımı) |
 | 2 Ekim 2026 | CVE-2026-80443 Efe KIRBAŞ adına atandı (API Tool Runner) |
 | 10 Ekim 2026 | Teknik inceleme ve koordineli bildirim raporu Efe KIRBAŞ tarafından yayınlandı |
-
----
-
-## Sonuç
-
-HAVELSAN’ın Liman Render Engine ve Sef AI Platformu ürünlerinde tespit edilen 3 zafiyetin tamamı, aktarım katmanı güvenlik protokollerinde **sertifika ve sunucu anahtarı doğrulamasının devre dışı bırakılmasından** kaynaklanmaktadır:
-
-- **CVE-2026-77707:** Keycloak TLS doğrulamasının devre dışı bırakılması (`InsecureSkipVerify: true`)
-- **CVE-2026-77703:** SSH sunucu anahtarı doğrulamasının atlanması (`InsecureIgnoreHostKey()`)
-- **CVE-2026-80443:** API Tool Runner’da TLS doğrulamasının devre dışı bırakılması (`InsecureSkipVerify: true`)
-
-**Üretim ortamlarında güvenlik protokollerinin (TLS/SSH) sertifika ve sunucu doğrulaması asla kapatılmamalıdır.**
 
 ---
 

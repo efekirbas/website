@@ -45,7 +45,7 @@ Araç, gelen herhangi bir URL parametresinin ağ şemasını, protokolünü veya
 
 `@wiro-ai/wiro-mcp` paketi **kullanıcının kendi yerel makinesinde** çalışır (örneğin Claude Desktop, Cursor veya CLI araçları gibi yerel ajan ortamlarında standart G/Ç üzerinden çağrılır) ve kullanıcının mevcut sistem yetkileri ile API anahtarını kullanır.
 
-Resmi CVE kaydı (**CVE-2026-134553**) bu zafiyeti CWE-918 kapsamında **Orta (CVSS 5.3)** olarak derecelendirir. Bununla birlikte MCP sunucusu çok kiracılı bir barındırılan servis yerine yerel ortamda çalıştığından ağ erişimi kullanıcının kendi bilgisayarının zaten ulaşabildiği hedeflerle sınırlıdır. Bu dağıtım modeline dayanarak Wiro AI, konuyu otonom bir model prompt’unun aracı istenmeyen iç ağ hedeflerine yönlendirebilmesine karşı derinlemesine savunma (defense-in-depth) zayıflığı olarak değerlendirip **Düşük Önem Derecesi** sınıfında ele almıştır.
+Resmi CVE kaydı (**CVE-2026-134553**) bu zafiyeti CWE-918 kapsamında **Orta (CVSS 5.3)** olarak puanlıyor. Ancak MCP sunucusu paylaşımlı bir bulut servisi yerine yerel makinede çalıştığı için ağ erişimi zaten kullanıcının kendi bilgisayarının erişebildiği hedeflerle sınırlı. Bu nedenle Wiro AI ekibi, bir model prompt’unun aracı istenmeyen iç ağ hedeflerine yönlendirebilmesini ikincil koruma (defense-in-depth) eksikliği olarak değerlendirip bulguyu **Düşük Önem Derecesi** olarak sınıflandırdı.
 
 ---
 
@@ -53,7 +53,7 @@ Resmi CVE kaydı (**CVE-2026-134553**) bu zafiyeti CWE-918 kapsamında **Orta (C
 
 Zafiyeti sorumlu bildirim ilkeleri doğrultusunda **16 Ekim 2026** tarihinde doğrudan Wiro AI mühendislik ekibine ilettim.
 
-Wiro ekibi bulguyu hızla inceleyip doğruladı, paketin kullanıcının yerel makinesinde kendi API anahtarıyla çalıştığını teyit etti ve otonom modellerin istenmeyen hedeflere istek atmasını önlemek için URL doğrulamasının zorunlu kılınması gerektiği konusunda mutabık kaldı.
+Wiro ekibi bulguyu kısa sürede doğruladı; paketin kullanıcının kendi makinesinde kendi API anahtarıyla çalıştığını not düşse de, otonom modellerin istenmeyen hedeflere istek atmasını engellemek için URL doğrulaması eklenmesi gerektiği konusunda hemfikir oldu.
 
 Wiro aynı gün (**16 Ekim 2026**) npm üzerinde **1.3.1** sürümüyle resmi yamayı yayınladı ve [`ac61f79`](https://github.com/wiroai/Wiro-MCP/commit/ac61f79888fd36fae8e282995847e542c4ef1cbd) commit’i (*"fix: restrict upload_file downloads to public http(s) hosts"*) ile sıkı hedef doğrulaması ve indirme limitleri ekledi.
 
@@ -131,13 +131,13 @@ Aşağıdaki URL yapılarının tamamı `z.string().url()` denetimini geçerek d
 
 ## v1.3.1 Çözümü ve Uygulama Detayları
 
-Wiro AI, **1.3.1** sürümünde `src/utils/remote-file.ts` dosyasını ve `fetchPublicFile()` fonksiyonunu ekleyerek sorunu kökten giderdi:
+Wiro AI, **1.3.1** sürümünde `src/utils/remote-file.ts` dosyasını ve `fetchPublicFile()` fonksiyonunu ekleyerek sorunu düzeltti:
 
 - **Protokol Kısıtlaması:** Yalnızca `http:` ve `https:` şemaları kabul edilir.
 - **Soket Düzeyinde DNS Doğrulaması:** Hedef IP adresleri doğrudan soketin DNS çözümleme aşamasında doğrulanarak veri gönderilmeden önce bağlantının gerçek IP adresi kontrol edilir (DNS rebinding saldırılarına karşı koruma sağlar).
 - **Özel IP Filtrelemesi:** Loopback, link-local ve RFC 1918 özel IPv4/IPv6 aralıkları engellenir.
 - **Yönlendirme (Redirect) Takibi:** HTTP yönlendirmeleri manuel yönetilir ve her adımda hedef adres yeniden kontrol edilir (en fazla 5 yönlendirme).
-- **Kaynak Sınırları:** Maksimum indirme boyutu (200 MB) ve zaman aşımı (120 saniye) kısıtları zorunlu kılındı.
+- **Kaynak Sınırları:** Maksimum indirme boyutu (200 MB) ve zaman aşımı (120 saniye) sınırları uygulanır.
 
 ---
 

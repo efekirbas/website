@@ -71,7 +71,7 @@ func RefreshTokenIfNecessary(user_id string) error {
 1. **Endpoint / Request:** An API operation requiring session refresh or authorization validation is triggered in the system.
 2. **Authentication Layer:** `RefreshTokenIfNecessary()` or `RefreshToken()` inside `internal/auth/keycloak.go` is invoked.
 3. **HTTP Client:** `gocloak.GoCloak` client sends an HTTPS request to the Keycloak server through `resty.Client` configured with `InsecureSkipVerify: true` in the background.
-4. **Vulnerability Triggered:** The client does not verify whether the server's TLS/SSL certificate is valid (skips CA validation, expiration check, and hostname matching); any untrusted or counterfeit certificate is accepted unconditionally.
+4. **Vulnerability Triggered:** The client does not verify whether the server's TLS/SSL certificate is valid (skips CA validation, expiration check, and hostname matching); any untrusted or counterfeit certificate is accepted without verification.
 
 ### Exploit Scenario and Impact Analysis
 
@@ -98,7 +98,7 @@ Because the `InsecureSkipVerify: true` flag is active, the client completes the 
 
 ### Lab Verification Code (`poc_keycloak_tls.go`)
 
-This code can be placed in your workspace root as `poc_keycloak_tls.go` and executed with `go run poc_keycloak_tls.go` to confirm that the client unconditionally trusts an untrusted endpoint:
+This code can be placed in your workspace root as `poc_keycloak_tls.go` and executed with `go run poc_keycloak_tls.go` to confirm that the client trusts an untrusted endpoint:
 
 ```go
 package main
@@ -260,7 +260,7 @@ Active execution flow through the production code:
 1. **Endpoint / Request:** A remote node operation or SSH tunnel is initialized via the Render Engine.
 2. **Bridge Layer:** `GetSession()` or `CreateTunnel()` within `internal/bridge/connection.go` is invoked.
 3. **SSH Session:** `bridge.InitShellWithPassword()` or `bridge.InitShellWithCert()` constructs `ssh.ClientConfig`.
-4. **Vulnerability Triggered:** During `ssh.Dial()`, the client checks `HostKeyCallback`. Since `InsecureIgnoreHostKey()` is configured, the server's public host key is never validated against `known_hosts` or a trusted certificate authority; connections are established with unconditional trust.
+4. **Vulnerability Triggered:** During `ssh.Dial()`, the client checks `HostKeyCallback`. Since `InsecureIgnoreHostKey()` is configured, the server's public host key is never validated against `known_hosts` or a trusted certificate authority; connections proceed without host verification.
 
 ### Exploit Scenario and Impact Analysis
 
@@ -416,7 +416,7 @@ client := &http.Client{
 
 1. When a user or LLM Agent triggers a configured API tool, `APIToolRunner.ExecuteWithContext` is invoked.
 2. `http.Client` transmits HTTPS requests without verifying certificate validity, trust chains, or expiration dates.
-3. Untrusted, expired, or self-signed proxy certificates are accepted unconditionally, allowing adversaries to intercept sensitive data, hijack tool actions, or forge API responses.
+3. Untrusted, expired, or self-signed proxy certificates are accepted without verification, allowing adversaries to intercept sensitive data, hijack tool actions, or forge API responses.
 
 ### Remediation
 
@@ -536,18 +536,6 @@ if __name__ == "__main__":
 | September 24, 2026 | CVE-2026-77703 assigned to Efe KIRBAŞ (SSH Host Key Verification Bypass) |
 | October 2, 2026 | CVE-2026-80443 assigned to Efe KIRBAŞ (API Tool Runner) |
 | October 10, 2026 | Technical advisory & coordinated disclosure writeup published by Efe KIRBAŞ |
-
----
-
-## Conclusion
-
-All 3 vulnerabilities identified across HAVELSAN's Liman Render Engine and Sef AI Platform stem from **disabling certificate and host key verification** in transport-layer security protocols:
-
-- **CVE-2026-77707:** Keycloak TLS verification disabled (`InsecureSkipVerify: true`)
-- **CVE-2026-77703:** SSH host key verification bypassed (`InsecureIgnoreHostKey()`)
-- **CVE-2026-80443:** API Tool Runner TLS validation disabled (`InsecureSkipVerify: true`)
-
-**Security protocols (TLS/SSH) must never disable certificate or host verification in production environments.**
 
 ---
 
