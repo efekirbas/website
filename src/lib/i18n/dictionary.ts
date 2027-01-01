@@ -8,7 +8,6 @@ export interface Dictionary {
     taglinePrefix: string;
     contactButton: string;
     writeupsButton: string;
-    internshipCallout: string;
     avatarAlt: string;
     avatarAria: string;
     breakHeart: string;
@@ -239,7 +238,6 @@ const dictionaries: Record<Locale, Dictionary> = {
       taglinePrefix: "Finding flaws with",
       contactButton: "Contact",
       writeupsButton: "Writeups",
-      internshipCallout: "open to cybersecurity internships",
       avatarAlt: "Efe KIRBAŞ @efek — Security Researcher",
       avatarAria: "Efe KIRBAŞ profile photo",
       breakHeart: "Break heart",
@@ -347,11 +345,6 @@ const dictionaries: Record<Locale, Dictionary> = {
       sectionTitle: "FAQ",
       items: [
         {
-          question: "Are you open to cybersecurity internships?",
-          answer:
-            "Yes. I'm looking for an on-site internship in Istanbul across vulnerability research, AppSec, or red teaming. You can reach me using the contact form below.",
-        },
-        {
           question: "What areas of security do you focus on?",
           answer:
             "Web and API security, authentication and crypto flaws, TLS/SSH misconfigurations, cloud IAM, and AI/MCP tooling. Published advisories cover PayTR, HAVELSAN, Trendyol, and Wiro AI.",
@@ -364,9 +357,9 @@ const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     contact: {
-      heading: "Want to work together?",
+      heading: "Get in touch",
       description:
-        "Looking for an on-site cybersecurity internship in Istanbul (AppSec, red team, or vulnerability research). If you're hiring or want to talk security, drop a message.",
+        "Questions about security research, coordinated disclosure, or anything else? Drop a message.",
       namePlaceholder: "Name",
       emailPlaceholder: "Email",
       subjectPlaceholder: "Subject",
@@ -409,7 +402,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       },
       terminal: {
         whoamiDesc:
-          "Security Researcher · Open to on-site cybersecurity internships in Istanbul.",
+          "Security Researcher · AppSec, Vulnerability Research & Red Teaming.",
         sudoTitle: "Permission denied",
         sudoDesc:
           "efek is not in the sudoers file. This incident will be reported.",
@@ -443,7 +436,6 @@ const dictionaries: Record<Locale, Dictionary> = {
       taglinePrefix: "Açıkları",
       contactButton: "İletişim",
       writeupsButton: "Yazılar",
-      internshipCallout: "siber güvenlik stajlarına açığım",
       avatarAlt: "Efe KIRBAŞ @efek — Güvenlik Araştırmacısı",
       avatarAria: "Efe KIRBAŞ profil fotoğrafı",
       breakHeart: "Kalbi kır",
@@ -559,11 +551,6 @@ const dictionaries: Record<Locale, Dictionary> = {
       sectionTitle: "Sık Sorulanlar",
       items: [
         {
-          question: "Siber güvenlik stajlarına açık mısın?",
-          answer:
-            "Evet. İstanbul'da ofisten çalışabileceğim zafiyet araştırması, uygulama güvenliği (AppSec) veya red team odaklı bir siber güvenlik stajı arıyorum. Aşağıdaki iletişim formundan bana ulaşabilirsiniz.",
-        },
-        {
           question: "Hangi güvenlik alanlarına odaklanıyorsun?",
           answer:
             "Web ve API güvenliği, kimlik doğrulama ve kriptografi zafiyetleri, TLS/SSH yanlış yapılandırmaları, bulut IAM ve yapay zeka/MCP araçları. Yayınlanan CVE kayıtlarım PayTR, HAVELSAN, Trendyol ve Wiro AI ürünlerini kapsıyor.",
@@ -576,9 +563,9 @@ const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     contact: {
-      heading: "Birlikte çalışalım mı?",
+      heading: "İletişime geç",
       description:
-        "İstanbul'da ofisten siber güvenlik stajı arıyorum (AppSec, red team veya zafiyet araştırması). Ekibinize stajyer arıyorsanız ya da güvenlik üzerine konuşmak isterseniz mesaj bırakabilirsiniz.",
+        "Güvenlik araştırmaları, koordineli bildirim ya da güvenlik üzerine konuşmak için mesaj bırakabilirsiniz.",
       namePlaceholder: "Ad Soyad",
       emailPlaceholder: "E-posta",
       subjectPlaceholder: "Konu",
@@ -621,7 +608,7 @@ const dictionaries: Record<Locale, Dictionary> = {
       },
       terminal: {
         whoamiDesc:
-          "Güvenlik Araştırmacısı · İstanbul'da ofisten siber güvenlik stajlarına açık.",
+          "Güvenlik Araştırmacısı · AppSec, Zafiyet Araştırması ve Red Team.",
         sudoTitle: "Yetki reddedildi",
         sudoDesc: "efek sudoers dosyasında değil. Bu olay bildirilecektir.",
         flagDesc: "Flag kopyalandı. curl -I https://efek.me komutunu da dene.",

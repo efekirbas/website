@@ -17,7 +17,6 @@ export default function ConsoleEasterEgg() {
     console.log(
       [
         "Poking around DevTools? Respect.",
-        "Open to on-site cybersecurity internships in Istanbul (AppSec / Red Team / Vuln Research).",
         "Found a real bug here? -> https://efek.me/.well-known/security.txt",
         "Recon hint: inspect the HTTP response headers (curl -I https://efek.me).",
       ].join("\n"),

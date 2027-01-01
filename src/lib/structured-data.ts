@@ -104,13 +104,6 @@ export function getRootGraphJsonLd(socials?: Array<{ url?: string }>) {
           "Siber Güvenlik",
           "Zafiyet Araştırması",
         ],
-        seeks: {
-          "@type": "Demand",
-          name: "On-site Cybersecurity Internship (Vulnerability Research, AppSec, Red Team)",
-          description:
-            "Actively seeking on-site cybersecurity internship opportunities in Istanbul, Türkiye, focused on vulnerability research, application security (AppSec), red teaming, penetration testing, and general cybersecurity.",
-          areaServed: "Istanbul, Türkiye",
-        },
         sameAs: socialUrls,
       },
       {
@@ -137,11 +130,6 @@ export interface FaqItem {
 
 export function getHomeFaqItems(): FaqItem[] {
   return [
-    {
-      question: "Are you open to cybersecurity internships?",
-      answer:
-        "Yes. I'm looking for an on-site internship in Istanbul across vulnerability research, AppSec, or red teaming. You can reach me using the contact form below.",
-    },
     {
       question: "What areas of security do you focus on?",
       answer:

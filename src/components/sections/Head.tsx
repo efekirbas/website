@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import HeartEasterEgg from "@/components/HeartEasterEgg";
 import AvatarEasterEgg from "@/components/AvatarEasterEgg";
-import InternshipCallout from "@/components/InternshipCallout";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionary";
 
@@ -46,8 +45,7 @@ export default async function Head() {
           </Button>
         </div>
       </div>
-      <div className="relative flex w-full shrink-0 flex-col items-center xl:w-64">
-        <InternshipCallout />
+      <div className="flex shrink-0 items-center justify-center">
         <AvatarEasterEgg />
       </div>
     </div>
