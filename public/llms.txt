@@ -36,6 +36,7 @@
 
 ## Technical Blog Articles
 
+- [Gallipoli XSSTrange: PHP Code Injection & Werkzeug Debugger RCE](https://efek.me/blog/gallipoli-xsstrange-php-code-injection-and-werkzeug-rce)
 - [Trendyol kafka-konsumer: Batch Consumer Panic DoS (CVE-2026-124465)](https://efek.me/blog/trendyol-kafka-konsumer-batch-consumer-panic)
 - [Unrestricted URL Fetch in the upload_file Tool of @wiro-ai/wiro-mcp](https://efek.me/blog/wiro-ai-mcp-server-side-request-forgery)
 - [Grok Web UI — Frontend HTML & CSS Injection Vulnerability](https://efek.me/blog/grok-web-ui-html-injection-vulnerability)

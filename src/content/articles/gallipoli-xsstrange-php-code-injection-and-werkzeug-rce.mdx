@@ -1,0 +1,188 @@
+---
+title: "Gallipoli XSSTrange: PHP Code Injection & Werkzeug Debugger RCE"
+summary: "Analysis of two out-of-scope server-side vulnerabilities discovered in gallipolixyz/xsstrange: unauthenticated PHP code injection via json.dumps() string interpolation and an exposed Flask/Werkzeug debugger console, both fixed in PR #38."
+publishedAt: "2027-01-01"
+tag: "Cybersecurity"
+image: "/images/xsstrange/cover.png"
+keywords:
+  - "xsstrange"
+  - "gallipoli xsstrange"
+  - "gallipolixyz"
+  - "php code injection"
+  - "json.dumps php injection"
+  - "werkzeug debugger pin rce"
+  - "flask debug true"
+  - "CWE-94"
+  - "CWE-489"
+  - "efe kirbas"
+---
+
+## Overview
+
+While reviewing [`gallipolixyz/xsstrange`](https://github.com/gallipolixyz/xsstrange) (baseline commit [`05f9ec6`](https://github.com/gallipolixyz/xsstrange/commit/05f9ec6c46bb7f25fcd493261546261e634648b6)), an intentionally vulnerable XSS practice lab built with Flask and PHP, I found two server-side vulnerabilities that fall outside the intended client-side XSS scope of the lab:
+
+1. **Unauthenticated PHP Code Injection (`CWE-94` / `CWE-95`):** `app.py` built PHP source code by interpolating HTTP request parameters into double-quoted PHP strings via Python's `json.dumps()`, allowing arbitrary PHP code execution (`{${...}}`) and file writes inside `/app/cases`.
+2. **Exposed Werkzeug Interactive Debugger (`CWE-489` / `CWE-94`):** The Docker container launched Flask with `debug=True` bound to `0.0.0.0:5000` (published on host port `80`), exposing `/console` and full tracebacks by default.
+
+Both issues were reported to the Gallipoli team and fixed together in [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) (commit [`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)), along with container and sandbox hardening.
+
+| Property | Details |
+|---|---|
+| **Target Repository** | [`gallipolixyz/xsstrange`](https://github.com/gallipolixyz/xsstrange) |
+| **Vulnerable Commit** | [`05f9ec6`](https://github.com/gallipolixyz/xsstrange/commit/05f9ec6c46bb7f25fcd493261546261e634648b6) |
+| **Environment** | Python 3.9.25, Flask 2.0.1, Werkzeug 2.0.3, PHP 8.3.36 (CLI SAPI), `appuser` (uid 1000) |
+| **Vulnerability Classes** | CWE-94 / CWE-95 (Code Injection), CWE-489 (Active Debug Code) |
+| **Fix** | [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) / commit [`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031) |
+| **Researcher** | Efe KIRBAŞ |
+
+---
+
+## 1. PHP Code Injection via `json.dumps()`
+
+### Root Cause
+
+To run PHP-based XSS challenges, `execute_php_case()` in `app.py` generated an inline PHP prelude containing `$_GET` assignments and piped it into `php` over stdin:
+
+```python
+# app.py (vulnerable, commit 05f9ec6)
+php_input = "<?php\n"
+for key, value in request_data['params'].items():
+    php_input += f"$_GET[{json.dumps(key)}] = {json.dumps(str(value))};\n"
+
+php_input += f"$_SERVER['QUERY_STRING'] = {json.dumps(query_string)};\n"
+php_input += f"$_SERVER['REQUEST_METHOD'] = {json.dumps(request_data.get('method', 'GET'))};\n"
+php_input += "?>\n"
+```
+
+`json.dumps()` is a JSON encoder, not a PHP string literal escaper. It wraps strings in double quotes (`"..."`) and escapes `"` and `\`, but leaves `$` and `{` untouched.
+
+In PHP, double-quoted string literals evaluate complex variable syntax (`{${...}}`). Sending the request:
+
+```text
+GET /cases/reflected/parameter-body/?q={${phpinfo()}} HTTP/1.1
+```
+
+caused `app.py` to generate and execute the following PHP line on the server:
+
+```php
+$_GET["q"] = "{${phpinfo()}}";
+```
+
+### Verification & Impact
+
+Requesting `/cases/reflected/parameter-body/?q={${phpinfo()}}` executed `phpinfo()` directly inside the spawned PHP 8.3.36 CLI process and returned full runtime details in the HTTP response:
+
+![PHP code execution returning PHP 8.3.36 phpinfo() output](/images/xsstrange/01-phpinfo.png)
+
+Inspecting the returned `phpinfo()` output showed the PHP sandbox settings (`disable_functions` and `open_basedir => /app/cases`):
+
+![disable_functions and open_basedir configuration shown in phpinfo()](/images/xsstrange/02-phpinfo-config.png)
+
+Because `app.py` also passed `os.environ.copy()` directly into the PHP subprocess, the full Flask process environment leaked through `phpinfo()`, including `WERKZEUG_RUN_MAIN=true` and `WERKZEUG_SERVER_FD=3` — immediately revealing that the Flask debug reloader was active:
+
+![Leaked QUERY_STRING and WERKZEUG environment variables inside PHP](/images/xsstrange/03-phpinfo-query.png)
+
+While `disable_functions` blocked `exec`, `passthru`, `shell_exec`, `system`, `proc_open`, `popen`, `curl_exec`, `curl_multi_exec`, `parse_ini_file`, and `show_source` (and `pcntl_exec` was not built into this PHP binary), functions such as `file_put_contents`, `file_get_contents`, `getenv`, `fsockopen`, `stream_socket_client`, and `ini_set` remained available.
+
+Because `/app/cases` (`open_basedir`) was owned by `appuser`, unauthenticated arbitrary file write inside `/app/cases` succeeded with a single request:
+
+```bash
+curl -g -o /dev/null "http://127.0.0.1:80/cases/reflected/parameter-body/?q={${file_put_contents('/app/cases/pwned.txt','pwned')}}"
+docker exec <container_id> cat /app/cases/pwned.txt
+# pwned
+```
+
+![Confirmed arbitrary file write inside /app/cases via file_put_contents](/images/xsstrange/05-file-write.png)
+
+---
+
+## 2. Exposed Werkzeug Debugger (`debug=True`) & PIN Derivation
+
+### Root Cause
+
+At the bottom of `app.py`, the application launched Flask with `debug=True` on all interfaces, and `docker-compose.yml` published port `5000` directly to `0.0.0.0:80`:
+
+```python
+# app.py (vulnerable, commit 05f9ec6)
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
+```
+
+With `debug=True`, Werkzeug's `DebuggedApplication` mounts the interactive Python console (`evalex`) at `/console` and exposes verbose tracebacks containing local source paths and variables.
+
+Werkzeug gates `/console` behind a 9-digit PIN derived deterministically with SHA-1 (`Werkzeug 2.0.3`):
+
+```python
+probably_public_bits = [
+    username,     # appuser
+    modname,      # flask.app
+    app_name,     # Flask
+    mod_file,     # /opt/venv/lib/python3.9/site-packages/flask/app.py
+]
+private_bits = [
+    str(node),    # container eth0 MAC as integer (uuid.getnode())
+    machine_id,   # /proc/sys/kernel/random/boot_id + cgroup suffix (empty under cgroup v2)
+]
+```
+
+In this container image:
+- Four of the inputs (`appuser`, `flask.app`, `Flask`, `/opt/venv/lib/python3.9/site-packages/flask/app.py`) and the empty cgroup v2 suffix (`0::/`) are fixed by the public `Dockerfile`.
+- The remaining two values are runtime container/host values: the container's MAC address (`uuid.getnode()`) and `/proc/sys/kernel/random/boot_id` (since `/etc/machine-id` is absent).
+
+If an attacker can read those two values (for example through a file-read bug, misconfigured exposure, or same-host access), the PIN can be recomputed offline without ever seeing server stdout.
+
+### Verification
+
+In a local Docker test container, reading the live container inputs (`node = 15713912462848`, `boot_id = 8accf72e-de52-4543-a549-91dad4e079ef`) alongside the static image constants and `/console`'s public `SECRET` value reproduced the exact Werkzeug PIN (`741-482-814`):
+
+![Recomputing the Werkzeug debugger PIN from container values](/images/xsstrange/06-pinpwn-recon.png)
+
+Submitting the derived PIN to `/console?__debugger__=yes&cmd=pinauth` returned `{"auth": true, "exhausted": false}` and issued a valid `__wzd...` debugger session cookie:
+
+![Authenticating to Werkzeug pinauth endpoint and receiving session cookie](/images/xsstrange/07-pinauth.png)
+
+Loading `/console` with that session cookie unlocked the interactive Python interpreter and allowed arbitrary command execution as `uid=1000(appuser)`:
+
+![Unlocked Werkzeug Interactive Console executing shell commands as appuser](/images/xsstrange/08-werkzeug-rce.png)
+
+---
+
+## Remediation in PR #38 (`4b60ce3`)
+
+The Gallipoli team fixed both vulnerabilities and hardened the container setup in [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) ([`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)):
+
+1. **Eliminated PHP source interpolation:** Replaced dynamic PHP code generation with a constant `PHP_PRELUDE` that reads serialized JSON parameters from a minimal environment dictionary:
+
+```python
+PHP_PRELUDE = """<?php
+$_GET = json_decode(getenv('XSSTRANGE_PARAMS'), true) ?? [];
+$_SERVER['QUERY_STRING'] = getenv('QUERY_STRING');
+$_SERVER['REQUEST_METHOD'] = getenv('REQUEST_METHOD');
+?>
+"""
+```
+
+2. **Minimal PHP environment & expanded `disable_functions`:** Stopped passing `os.environ.copy()` into PHP subprocesses and added `pcntl_exec`, `mail`, `putenv`, and `dl` to `disable_functions`.
+3. **Disabled Flask debug mode by default:** Changed `app.run` to `debug=os.environ.get("FLASK_DEBUG") == "1"`.
+4. **Container & network hardening:**
+   - `Dockerfile`: Application files remain owned by `root`; `appuser` can only write to `/app/logs` (blocking writes to `/app/cases`).
+   - `docker-compose.yml`: Published port restricted to `127.0.0.1:80:5000`, and `cases/`, `templates/`, and `src/` mounted read-only (`:ro`).
+
+---
+
+## Disclosure Timeline
+
+| Date | Event |
+|---|---|
+| 01 Jan 2027 | Both vulnerabilities discovered, reproduced in Docker, and reported to the Gallipoli team |
+| 01 Jan 2027 | Gallipoli team merged [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) (`4b60ce3`) fixing both issues and hardening the container |
+| 01 Jan 2027 | Technical writeup published on `efek.me` |
+
+---
+
+## References
+
+- [PR #38 — Fix code injection in PHP cases and disable debug mode by default](https://github.com/gallipolixyz/xsstrange/pull/38)
+- [Fix Commit (`4b60ce3`)](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)
+- [Vulnerable Baseline Commit (`05f9ec6`)](https://github.com/gallipolixyz/xsstrange/commit/05f9ec6c46bb7f25fcd493261546261e634648b6)
+- [`gallipolixyz/xsstrange` Repository](https://github.com/gallipolixyz/xsstrange)

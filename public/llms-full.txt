@@ -54,6 +54,7 @@ Languages: Turkish (tr), English (en)
 
 ## 3. Additional Vulnerability Research & Articles
 
+- **Gallipoli XSSTrange: PHP Code Injection & Werkzeug Debugger RCE** (2027-01-01): Unauthenticated PHP code injection via `json.dumps()` string interpolation and exposed Flask/Werkzeug debugger console in `gallipolixyz/xsstrange`, both fixed in PR #38 (`4b60ce3`). URL: https://efek.me/blog/gallipoli-xsstrange-php-code-injection-and-werkzeug-rce
 - **Grok Web UI — Frontend HTML & CSS Injection Vulnerability** (2026-10-14): Technical breakdown of HTML & inline CSS injection discovered by Efe KIRBAŞ in Grok Web UI allowing viewport hijacking and UI defacement. URL: https://efek.me/blog/grok-web-ui-html-injection-vulnerability
 - **CVE-2023-44487 - HTTP/2 Rapid Reset Attack** (2026-10-04): Analysis of HTTP/2 `RST_STREAM` DoS vulnerability and educational Python PoC tool. URL: https://efek.me/blog/cve-2023-44487-http2-rapid-reset
 - **AWS IAM Cloud Security Misconfigurations** (2026-07-22): URL: https://efek.me/blog/aws-iam-cloud-security-misconfigurations

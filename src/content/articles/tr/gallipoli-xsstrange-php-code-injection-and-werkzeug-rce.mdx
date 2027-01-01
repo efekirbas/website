@@ -1,0 +1,188 @@
+---
+title: "Gallipoli XSSTrange: PHP Kod Enjeksiyonu ve Werkzeug Debugger RCE"
+summary: "gallipolixyz/xsstrange laboratuvarında tespit edilen iki sunucu taraflı zafiyetin teknik analizi: json.dumps() kaynaklı kimlik doğrulamasız PHP kod enjeksiyonu ve varsayılan açık bırakılan Flask/Werkzeug debugger konsolu (PR #38 ile düzeltildi)."
+publishedAt: "2027-01-01"
+tag: "Siber Güvenlik"
+image: "/images/xsstrange/cover.png"
+keywords:
+  - "xsstrange"
+  - "gallipoli xsstrange"
+  - "gallipolixyz"
+  - "php kod enjeksiyonu"
+  - "json.dumps php injection"
+  - "werkzeug debugger pin rce"
+  - "flask debug true"
+  - "CWE-94"
+  - "CWE-489"
+  - "efe kirbas"
+---
+
+## Genel Bakış
+
+Flask ve PHP ile yazılmış açık kaynaklı XSS alıştırma laboratuvarı [`gallipolixyz/xsstrange`](https://github.com/gallipolixyz/xsstrange) üzerinde ([`05f9ec6`](https://github.com/gallipolixyz/xsstrange/commit/05f9ec6c46bb7f25fcd493261546261e634648b6) sürümü) yaptığım kaynak kod incelemesinde, laboratuvarın amaçlanan istemci taraflı XSS kapsamının tamamen dışına çıkan iki sunucu taraflı zafiyet tespit ettim:
+
+1. **Kimlik Doğrulamasız PHP Kod Enjeksiyonu (`CWE-94` / `CWE-95`):** `app.py`, gelen HTTP parametrelerini Python'un `json.dumps()` fonksiyonuyla çift tırnaklı PHP string'lerine gömerek PHP kodu üretiyordu; bu da `{${...}}` söz dizimiyle sunucuda doğrudan PHP kodu çalıştırmaya ve `/app/cases` altına dosya yazmaya imkan veriyordu.
+2. **Dışa Açık Werkzeug Etkileşimli Debugger (`CWE-489` / `CWE-94`):** Docker konteyneri Flask uygulamasını `0.0.0.0:5000` (host `:80`) üzerinde varsayılan olarak `debug=True` ile başlatıyor, `/console` etkileşimli konsolunu ve ayrıntılı hata izlerini dışa açıyordu.
+
+Her iki bulgu Gallipoli ekibine bildirildi ve aynı gün [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) ([`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)) ile kapsamlı konteyner sertleştirmeleri eşliğinde kapatıldı.
+
+| Özellik | Ayrıntılar |
+|---|---|
+| **Hedef Depo** | [`gallipolixyz/xsstrange`](https://github.com/gallipolixyz/xsstrange) |
+| **Etkilenen Commit** | [`05f9ec6`](https://github.com/gallipolixyz/xsstrange/commit/05f9ec6c46bb7f25fcd493261546261e634648b6) |
+| **Ortam** | Python 3.9.25, Flask 2.0.1, Werkzeug 2.0.3, PHP 8.3.36 (CLI SAPI), `appuser` (uid 1000) |
+| **Zafiyet Sınıfları** | CWE-94 / CWE-95 (Kod Enjeksiyonu), CWE-489 (Aktif Hata Ayıklama Kodu) |
+| **Yama** | [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) / commit [`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031) |
+| **Araştırmacı** | Efe KIRBAŞ |
+
+---
+
+## 1. `json.dumps()` Üzerinden PHP Kod Enjeksiyonu
+
+### Kök Neden
+
+`app.py` içindeki `execute_php_case()` fonksiyonu, PHP tabanlı XSS senaryolarını çalıştırırken istek parametrelerini doğrudan PHP kaynak koduna ekleyip `stdin` üzerinden `php` sürecine veriyordu:
+
+```python
+# app.py (zafiyetli sürüm, commit 05f9ec6)
+php_input = "<?php\n"
+for key, value in request_data['params'].items():
+    php_input += f"$_GET[{json.dumps(key)}] = {json.dumps(str(value))};\n"
+
+php_input += f"$_SERVER['QUERY_STRING'] = {json.dumps(query_string)};\n"
+php_input += f"$_SERVER['REQUEST_METHOD'] = {json.dumps(request_data.get('method', 'GET'))};\n"
+php_input += "?>\n"
+```
+
+`json.dumps()` bir JSON kodlayıcıdır, PHP string escape fonksiyonu değildir. Metni çift tırnak (`"..."`) içine alıp `"` ve `\` karakterlerini kaçışlar ancak `$` ve `{` karakterlerine dokunmaz.
+
+PHP'de çift tırnaklı string'ler karmaşık değişken yorumlamasını (`{${...}}`) destekler. Dolayısıyla şu istek gönderildiğinde:
+
+```text
+GET /cases/reflected/parameter-body/?q={${phpinfo()}} HTTP/1.1
+```
+
+`app.py` sunucuda şu PHP satırını üretip çalıştırıyordu:
+
+```php
+$_GET["q"] = "{${phpinfo()}}";
+```
+
+### Doğrulama ve Etki
+
+`/cases/reflected/parameter-body/?q={${phpinfo()}}` isteği atıldığında, Flask'ın başlattığı PHP 8.3.36 CLI sürecinde `phpinfo()` doğrudan çalışıp tüm çalışma zamanı bilgilerini HTTP yanıtına bastı:
+
+![Sunucuda PHP 8.3.36 phpinfo() çıktısının çalışması](/images/xsstrange/01-phpinfo.png)
+
+Dönen `phpinfo()` çıktısında PHP kısıtlamaları (`disable_functions` ve `open_basedir => /app/cases`) açıkça görülüyordu:
+
+![phpinfo() içinde disable_functions ve open_basedir ayarları](/images/xsstrange/02-phpinfo-config.png)
+
+Ayrıca `app.py` tüm ortam değişkenlerini (`os.environ.copy()`) PHP alt sürecine aktardığı için Flask sürecinin `WERKZEUG_RUN_MAIN=true` ve `WERKZEUG_SERVER_FD=3` gibi ortam değişkenleri de sızıyor ve debug reloader'ın aktif olduğu doğrudan doğrulanıyordu:
+
+![PHP içinde sızan QUERY_STRING ve WERKZEUG ortam değişkenleri](/images/xsstrange/03-phpinfo-query.png)
+
+`disable_functions` listesi `exec`, `passthru`, `shell_exec`, `system`, `proc_open`, `popen`, `curl_exec`, `curl_multi_exec`, `parse_ini_file` ve `show_source` fonksiyonlarını engelliyor (ve `pcntl_exec` bu derlemede bulunmuyor) olsa da `file_put_contents`, `file_get_contents`, `getenv`, `fsockopen`, `stream_socket_client` ve `ini_set` erişilebilir durumdaydı.
+
+`open_basedir` dizini olan `/app/cases`, `appuser` tarafından yazılabilir olduğu için tek bir kimlik doğrulamasız HTTP isteğiyle keyfi dosya yazma doğrulandı:
+
+```bash
+curl -g -o /dev/null "http://127.0.0.1:80/cases/reflected/parameter-body/?q={${file_put_contents('/app/cases/pwned.txt','pwned')}}"
+docker exec <container_id> cat /app/cases/pwned.txt
+# pwned
+```
+
+![file_put_contents ile /app/cases/pwned.txt dosya yazma doğrulaması](/images/xsstrange/05-file-write.png)
+
+---
+
+## 2. Dışa Açık Werkzeug Debugger (`debug=True`) ve PIN Türetme
+
+### Kök Neden
+
+`app.py` dosyasının sonunda Flask tüm ağ arayüzlerinde `debug=True` ile başlatılıyor ve `docker-compose.yml` üzerinden `5000` portu doğrudan `0.0.0.0:80` olarak yayınlanıyordu:
+
+```python
+# app.py (zafiyetli sürüm, commit 05f9ec6)
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
+```
+
+`debug=True` aktifken Werkzeug'un `DebuggedApplication` katmanı `/console` adresinde etkileşimli Python konsolunu (`evalex`) açar ve hata durumlarında kaynak dosya yolları ile değişken değerlerini gösteren ayrıntılı traceback'ler döner.
+
+Werkzeug (`2.0.3`), `/console` erişimini SHA-1 ile deterministik olarak üretilen 9 haneli bir PIN ile korur:
+
+```python
+probably_public_bits = [
+    username,     # appuser
+    modname,      # flask.app
+    app_name,     # Flask
+    mod_file,     # /opt/venv/lib/python3.9/site-packages/flask/app.py
+]
+private_bits = [
+    str(node),    # konteynerin eth0 MAC adresi (uuid.getnode())
+    machine_id,   # /proc/sys/kernel/random/boot_id + cgroup eki (cgroup v2'de boş)
+]
+```
+
+Bu Docker imajında:
+- İlk dört değer (`appuser`, `flask.app`, `Flask`, `/opt/venv/lib/python3.9/site-packages/flask/app.py`) ve cgroup v2 altındaki boş ek (`0::/`) public `Dockerfile` üzerinden sabittir.
+- Kalan iki değer ise çalışma zamanı değerleridir: konteynerin MAC adresi (`uuid.getnode()`) ve `/etc/machine-id` bulunmadığı için kullanılan `/proc/sys/kernel/random/boot_id`.
+
+Bir saldırgan herhangi bir dosya okuma açığı, yanlış yapılandırma veya aynı host/konteyner görünürlüğü üzerinden bu iki değeri elde ettiğinde, sunucu loglarını hiç görmeden PIN'i çevrimdışı hesaplayabilir.
+
+### Doğrulama
+
+Yerel Docker test konteynerinde çalışma zamanı girdileri (`node = 15713912462848`, `boot_id = 8accf72e-de52-4543-a549-91dad4e079ef`), imaj sabitleri ve `/console` sayfasındaki herkese açık `SECRET` değeri birleştirildiğinde geçerli Werkzeug PIN'i (`741-482-814`) birebir türetildi:
+
+![Konteyner verileriyle Werkzeug debugger PIN değerinin hesaplanması](/images/xsstrange/06-pinpwn-recon.png)
+
+Türetilen PIN `/console?__debugger__=yes&cmd=pinauth` uç noktasına gönderildiğinde `{"auth": true, "exhausted": false}` yanıtı ve geçerli `__wzd...` oturum çerezi alındı:
+
+![Werkzeug pinauth doğrulaması ve oturum çerezinin alınması](/images/xsstrange/07-pinauth.png)
+
+Bu çerezle `/console` açıldığında etkileşimli Python konsolu kilit açıldı ve `uid=1000(appuser)` yetkisiyle doğrudan komut çalıştırıldı:
+
+![Kilidi açılan Werkzeug Interactive Console üzerinde komut çalıştırma](/images/xsstrange/08-werkzeug-rce.png)
+
+---
+
+## PR #38 (`4b60ce3`) ile Gelen Çözüm ve Sertleştirmeler
+
+Gallipoli ekibi [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) ([`4b60ce3`](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)) ile her iki zafiyeti kapatıp konteyner yapısını sertleştirdi:
+
+1. **PHP kaynak kodu birleştirmesi kaldırıldı:** Dinamik kod üretimi yerine sabit bir `PHP_PRELUDE` tanımlandı ve istek parametreleri kısıtlı ortam değişkeni üzerinden JSON olarak okunmaya başlandı:
+
+```python
+PHP_PRELUDE = """<?php
+$_GET = json_decode(getenv('XSSTRANGE_PARAMS'), true) ?? [];
+$_SERVER['QUERY_STRING'] = getenv('QUERY_STRING');
+$_SERVER['REQUEST_METHOD'] = getenv('REQUEST_METHOD');
+?>
+"""
+```
+
+2. **Minimal PHP ortamı ve genişletilmiş `disable_functions`:** `os.environ.copy()` kaldırılarak Flask/Werkzeug değişkenlerinin PHP'ye sızması önlendi; `disable_functions` listesine `pcntl_exec`, `mail`, `putenv` ve `dl` eklendi.
+3. **Flask debug modu varsayılan olarak kapatıldı:** `app.run` satırı `debug=os.environ.get("FLASK_DEBUG") == "1"` şeklinde güncellendi.
+4. **Konteyner ve ağ sertleştirmesi:**
+   - `Dockerfile`: Uygulama dosyaları `root` sahipliğinde bırakıldı; `appuser` yalnızca `/app/logs` dizinine yazabiliyor (`/app/cases` yazma erişimi kapandı).
+   - `docker-compose.yml`: Port yayını yalnızca `127.0.0.1:80:5000` ile sınırlandı; `cases/`, `templates/` ve `src/` salt-okunur (`:ro`) bağlandı.
+
+---
+
+## Bildirim Zaman Çizelgesi
+
+| Tarih | Olay |
+|---|---|
+| 1 Ocak 2027 | Her iki zafiyet keşfedildi, Docker ortamında doğrulandı ve Gallipoli ekibine bildirildi |
+| 1 Ocak 2027 | Gallipoli ekibi [PR #38](https://github.com/gallipolixyz/xsstrange/pull/38) (`4b60ce3`) ile iki açığı kapatıp konteyneri sertleştirdi |
+| 1 Ocak 2027 | Teknik inceleme `efek.me` üzerinde yayınlandı |
+
+---
+
+## Kaynaklar
+
+- [PR #38 — Fix code injection in PHP cases and disable debug mode by default](https://github.com/gallipolixyz/xsstrange/pull/38)
+- [Yama Commit'i (`4b60ce3`)](https://github.com/gallipolixyz/xsstrange/commit/4b60ce3b4770b9331b7e22189f6c20291a040031)
+- [Zafiyetli Commit (`05f9ec6`)](https://github.com/gallipolixyz/xsstrange/commit/05f9ec6c46bb7f25fcd493261546261e634648b6)
+- [`gallipolixyz/xsstrange` Deposu](https://github.com/gallipolixyz/xsstrange)
