@@ -80,6 +80,7 @@ export const cveList: CveItem[] = [
     description:
       "Trendyol kafka-konsumer can panic when a Kafka record exceeds MessageGroupByteSizeLimit, allowing an attacker able to write to the topic to crash the consumer and cause persistent crash loops.",
     cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-124465",
+    writeupUrl: "/blog/trendyol-kafka-konsumer-batch-consumer-panic",
     year: "2026",
   },
   {

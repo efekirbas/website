@@ -33,8 +33,9 @@ Languages: Turkish (tr), English (en)
    - Writeup: https://efek.me/blog/havelsan-liman-and-sef-vulnerabilities
 
 5. **CVE-2026-124465** (HIGH, CVSS 7.1, CWE-617) — Trendyol kafka-konsumer
-   - `kafka-konsumer` can panic when a Kafka record exceeds `MessageGroupByteSizeLimit`, causing Denial of Service / persistent consumer crash loops.
+   - `kafka-konsumer` can panic when a Kafka record exceeds `MessageGroupByteSizeLimit`, causing Denial of Service / persistent consumer crash loops. Patched in v2.6.18.
    - Reference: https://www.cve.org/CVERecord?id=CVE-2026-124465
+   - Writeup: https://efek.me/blog/trendyol-kafka-konsumer-batch-consumer-panic
 
 6. **CVE-2026-77707** (MEDIUM, CVSS 5.9, CWE-295) — HAVELSAN Liman Render Engine
    - Keycloak authentication flow uses `InsecureSkipVerify: true`, disabling TLS certificate verification.
