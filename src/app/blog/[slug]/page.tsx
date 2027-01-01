@@ -117,13 +117,13 @@ export default async function Page({
   const articleJsonLd = getArticleJsonLd(article);
 
   return (
-    <article className="flex w-full min-w-0 flex-col items-center justify-center rounded-lg border bg-card px-4 py-5 shadow-sm dark:shadow-none sm:px-6 sm:py-7">
+    <article className="flex w-full min-w-0 flex-col items-center justify-center rounded-lg border bg-card px-4 py-5 shadow-sm dark:shadow-none sm:px-6 sm:py-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
       />
-      <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-5 sm:gap-6">
-        <header className="flex w-full min-w-0 flex-col gap-2.5">
+      <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-4 sm:gap-5">
+        <header className="flex w-full min-w-0 flex-col gap-2">
           <Link
             href="/blog"
             className="inline-flex w-fit items-center gap-1.5 rounded-sm px-1 py-0.5 text-xs text-muted transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -160,6 +160,11 @@ export default async function Page({
               </>
             )}
           </div>
+          {article.description && (
+            <p className="pt-0.5 text-sm leading-relaxed text-foreground/80 sm:text-base">
+              {article.description}
+            </p>
+          )}
         </header>
 
         {article.cover?.url && (
@@ -170,7 +175,7 @@ export default async function Page({
               height={article.cover.height}
               alt={article.title}
               priority={true}
-              className="block h-auto max-h-[240px] w-full object-cover sm:max-h-[320px] md:max-h-[390px]"
+              className="block h-auto max-h-[240px] w-full object-cover sm:max-h-[300px] md:max-h-[360px]"
             />
           </div>
         )}

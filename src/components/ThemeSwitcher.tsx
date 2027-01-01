@@ -17,7 +17,7 @@ export default function ThemeSwitcher({ full }: { full: boolean }) {
   const { dict } = useLanguage();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           type="button"

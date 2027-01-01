@@ -109,6 +109,14 @@
   }
 }
 
+/* html already reserves the scrollbar track via scrollbar-gutter: stable,
+   so prevent Radix scroll-lock from adding duplicate right compensation. */
+html > body[data-scroll-locked] {
+  --removed-body-scroll-bar-size: 0px !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
