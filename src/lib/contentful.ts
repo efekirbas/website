@@ -169,7 +169,7 @@ const REMOVED_SOCIAL_HOSTS = new Set([
   "www.linkedin.com",
 ]);
 const INSTAGRAM_HOSTS = new Set(["instagram.com", "www.instagram.com"]);
-const INSTAGRAM_URL = "https://www.instagram.com/efekirbas78";
+const INSTAGRAM_URL = "https://www.instagram.com/efektifim";
 
 function extractHostname(rawUrl?: string): string {
   if (!rawUrl) return "";
