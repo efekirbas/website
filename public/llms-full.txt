@@ -75,6 +75,7 @@ Languages: Turkish (tr), English (en)
 - **Security Focus:** Vulnerability Research, AppSec, Red Team, Reverse Engineering, Ghidra, JADX, Burp Suite, Penetration Testing, Source Code Review, Network Security, Wazuh & Open-Source SOC, Cloud IAM, MCP & AI Security, CTF
 - **Engineering & Ops:** Python, TypeScript, JavaScript, Next.js, React, Node.js, Linux, Docker, Git, CI/CD
 - **Certified Associate Penetration Tester (CAPT)** — Issued by Hackviser (`HV-CAPT-5HQG3C24`, https://hackviser.com/verify?id=HV-CAPT-5HQG3C24)
+- **Gallipoli Hall of Fame** — Recognized for security disclosure, code, and articles (https://gallipoli.xyz/hall-of-fame/)
 - **IT Field Support Intern** — Medipol Sağlık Grubu (Sep 2024 – Jun 2025, https://www.medipol.com.tr)
 
 ## 6. Official Social & Contact Channels

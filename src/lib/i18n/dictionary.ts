@@ -83,6 +83,7 @@ export interface Dictionary {
   certificates: {
     sectionTitle: string;
     empty: string;
+    items: Record<string, { title: string; issuer: string }>;
   };
   animes: {
     sectionTitle: string;
@@ -333,8 +334,14 @@ const dictionaries: Record<Locale, Dictionary> = {
       },
     },
     certificates: {
-      sectionTitle: "Certificates",
+      sectionTitle: "Certificates & Hall of Fame",
       empty: "There is nothing to see.",
+      items: {
+        "gallipoli-hof": {
+          title: "Security Hall of Fame",
+          issuer: "Gallipoli · Security Disclosure, Code & Articles",
+        },
+      },
     },
     animes: {
       sectionTitle: "Recently Watched Animes",
@@ -539,8 +546,14 @@ const dictionaries: Record<Locale, Dictionary> = {
       },
     },
     certificates: {
-      sectionTitle: "Sertifikalar",
+      sectionTitle: "Sertifikalar & Onur Listesi",
       empty: "Henüz içerik yok.",
+      items: {
+        "gallipoli-hof": {
+          title: "Güvenlik Onur Listesi (Hall of Fame)",
+          issuer: "Gallipoli · Güvenlik Bildirimi, Kod & Makale",
+        },
+      },
     },
     animes: {
       sectionTitle: "Son İzlediğim Animeler",

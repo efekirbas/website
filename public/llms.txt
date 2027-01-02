@@ -12,6 +12,7 @@
 - **Location:** Istanbul, Türkiye
 - **Primary Website:** https://efek.me
 - **Certification:** Certified Associate Penetration Tester (CAPT) — Hackviser (ID: `HV-CAPT-5HQG3C24`, [Verify](https://hackviser.com/verify?id=HV-CAPT-5HQG3C24))
+- **Recognition:** Gallipoli Hall of Fame — Security Disclosure, Code & Articles ([Hall of Fame](https://gallipoli.xyz/hall-of-fame/))
 - **Experience:** IT Field Support Intern at Medipol Sağlık Grubu (Sep 2024 – Jun 2025)
 
 ## Key Pages
